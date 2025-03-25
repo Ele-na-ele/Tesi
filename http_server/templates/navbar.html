@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=0.8, user-scalable=yes">
+    <link id='css' type="text/css" href="/static/css/style.css" rel="stylesheet" />
+    <link rel="shortcut icon" type="image/jpg" href="/static/logo.png" />
+</head>
+
+<body>
+    <div class="header">
+        <div class="title">
+            <h1>Mulini Control Panel</h1>
+            <h3>Protected and Private connectivity for the Smart Home</h3>
+            <img class="logo" src="/static/logo.png">
+        </div>
+
+        <div class="navbar">
+            <ul>
+                <li><a {% if 'index' in request.path or request.path=='/' %} class="active" {% endif %} href="/">Home</a>
+                </li>
+                <li><a {% if 'settings' in request.path %} class="active" {% endif %} href="/settings">Settings</a></li>
+                <li><a {% if 'about' in request.path %} class="active" {% endif %} href="/about">About</a></li>
+                <li><a {% if 'advanced' in request.path %} class="active" {% endif %}href="/advanced">Advanced</a></li>
+            </ul>
+        </div>
+    </div>

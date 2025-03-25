@@ -1,0 +1,42 @@
+<link type="text/css" href="/static/css/table.css" rel="stylesheet" />
+
+<div class="table">
+    <table id="devices">
+        <tr>
+            <th width="70" style="border-radius: 5px 0px 0px 0px;">Blocking</th>
+            <th width="170">Icon</th>
+            <th width="170">Name</th>
+            <th width="150">Device Type</th>
+            <th width="170">Vendor</th>
+            <th width="70" style="border-radius: 0px 5px 0px 0px;">Config</th>
+
+        </tr>
+    </table>
+</div>
+<div class="table scroll">
+    <table id="devices">
+        {% for d in devices %}
+        <tr>
+            <td width="70">
+                <label class="switch">
+                    <input id="{{ i }}_toggle" type="checkbox" {% if d.activated %} checked {% endif %}>
+                    <span class="slider round"></span>
+                </label>
+            </td>
+            <td width="170" class="table-image">
+                <img class="icon" src="{{ d.icon }}" />
+                {% if d.connected == True %}
+                <img class="connected" src="static/wifi.png" />
+                {% endif %}
+            </td>
+            <td width="170">{{ d.user_given_name }}</td>
+            <td width="150">{{ d.device_type }}</td>
+            <td width="170">{{ d.vendor }}</td>
+            <td width="60" class="table-image">
+                <input type="image" src="static/config.png" id="{{ i }}_config" class="config">
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+<div class="fadeout"></div>

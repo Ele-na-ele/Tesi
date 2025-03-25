@@ -1,0 +1,70 @@
+#devices {
+    font-family: Arial, Helvetica, sans-serif;
+    border-collapse: collapse;
+}
+
+#devices td {
+    border: 1px solid #ddd;
+    padding: 8px;
+}
+
+#devices th {
+    padding: 8px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    text-align: left;
+    background-color: var(--accent-color);
+    color: white;
+}
+
+#devices tr:nth-child(even) {
+    background-color: #f2f2f2;
+}
+
+#devices .table-image {
+    text-align: center;
+    position: relative;
+}
+
+.table {
+    padding: 0px 40px;
+    margin: auto;
+    position : relative;
+}
+
+.fadeout {
+    width: 100%;
+    content: "";
+    z-index: 1;
+    bottom: 0;
+    left: 0;
+    pointer-events: none;
+    background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 1) 90%);
+    height: 60px;
+    -ms-transform: translateY(-60px);
+    transform: translateY(-60px);
+}
+
+.scroll {
+    max-height: 520px;
+    overflow-y: auto;
+}
+
+.row {
+    display: flex;
+    justify-content: space-around;
+}
+
+.bin {
+    width: 100%;
+    padding: 6px 0px;
+}
+
+.config {
+    width: 40%;
+    padding: 10px;
+    margin: auto;
+}
+
+@media only screen and (max-width: 600px) {
+}
