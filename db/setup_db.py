@@ -22,7 +22,8 @@ table_definitions = {
         "ip TEXT",
         "dhcp_name TEXT",
         "last_dhcp_date DATE",
-        "icon_name TEXT DEFAULT 'other.png'",
+        "custom_icon_path TEXT",
+        "mac_vendor TEXT",
         "FOREIGN KEY (device_type_name) REFERENCES device_types(name)",
     ],
     "device_types": [

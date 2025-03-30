@@ -1,18 +1,29 @@
 from DatabaseConnection import DatabaseConnection
 from utils import DictObj, getMacFromStr
-from WifiInfo import WifiInfo
+#from WifiInfo import WifiInfo
 from math import inf
 from Shell import Shell
 from re import sub
 from os import remove
+import configparser
 
+config_file = "/home/fabio/Desktop/mulini/mulini-app/config.ini"
 
 class Devices():
-
-    def __init__(self, defaultIconDir='static/', db_conn = DatabaseConnection(), shell=Shell()):
+    def __init__(self, db_conn = None, shell=Shell()):
+        config = configparser.ConfigParser()
+        config.read(config_file)
         self.db_conn = db_conn
+        if not db_conn:
+            db_file = config["DB"]["DBFile"]
+            self.db_conn = DatabaseConnection()
+            self.db_conn.connectDB(db_file)
+            
         self.shell = shell
-        self.iconDir = defaultIconDir
+        
+        
+        self.iconDir = config['Data']['IconsPath']
+        self.interfaces = config['DHCP']['Interfaces']
         self.devices = {}
 
     def loadDevices(self):
@@ -21,34 +32,40 @@ class Devices():
         sqlString = """ SELECT
                             *
                         FROM
-                            device
+                            devices
                         LEFT JOIN
-                            device_type
+                            device_types
                         ON
-                            device.device_type_name = device_type.name
+                            devices.device_type_name = device_types.name
                         ORDER BY
-                            device_type
+                            device_type_name
                         DESC; """
 
         query = self.db_conn.executeSql(sqlString)
 
         for d in query:
-            mac = d['mac']
-            self.devices[mac] = Device(dict(d))
-            self.devices[mac].setIcon(self.iconDir)
+            dev_id = d['id']
+            self.devices[dev_id] = Device(dict(d))
+            self.devices[dev_id].setIcon(self.iconDir)
 
         return self
 
     def getConnected(self):
-        wifi = WifiInfo().loadConfig().config
-        connected = Shell().execute(["arp", "-i", wifi.interface])
-        macs = getMacFromStr(connected)
-        return macs
+        #wifi = WifiInfo().loadConfig().config
+        
+        #connected = self.shell.execute(["arp", "-i", wifi.interface])
+        
+        connected_devs = []
+        for iface in self.interfaces:
+            print(iface)
+        #connected_devs = self.shell.execute(["","",]).split("\n")
+        #macs = getMacFromStr(connected)
+        #return macs
 
     def updateConnected(self):
         conn = self.getConnected()
         for d in self.get():
-            if d.mac_address in conn:
+            if d.mac in conn:
                 d.connected = True
             else:
                 d.connected = False
@@ -68,7 +85,6 @@ class Devices():
     def count(self):
         return len(self.devices.values())
 
-
     def update(self, command, data):
         if data:
             mac = getMacFromStr(command)[0]
@@ -81,16 +97,12 @@ class Devices():
                 self._setNewIcon(d, data)
             elif 'delete_icon' in command:
                 self._deleteIcon(d, data)
-            elif 'block_new_domain' in command:
-                self._blockNewDomain(d, data)
-            elif 'set_default_blocking_policy' in command:
-                self._setDefaultBlockingPolicy(d, data)
             else:
                 raise Exception("Unknown Command received", command)
 
 
     def _setName(self, device, name):
-        if device.user_given_name == name:
+        if device.custom_name == name:
             return
 
         name = sub(r'[^\w]', '-', name)
@@ -98,14 +110,13 @@ class Devices():
         sqlString = """ UPDATE
                             device
                         SET
-                            user_given_name = :newName,
-                            user_has_given_name = 1
+                            custom_name = :newName,
                         WHERE
-                            mac_address = :mac ; """
+                            id = :dev_id ; """
 
-        data = {"mac": device.mac_address, "newName": name}
+        data = {"dev_id": device.id, "newName": name}
         self.executeSql(sqlString, data)
-        print("Updating device name", device.mac_address, name)
+        print("Updating device name", device.mac, name)
 
 
     def _setType(self, device, deviceType):
@@ -115,237 +126,87 @@ class Devices():
         sqlString = """ UPDATE 
                             device
                         SET
-                            device_type = :deviceType,
-                            user_identified = :identified
+                            device_type_name = :deviceType
                         WHERE
-                            mac_address = :mac ; """
+                            id = :dev_id ; """
+        device.device_type = deviceType
 
-        if deviceType in ["Unknown", "Identifying..."]:
-            data = {"deviceType": 'NULL',
-                    "mac": device.mac_address, 
-                    "identified": 0}
+        print("Updating device type", device.mac, deviceType)
 
-            device.user_identified = 0
-
-        else:
-            data = {"mac": device.mac_address,
-                    "deviceType": deviceType,
-                    "identified": 1}
-
-            device.user_identified = 1
-            device.device_type = deviceType
-
-            print("Updating device type", device.mac_address, deviceType)
-
-        self.executeSql(sqlString, data)
+        self.executeSql(sqlString, {"deviceType": 'NULL',"dev_id": device.mac})
 
 
     def _setNewIcon(self, device, file):
-        mac = device.mac_address
+        dev_id = device.id
 
-        filename = self.iconDir + 'custom-icons/' + mac + '.png'
+        filename = self.iconDir + '/custom-icons/' + dev_id + '.png'
         file.save(filename)
 
         sqlString = """ UPDATE
                             device
                         SET
-                            custom_icon = 1
+                            custom_icon_path = :icon_path
                         WHERE
-                            mac_address = :mac; """
+                            id = :dev_id; """
 
-        self.executeSql(sqlString, {"mac": device.mac_address})
+        self.executeSql(sqlString, {"dev_id": device.id, "icon_path": filename})
 
         device.custom_icon = True
         device.setIcon(self.iconDir)
-        print("Updating device icon", device.mac_address, filename)
+        print("Updating device icon", device.mac, filename)
 
 
     def _deleteIcon(self, device, _):
-        filename = self.iconDir + "/custom-icons/" + device.mac_address + '.png'
+        filename = self.iconDir + "/custom-icons/" + device.id + '.png'
         remove(filename)
 
         sqlString = """ UPDATE
                             device
                         SET
-                            custom_icon = 0
+                            custom_icon_path = NULL
                         WHERE
-                            mac_address = :mac ;"""
+                            id = :dev_id ;"""
 
-        self.executeSql(sqlString, {"mac": device.mac_address})
-        print("Deleting device icon", device.mac_address, filename)
+        self.executeSql(sqlString, {"dev_id": device.id})
+        print("Deleting device icon", device.mac, filename)
 
-
-    def _blockNewDomain(self, device, destinations):
-        mac = device.mac_address
-        sqlString = """ INSERT OR REPLACE INTO
-                            user_block_allow (destination, mac_address, block)
-                        VALUES 
-                            (:dest, :mac, 1)
-                            """
-        for dest in destinations.split(','):
-            data = {"mac": mac, "dest": dest.strip()}
-            self.executeSql(sqlString, data)
-            print("Adding new domain to user block list", dest, "for", mac)
-
-
-    def _setDefaultBlockingPolicy(self, device, cmd):
-        block = False if cmd == 'allow' else True
-        mac = device.mac_address
-        sqlString = """ UPDATE
-                            device
-                        SET
-                            block_default = :block
-                        WHERE
-                            mac_address = :mac ;"""
-
-        data = {"mac": mac, "block":block}
-        self.executeSql(sqlString, data)
-        print("Updating default blocking policy to", block, "for", mac)
-
-
-    def syncBlockList(self, mac):
-        args = ["sudo", "bash", "/opt/moniotr/bin/sync-list", mac]
-        self.shell.execute(args)
-        
-
-    def syncBlockListAll(self):
-        for d in self.get():
-            self.syncBlockList(d.mac_address)
-
-
-    def activate(self, mac):
-        self.syncBlockList(mac)
-        self.devices[mac].activated = True
-        sqlString = """ UPDATE
-                    device
-                SET
-                    activated = 1
-                WHERE
-                    mac_address = :mac ;"""
-
-        self.executeSql(sqlString, {"mac": mac})
-        print("Activating device", mac)
-
-
-    def deactivate(self, mac):
-        args = ["sudo", "bash", "/opt/moniotr/bin/dns-override", "wipe", mac]
-        self.shell.execute(args)
-        self.devices[mac].activated = False
-        sqlString = """ UPDATE
-                    device
-                SET
-                    activated = 0
-                WHERE
-                    mac_address = :mac ;"""
-        self.executeSql(sqlString, {"mac": mac})
-        print("Deactivating device", mac)
-
-
-    def allow(self, mac, dest):
-        sqlString = """ INSERT OR REPLACE INTO 
-                            user_block_allow (mac_address, destination, block)
-                        VALUES
-                            (:mac, :dest, 0);"""
-        data = {"mac": mac, "dest": dest}
-        self.executeSql(sqlString, data)
-        print("Allowing", dest, "for", mac)
-
-
-    def block(self, mac, dest):
-        sqlString = """ INSERT OR REPLACE INTO  
-                            user_block_allow (mac_address, destination, block)
-                        VALUES
-                            (:mac, :dest, 1);"""
-        data = {"mac": mac, "dest": dest}
-        self.executeSql(sqlString, data)
-        print("Blocking", dest, "for", mac)
 
 
 class Device(DictObj):
 
     def __init__(self, dictionary):
         DictObj.__init__(self, dictionary)
-        self.locations = []
-        self.blockedLocations = []
-        self.blockedDestinations = []
-        self.queriedDestinations = []
         self.connected = False
         self.configureAttributes()
 
 
     def configureAttributes(self):
-        if not self.device_type:
-            self.device_type = 'Unknown'
-        if not self.user_identified:
-            if not self.automatically_identified:
-                self.device_type = 'Identifying...'
-            if self.automatically_identified == 0:
-                self.device_type = 'Unknown'
+        if not self.device_type_name:
+            self.device_type_name = 'unknown'
         if not self.vendor:
             if not self.mac_vendor:
-                self.vendor = 'Unknown'
+                self.vendor = 'unknown'
             else:
                 self.vendor = self.mac_vendor
 
 
     def setIcon(self, iconDir):
         self.icon = iconDir
-        if self.custom_icon:
-            self.icon += 'custom-icons/' + self.mac_address
+        if self.custom_icon_path:
+            self.icon += 'custom-icons/' + self.mac
         else:
-            self.icon += 'default-icons/' + self.device_type
+            self.icon += 'default-icons/' + self.device_type_name
         self.icon += '.png'
 
 
-    def setLocations(self, locations):
-        if locations:
-            self._normaliseLocations(locations)
-            self.locations = locations
-
-
-    def setBlockedLocations(self, locations):
-        if locations:
-            self._normaliseLocations(locations)
-            self.blockedLocations = locations
-
-
-    def _normaliseLocations(self, locations, minV=0.1, maxV=0.6):
-        # find min and max location counts
-        maxL = 0
-        minL = inf
-        for l in locations:
-            if l.count > maxL:
-                maxL = l.count
-            if l.count < minL:
-                minL = l.count
-
-        for l in locations:
-            try:
-                l.count = (maxV - minV) * \
-                    ((l.count - minL) / (maxL - minL)) + minV
-            except ZeroDivisionError:
-                l.count = (maxV + minV) / 2
-
-
-    def getLocations(self, blocked=False):
-        locations = self.blockedLocations if blocked else self.locations
-        data = []
-        for l in locations:
-            data.append(float(l.latitude))
-            data.append(float(l.longitude))
-            data.append(l.count)
-        return data
-
-
-    def enumerateBlocked(self):
-        return enumerate(self.blockedDestinations)
-
-
-    def enumerateQueried(self):
-        return enumerate(self.queriedDestinations)
-
-
 if __name__ == "__main__":
+    d = Devices()
+    d = d.loadDevices()
+    devs = d.get()
+    for d in devs:
+        print(d)
+    #d.getConnected()
+    """
     d = Devices(defaultIconDir='tests/', shell=Shell(active=False))
     d.connectDB("tests/moniotr.db.test")
     d.loadDevices()
@@ -356,9 +217,6 @@ if __name__ == "__main__":
 
     d.loadDeviceMetrics()
     dev = d.devices['20:df:b9:ab:90:42']
-    assert(dev.totalDestCount == 1140)
-    assert(dev.uniqueDestCount == 30)
-    assert(dev.BlockedCount == 5)
 
     d.block('20:df:b9:ab:90:42', 'www.google.com')
     d.allow('20:df:b9:ab:90:42', 'www.google.com')
@@ -374,3 +232,6 @@ if __name__ == "__main__":
     d.activate('20:df:b9:ab:90:42')
     assert(d.devices['20:df:b9:ab:90:42'].activated == True)
     d.disconnectDB()
+    """
+    
+    
