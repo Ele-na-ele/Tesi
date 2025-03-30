@@ -9,16 +9,12 @@ import configparser
 
 config_file = "/home/fabio/Desktop/mulini/mulini-app/config.ini"
 
-class Devices():
-    def __init__(self, db_conn = None, shell=Shell()):
+class Devices(DatabaseConnection):
+    def __init__(self, shell=Shell()):
+        DatabaseConnection.__init__(self)
         config = configparser.ConfigParser()
         config.read(config_file)
-        self.db_conn = db_conn
-        if not db_conn:
-            db_file = config["DB"]["DBFile"]
-            self.db_conn = DatabaseConnection()
-            self.db_conn.connectDB(db_file)
-            
+        
         self.shell = shell
         
         
@@ -27,7 +23,7 @@ class Devices():
         self.devices = {}
 
     def loadDevices(self):
-        self.db_conn.dictionaryCursor(True)
+        self.dictionaryCursor(True)
 
         sqlString = """ SELECT
                             *
@@ -36,12 +32,12 @@ class Devices():
                         LEFT JOIN
                             device_types
                         ON
-                            devices.device_type_name = device_types.name
+                            devices.device_type = device_types.type_id
                         ORDER BY
-                            device_type_name
+                            device_type
                         DESC; """
 
-        query = self.db_conn.executeSql(sqlString)
+        query = self.executeSql(sqlString)
 
         for d in query:
             dev_id = d['id']
@@ -126,7 +122,7 @@ class Devices():
         sqlString = """ UPDATE 
                             device
                         SET
-                            device_type_name = :deviceType
+                            device_type = :deviceType
                         WHERE
                             id = :dev_id ; """
         device.device_type = deviceType
@@ -176,13 +172,14 @@ class Device(DictObj):
 
     def __init__(self, dictionary):
         DictObj.__init__(self, dictionary)
-        self.connected = False
+        self.connected = True
+        self.activated = True
         self.configureAttributes()
 
 
     def configureAttributes(self):
-        if not self.device_type_name:
-            self.device_type_name = 'unknown'
+        if not self.device_type:
+            self.device_type = 'unknown'
         if not self.vendor:
             if not self.mac_vendor:
                 self.vendor = 'unknown'
@@ -191,12 +188,10 @@ class Device(DictObj):
 
 
     def setIcon(self, iconDir):
-        self.icon = iconDir
         if self.custom_icon_path:
-            self.icon += 'custom-icons/' + self.mac
+            self.icon = self.custom_icon_path
         else:
-            self.icon += 'default-icons/' + self.device_type_name
-        self.icon += '.png'
+            self.icon = iconDir + "/" + self.icon_name
 
 
 if __name__ == "__main__":

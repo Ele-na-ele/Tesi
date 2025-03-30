@@ -1,4 +1,4 @@
-id,name,full_name,vendor,category,icon_name
+id,type_id,type_name,vendor,category,icon_name
 1,unknown_device,Unknown Device,Unknown,unknown,other.png
 2,kasa_bulb,TP-Link Kasa Bulb,TP-Link,light,bulb.png
 3,amazon_echo_dot_3,Amazon Echo Dot 3,Amazon,speaker,echodot.png

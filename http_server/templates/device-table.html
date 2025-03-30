@@ -15,7 +15,7 @@
 </div>
 <div class="table scroll">
     <table id="devices">
-        {% for d in devices %}
+        {% for i,d in devices.enumerate() %}
         <tr>
             <td width="70">
                 <label class="switch">
@@ -29,8 +29,8 @@
                 <img class="connected" src="static/wifi.png" />
                 {% endif %}
             </td>
-            <td width="170">{{ d.user_given_name }}</td>
-            <td width="150">{{ d.device_type }}</td>
+            <td width="170">{{ d.custom_name }}</td>
+            <td width="150">{{ d.device_type_name }}</td>
             <td width="170">{{ d.vendor }}</td>
             <td width="60" class="table-image">
                 <input type="image" src="static/config.png" id="{{ i }}_config" class="config">

@@ -1,20 +1,36 @@
 from flask import Flask, render_template, request, redirect
 import configparser
 from Devices import Devices
+from DatabaseConnection import DatabaseConnection
+
 
 config_file = "/home/fabio/Desktop/mulini/mulini-app/config.ini"
 config = configparser.ConfigParser()
 config.read(config_file)
 listen_port = config['HTTP']['Port']
 log_file = config['HTTP']['LogFile']
+db_file = config['DB']['DBFile']
+
+
+devices = Devices()
+
 
 app = Flask(__name__)
 
+"""
 @app.route('/', methods=['GET'])
 def index():
-    devices = []
+    #devs = devices.get()
     return render_template('index.html',devices=devices)
 
+"""
+@app.route('/', methods=['GET'])
+def index():
+    devices.connectDB(db_file)
+    devices.loadDevices()
+    devices.disconnectDB()
+    return render_template('index.html',
+                           devices=devices)
 
 
 if __name__ == "__main__":
