@@ -4,30 +4,34 @@ import configparser
 config = configparser.ConfigParser()
 config.read('/home/fabio/Desktop/mulini/mulini-app/config.ini')
 db_file = config['DB']['DBFile']
-
+print("Database file path:", db_file)
 # Connect to SQLite database (creates it if it doesn't exist)
-conn = sqlite3.connect('mydatabase.db')
+#conn = sqlite3.connect('mydatabase.db')
+conn = sqlite3.connect(db_file)
 cursor = conn.cursor()
 
 # table definitions in JSON format
 table_definitions = {
     "devices": [ 
         "id INTEGER PRIMARY KEY AUTOINCREMENT",
-        "name TEXT",
-        "brand TEXT",
-        "device_type TEXT",
         "mac TEXT UNIQUE NOT NULL",
+        "name TEXT",
+        "custom_name TEXT",
+        "interface TEXT NOT NULL",
+        "device_type_name TEXT DEFAULT 'unknown_device'",
         "ip TEXT",
         "dhcp_name TEXT",
         "last_dhcp_date DATE",
-        "FOREIGN KEY (device_type) REFERENCES device_types(name)",
+        "icon_name TEXT DEFAULT 'other.png'",
+        "FOREIGN KEY (device_type_name) REFERENCES device_types(name)",
     ],
     "device_types": [
         "id INTEGER PRIMARY KEY AUTOINCREMENT",
         "name TEXT UNIQUE NOT NULL",
         "full_name TEXT",
+        "vendor TEXT",
         "category TEXT",
-        "image_path TEXT"
+        "icon_name TEXT"
     ],
 
     "test_types": [
