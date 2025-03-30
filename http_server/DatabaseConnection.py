@@ -1,0 +1,66 @@
+import sqlite3
+
+
+class DatabaseConnection(object):
+    def connectDB(self, databaseFile = None):
+        if databaseFile is None:
+            return None
+        self.databaseFile = databaseFile
+        self.conn = sqlite3.connect(self.databaseFile)
+        self.cur = self.conn.cursor()
+        return self
+
+    def disconnectDB(self):
+        self.cur.close()
+        return self
+    
+    # set the cursor to return rows as dictionaries
+    def dictionaryCursor(self, boolean):
+        self.conn.row_factory = sqlite3.Row if boolean else None
+        self.cur = self.conn.cursor()
+            
+    def executeSql(self, sql, data = None):
+        if data:
+            res = self.cur.execute(sql, data)
+        else:
+            res = self.cur.execute(sql)
+            
+        if "UPDATE" or "INSERT" in sql:
+            self.conn.commit()
+            
+        return res
+    
+    #FOR DEBUG
+    def show_db(self):
+        self.cur.execute("SELECT name FROM sqlite_master WHERE type='table';")
+        tables = self.cur.fetchall()
+        for table in tables:
+            print(f"Table: {table[0]}")
+            self.cur.execute(f"SELECT * FROM {table[0]};")
+            rows = self.cur.fetchall()
+            for row in rows:
+                print(row)
+        return self
+    
+    def show_table(self, table):
+        self.cur.execute(f"SELECT * FROM {table};")
+        rows = self.cur.fetchall()
+        for row in rows:
+            print(row)
+        return self
+
+if __name__ == "__main__":
+    config_file = "/home/fabio/Desktop/mulini/mulini-app/config.ini"
+    import configparser
+    
+    #parse config file
+    config = configparser.ConfigParser()
+    config.read(config_file)
+    db_file = config['DB']['DBFile']
+    
+    dbconn = DatabaseConnection()
+    dbconn.connectDB(db_file)
+    #dbconn.show_db()
+    dbconn.show_table("devices")
+    dbconn.disconnectDB()
+    
