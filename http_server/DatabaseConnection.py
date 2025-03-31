@@ -60,7 +60,8 @@ if __name__ == "__main__":
     
     dbconn = DatabaseConnection()
     dbconn.connectDB(db_file)
-    #dbconn.show_db()
+    dbconn.show_db()
     dbconn.show_table("devices")
+    
     dbconn.disconnectDB()
     

@@ -1,10 +1,25 @@
 import sqlite3
 import configparser
+import os
+import pwd
+import grp
 
+#check for sudo permissions or return
+if os.geteuid() != 0:
+    print("WARNING: This script must be run with root privileges.")
+    exit(1)
+    
+#parse config file
 config = configparser.ConfigParser()
 config.read('/home/fabio/Desktop/mulini/mulini-app/config.ini')
 db_file = config['DB']['DBFile']
+
+# Remove the database file if it already exists
+if os.path.exists(db_file):
+    os.remove(db_file)
+    print(f"Existing database file '{db_file}' removed.")
 print("Database file path:", db_file)
+
 # Connect to SQLite database (creates it if it doesn't exist)
 #conn = sqlite3.connect('mydatabase.db')
 conn = sqlite3.connect(db_file)
@@ -81,4 +96,9 @@ for table_name, columns in table_definitions.items():
 # Commit changes and close connection
 conn.commit()
 conn.close()
+uid = pwd.getpwnam("fabio").pw_uid
+gid = grp.getgrnam("dhcpd").gr_gid
+os.chown(db_file, uid, gid)  # Change ownership to user 'fabio' and group 'dhcp'
+
+os.chmod(db_file, 0o777)
 print("Tables created successfully.")

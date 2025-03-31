@@ -39,11 +39,14 @@ class Devices(DatabaseConnection):
 
         query = self.executeSql(sqlString)
 
+        self.devices = {}
         for d in query:
             dev_id = d['id']
             self.devices[dev_id] = Device(dict(d))
             self.devices[dev_id].setIcon(self.iconDir)
 
+    
+        print(self.devices)
         return self
 
     def getConnected(self):

@@ -6,16 +6,14 @@ import configparser
 import os
 import re
 import time
-import random
 
 # read the configuration file
 config = configparser.ConfigParser()
-config.read("config.ini")
+config.read("/home/fabio/Desktop/mulini/mulini-app/config.ini")
 
 # get the device folder
-log_file = config["DHCP"]["LogFile"]
 db_file = config["DB"]["DBFile"]
-
+log_file = config["DHCP"]["LogFile"]
 COOLDOWN_TIME = 60
 
 def is_recently_processed(dev_mac,cooldown_time=COOLDOWN_TIME):
@@ -42,13 +40,23 @@ def log_processed(dev_mac):
 # Function to identify the device
 def identify_device(dev_mac):
     # perform device identification
+    time.sleep(10)
+    
+    
     
     # collect traffic for some time and take all info...
     # then choose the type
-    device_type_name = "google_pixel_4"
+    device_type = "google_pixel4"
+    # Fetch a random device type from the device_type table
+    import sqlite3
+    conn = sqlite3.connect(db_file)
+    cursor = conn.cursor()
+    
+    cursor.execute("SELECT type_id FROM device_types ORDER BY RANDOM() LIMIT 1")
+    device_type = cursor.fetchone()[0]
     
     
-    return device_type_name
+    return device_type
     
 # Function to check if the MAC address is valid
 def check_mac(dev_mac):
@@ -60,38 +68,55 @@ def check_mac(dev_mac):
         return True
     return False
 
-def check_dev_in_db(cursor,dev_mac):
+def check_dev_in_db(cursor, dev_mac):
     # check if the device is already in the db
-    cursor.execute("SELECT * FROM devices WHERE mac=?", (dev_mac,))
+    # returns a tuple (a,b) where a is True if the device is in the db, b is True if the device is not an unknown device
+    cursor.execute("SELECT device_type FROM devices WHERE mac=?", (dev_mac,))
     device = cursor.fetchone()
     
-    return device is not None
-        
+    if device is None:
+        return (False, False)
     
+    return (True, device[0] != "unknown_device")
+    
+def fix_mac(dev_mac):
+    # Ensure each byte in the MAC address has two characters
+    dev_mac = dev_mac.lower()
+    dev_mac = ":".join(byte.zfill(2) for byte in dev_mac.split(":"))
+    return dev_mac
+
 def main(dev_mac, dev_ip, dev_name, interface):
+    print("Called script for device: ",dev_mac)
+    dev_mac = fix_mac(dev_mac)
     # check if the device is a valid mac address
     if not check_mac(dev_mac):
+        print("Invalid MAC address format. Exiting...")
         return
     
+
     # immediately check if the device has been processed under the cooldown
     if is_recently_processed(dev_mac):
+        print("Device has been processed recently, exiting...")
         # If the device has been recently processed, exit the script
         sys.exit(0)
     
+    print("Logging device...")
     # log in the recently processed file
     log_processed(dev_mac)
     
     import sqlite3
     conn = sqlite3.connect(db_file)
     cursor = conn.cursor()
-    dev_exists = check_dev_in_db(cursor,dev_mac)
+    dev_exists, prev_identified = check_dev_in_db(cursor,dev_mac)
     
     # if the device is not in the db, add it
     if not dev_exists:
+        print("Device not in the db, adding it...")
         # insert the device into the db
-        cursor.execute("INSERT INTO devices (mac, interface, ip, dhcp_name, last_dhcp_date) VALUES (?, ?, ?, ?, ?)", (dev_mac, interface, dev_ip, dev_name, time.strftime('%Y-%m-%d %H:%M:%S', time.localtime())))
+        cursor.execute("INSERT INTO devices (mac, name, interface, ip, dhcp_name, last_dhcp_date) VALUES (?, ?, ?, ?, ?, ?)", (dev_mac, dev_name, interface, dev_ip, dev_name, time.strftime('%Y-%m-%d %H:%M:%S', time.localtime())))
         conn.commit()
         print(f"Device {dev_mac} added to the database.")
+        
     # if dev is there, update ip, dhcp_name, last_dhcp_date
     else:
         cursor.execute("UPDATE devices SET ip=?, dhcp_name=?, last_dhcp_date=? WHERE mac=?", (dev_ip, dev_name, time.strftime('%Y-%m-%d %H:%M:%S', time.localtime()), dev_mac))
@@ -99,16 +124,28 @@ def main(dev_mac, dev_ip, dev_name, interface):
         print(f"Device {dev_mac} updated in the database.")
     
     
-    # perform device identification (this may take a while)
-    dev_type= identify_device(dev_mac)
-    
-    #update type in the db
-    cursor.execute("""
-        UPDATE devices 
-        SET device_type_name=?, 
-            icon_name=COALESCE((SELECT icon_name FROM device_types WHERE name=?), 'other.png') 
-        WHERE mac=?
-    """, (dev_type, dev_type, dev_mac))
+    if not prev_identified:    
+        # perform device identification (this may take a while)
+        dev_type= identify_device(dev_mac)
+        
+        # Generate a unique device name based on the device type and count of devices with the same type
+        cursor.execute("""
+            SELECT dt.type_name, COUNT(d.mac) 
+            FROM device_types dt 
+            LEFT JOIN devices d ON dt.type_id = d.device_type 
+            WHERE dt.type_id = ?
+        """, (dev_type,))
+        dev_type_name, count = cursor.fetchone()
+        dev_name = f"{dev_type_name} ({count + 1})"
+        print("device name: ",dev_name)
+        
+        #update type in the db
+        cursor.execute("""
+            UPDATE devices 
+            SET device_type=?,
+            name=?
+            WHERE mac=?
+        """, (dev_type, dev_name,dev_mac))
 
     conn.commit()
     # close the connection
