@@ -1,0 +1,7 @@
+id,test_type,dev_type,dev_category
+1,local_connectivity,,light
+2,local_connectivity,,speaker
+3,local_connectivity,,plug
+4,local_connectivity,,camera
+5,local_connectivity,,android
+6,local_connectivity,,unknown

@@ -1,12 +1,12 @@
-id,type_id,type_name,vendor,category,icon_name
-1,unknown_device,Unknown Device,Unknown,unknown,other.png
-2,kasa_bulb,TP-Link Kasa Bulb,TP-Link,light,bulb.png
-3,amazon_echo_dot_3,Amazon Echo Dot 3,Amazon,speaker,echodot.png
-4,amazon_echo_dot_4,Amazon Echo Dot 4,Amazon,speaker,echodot.png
-5,google_home_mini,Google Home Mini,Google,speaker,google-home.png
-6,tapo_plug_p100,TP-Link Tapo Plug P100,TP-Link,plug,other.png
-7,ezviz_plug,Ezviz Smart Plug,Ezviz,plug,other.png
-8,tapo_t100,TP-Link Tapo Camera T100,TP-Link,camera,other.png
-9,ezviz_c6n,Ezviz C6N,Ezviz,camera,other.png
-10,teckin_tc100,Teckin Camera TC100,Teckin,camera,other.png
-11,google_pixel4,Google Pixel 4,Google, android,pixel-phone.png
+dev_type_id,type_name,vendor,category,icon_name
+unknown_device,Unknown Device,Unknown,unknown,other.png
+kasa_bulb,TP-Link Kasa Bulb,TP-Link,light,bulb.png
+amazon_echo_dot_3,Amazon Echo Dot 3,Amazon,speaker,echodot.png
+amazon_echo_dot_4,Amazon Echo Dot 4,Amazon,speaker,echodot.png
+google_home_mini,Google Home Mini,Google,speaker,google-home.png
+tapo_plug_p100,TP-Link Tapo Plug P100,TP-Link,plug,other.png
+ezviz_plug,Ezviz Smart Plug,Ezviz,plug,other.png
+tapo_t100,TP-Link Tapo Camera T100,TP-Link,camera,other.png
+ezviz_c6n,Ezviz C6N,Ezviz,camera,other.png
+teckin_tc100,Teckin Camera TC100,Teckin,camera,other.png
+google_pixel4,Google Pixel 4,Google, android,pixel-phone.png

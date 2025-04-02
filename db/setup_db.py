@@ -28,22 +28,21 @@ cursor = conn.cursor()
 # table definitions in JSON format
 table_definitions = {
     "devices": [ 
-        "id INTEGER PRIMARY KEY AUTOINCREMENT",
+        "dev_id INTEGER PRIMARY KEY AUTOINCREMENT",
         "mac TEXT UNIQUE NOT NULL",
         "name TEXT",
         "custom_name TEXT",
         "interface TEXT NOT NULL",
-        "device_type TEXT DEFAULT 'unknown_device'",
+        "dev_type TEXT DEFAULT 'unknown_device'",
         "ip TEXT",
         "dhcp_name TEXT",
         "last_dhcp_date DATE",
         "custom_icon_path TEXT",
         "mac_vendor TEXT",
-        "FOREIGN KEY (device_type) REFERENCES device_types(type_id)",
+        "FOREIGN KEY (dev_type) REFERENCES device_types(dev_type_id)",
     ],
     "device_types": [
-        "id INTEGER PRIMARY KEY AUTOINCREMENT",
-        "type_id TEXT UNIQUE NOT NULL",
+        "dev_type_id TEXT PRIMARY KEY NOT NULL",
         "type_name TEXT",
         "vendor TEXT",
         "category TEXT",
@@ -51,8 +50,8 @@ table_definitions = {
     ],
 
     "test_types": [
-        "id INTEGER PRIMARY KEY AUTOINCREMENT",
-        "name TEXT UNIQUE NOT NULL",
+        "test_type_id TEXT PRIMARY KEY NOT NULL",
+        "type_name TEXT",
         "description TEXT"
     ],
     
@@ -62,12 +61,24 @@ table_definitions = {
         "test_type TEXT NOT NULL",
         "start_time DATE",
         "end_time DATE",
-        "status TEXT CHECK(status IN ('pending', 'active', 'complete'))",
+        "status TEXT CHECK(status IN ('pending', 'running', 'complete','waiting'))",
         "step_number INTEGER",
         "result TEXT",
-        "FOREIGN KEY (device_id) REFERENCES devices(id)",
-        "FOREIGN KEY (test_type) REFERENCES test_types(name)"
+        "FOREIGN KEY (device_id) REFERENCES devices(dev_id)",
+        "FOREIGN KEY (test_type) REFERENCES test_types(test_type_id)"
     ],
+    
+    "available_tests": [
+        "id INTEGER PRIMARY KEY AUTOINCREMENT",
+        "test_type TEXT NOT NULL",
+        "dev_type TEXT",
+        "dev_category TEXT",
+        "FOREIGN KEY (dev_category) REFERENCES device_types(category)",
+        "FOREIGN KEY (dev_type) REFERENCES device_types(dev_type_id)",
+        "FOREIGN KEY (test_type) REFERENCES test_types(test_type_id)"
+    ]
+    
+    
 }
 
 csv_folder = "/home/fabio/Desktop/mulini/mulini-app/defaults"

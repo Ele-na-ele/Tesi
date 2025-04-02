@@ -1,2 +1,2 @@
-id,name,description
-1,local_connectivity,Check if device work with local Connectivity or only using the cloud
+test_type_id,type_name,description
+local_connectivity,Local Connectivity,Check if device works with local Connectivity or only using the cloud

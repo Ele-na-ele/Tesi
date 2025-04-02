@@ -32,9 +32,9 @@ class Devices(DatabaseConnection):
                         LEFT JOIN
                             device_types
                         ON
-                            devices.device_type = device_types.type_id
+                            devices.dev_type = device_types.dev_type_id
                         ORDER BY
-                            device_type
+                            dev_type
                         DESC; """
 
         query = self.executeSql(sqlString)
@@ -46,7 +46,7 @@ class Devices(DatabaseConnection):
             self.devices[dev_id].setIcon(self.iconDir)
 
     
-        print(self.devices)
+        self.updateConnected()
         return self
 
     def getConnected(self):
@@ -99,7 +99,18 @@ class Devices(DatabaseConnection):
             else:
                 raise Exception("Unknown Command received", command)
 
+    def deleteDevice(self, device_id):
+        sqlString = """ DELETE FROM
+                            devices
+                        WHERE
+                            dev_id = :dev_id ; """
 
+        data = {"dev_id": device_id}
+        self.executeSql(sqlString, data)
+
+        if device_id in self.devices:
+            del self.devices[device_id]
+            
     def _setName(self, device, name):
         if device.custom_name == name:
             return
@@ -111,7 +122,7 @@ class Devices(DatabaseConnection):
                         SET
                             custom_name = :newName,
                         WHERE
-                            id = :dev_id ; """
+                            dev_id = :dev_id ; """
 
         data = {"dev_id": device.id, "newName": name}
         self.executeSql(sqlString, data)
@@ -119,16 +130,16 @@ class Devices(DatabaseConnection):
 
 
     def _setType(self, device, deviceType):
-        if device.device_type == deviceType:
+        if device.dev_type == deviceType:
             return
 
         sqlString = """ UPDATE 
                             device
                         SET
-                            device_type = :deviceType
+                            dev_type = :deviceType
                         WHERE
-                            id = :dev_id ; """
-        device.device_type = deviceType
+                            dev_id = :dev_id ; """
+        device.dev_type = deviceType
 
         print("Updating device type", device.mac, deviceType)
 
@@ -146,7 +157,7 @@ class Devices(DatabaseConnection):
                         SET
                             custom_icon_path = :icon_path
                         WHERE
-                            id = :dev_id; """
+                            dev_id = :dev_id; """
 
         self.executeSql(sqlString, {"dev_id": device.id, "icon_path": filename})
 
@@ -164,7 +175,7 @@ class Devices(DatabaseConnection):
                         SET
                             custom_icon_path = NULL
                         WHERE
-                            id = :dev_id ;"""
+                            dev_id = :dev_id ;"""
 
         self.executeSql(sqlString, {"dev_id": device.id})
         print("Deleting device icon", device.mac, filename)
@@ -181,8 +192,8 @@ class Device(DictObj):
 
 
     def configureAttributes(self):
-        if not self.device_type:
-            self.device_type = 'unknown'
+        if not self.dev_type:
+            self.dev_type = 'unknown'
         if not self.vendor:
             if not self.mac_vendor:
                 self.vendor = 'unknown'

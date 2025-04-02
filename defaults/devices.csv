@@ -1,2 +1,2 @@
-id,mac,name,custom_name,interface,device_type,ip,dhcp_name,last_dhcp_date,custom_icon_path,mac_vendor
+dev_id,mac,name,custom_name,interface,dev_type,ip,dhcp_name,last_dhcp_date,custom_icon_path,mac_vendor
 1,aa:aa:aa:aa:aa:aa,Pixel 4,Pixel 4,wlan0,google_pixel4,192.168.10.44,pixel4,2023-10-01 12:00:00,,Google Inc.

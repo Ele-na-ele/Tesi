@@ -42,7 +42,7 @@ def identify_device(dev_mac):
     # perform device identification
     time.sleep(10)
     
-    
+
     
     # collect traffic for some time and take all info...
     # then choose the type
@@ -71,7 +71,7 @@ def check_mac(dev_mac):
 def check_dev_in_db(cursor, dev_mac):
     # check if the device is already in the db
     # returns a tuple (a,b) where a is True if the device is in the db, b is True if the device is not an unknown device
-    cursor.execute("SELECT device_type FROM devices WHERE mac=?", (dev_mac,))
+    cursor.execute("SELECT dev_type FROM devices WHERE mac=?", (dev_mac,))
     device = cursor.fetchone()
     
     if device is None:
@@ -132,8 +132,8 @@ def main(dev_mac, dev_ip, dev_name, interface):
         cursor.execute("""
             SELECT dt.type_name, COUNT(d.mac) 
             FROM device_types dt 
-            LEFT JOIN devices d ON dt.type_id = d.device_type 
-            WHERE dt.type_id = ?
+            LEFT JOIN devices d ON dt.type_id = d.dev_type 
+            WHERE dt.dev_type_id = ?
         """, (dev_type,))
         dev_type_name, count = cursor.fetchone()
         dev_name = f"{dev_type_name} ({count + 1})"
@@ -142,7 +142,7 @@ def main(dev_mac, dev_ip, dev_name, interface):
         #update type in the db
         cursor.execute("""
             UPDATE devices 
-            SET device_type=?,
+            SET dev_type=?,
             name=?
             WHERE mac=?
         """, (dev_type, dev_name,dev_mac))
