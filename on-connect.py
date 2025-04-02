@@ -14,7 +14,7 @@ config.read("/home/fabio/Desktop/mulini/mulini-app/config.ini")
 # get the device folder
 db_file = config["DB"]["DBFile"]
 log_file = config["DHCP"]["LogFile"]
-COOLDOWN_TIME = 60
+COOLDOWN_TIME = 3600
 
 def is_recently_processed(dev_mac,cooldown_time=COOLDOWN_TIME):
     # Check if the hardware address is already in the log and if it's within the cooldown period
@@ -35,15 +35,22 @@ def log_processed(dev_mac):
     with open(log_file, 'a') as f:
         f.write(f"{dev_mac},{time.time()}\n")
 
-
-
+def get_mac_vendor(dev_mac):
+    import requests
+    dev_mac_modified = ":".join(dev_mac.split(":")[:3]) + ":AA:AA:AA"
+    response = requests.get(f"https://api.macvendors.com/{dev_mac_modified}")
+    if response.status_code == 200:
+        return response.text
+    else:
+        return "Unknown Vendor"
+    
+    
 # Function to identify the device
 def identify_device(dev_mac):
     # perform device identification
     time.sleep(10)
     
 
-    
     # collect traffic for some time and take all info...
     # then choose the type
     device_type = "google_pixel4"
@@ -68,6 +75,7 @@ def check_mac(dev_mac):
         return True
     return False
 
+# Function to check if the device is already in the database
 def check_dev_in_db(cursor, dev_mac):
     # check if the device is already in the db
     # returns a tuple (a,b) where a is True if the device is in the db, b is True if the device is not an unknown device
@@ -78,16 +86,19 @@ def check_dev_in_db(cursor, dev_mac):
         return (False, False)
     
     return (True, device[0] != "unknown_device")
-    
+
+# Function to adjust the MAC address format
 def fix_mac(dev_mac):
     # Ensure each byte in the MAC address has two characters
     dev_mac = dev_mac.lower()
     dev_mac = ":".join(byte.zfill(2) for byte in dev_mac.split(":"))
     return dev_mac
 
+
 def main(dev_mac, dev_ip, dev_name, interface):
     print("Called script for device: ",dev_mac)
     dev_mac = fix_mac(dev_mac)
+    
     # check if the device is a valid mac address
     if not check_mac(dev_mac):
         print("Invalid MAC address format. Exiting...")
@@ -100,10 +111,11 @@ def main(dev_mac, dev_ip, dev_name, interface):
         # If the device has been recently processed, exit the script
         sys.exit(0)
     
-    print("Logging device...")
     # log in the recently processed file
+    print("Logging device...")
     log_processed(dev_mac)
     
+    #check if the device is already in the db
     import sqlite3
     conn = sqlite3.connect(db_file)
     cursor = conn.cursor()
@@ -112,14 +124,16 @@ def main(dev_mac, dev_ip, dev_name, interface):
     # if the device is not in the db, add it
     if not dev_exists:
         print("Device not in the db, adding it...")
+        # get the mac vendor
+        mac_vendor = get_mac_vendor(dev_mac)
         # insert the device into the db
-        cursor.execute("INSERT INTO devices (mac, name, interface, ip, dhcp_name, last_dhcp_date) VALUES (?, ?, ?, ?, ?, ?)", (dev_mac, dev_name, interface, dev_ip, dev_name, time.strftime('%Y-%m-%d %H:%M:%S', time.localtime())))
+        cursor.execute("INSERT INTO devices (mac, name, interface, ip, dhcp_name, last_dhcp_date, mac_vendor) VALUES (?, ?, ?, ?, ?, ?, ?)", (dev_mac, dev_name, interface, dev_ip, dev_name, time.strftime('%Y-%m-%d %H:%M:%S', time.localtime()), mac_vendor))
         conn.commit()
         print(f"Device {dev_mac} added to the database.")
         
     # if dev is there, update ip, dhcp_name, last_dhcp_date
     else:
-        cursor.execute("UPDATE devices SET ip=?, dhcp_name=?, last_dhcp_date=? WHERE mac=?", (dev_ip, dev_name, time.strftime('%Y-%m-%d %H:%M:%S', time.localtime()), dev_mac))
+        cursor.execute("UPDATE devices SET interface=?, ip=?, dhcp_name=?, last_dhcp_date=? WHERE mac=?", (interface, dev_ip, dev_name, time.strftime('%Y-%m-%d %H:%M:%S', time.localtime()), dev_mac))
         conn.commit()
         print(f"Device {dev_mac} updated in the database.")
     

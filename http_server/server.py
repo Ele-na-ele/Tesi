@@ -32,6 +32,18 @@ def index():
     return render_template('index.html',
                            devices=devices)
 
+@app.route('/settings', methods=['GET', 'POST'])
+def settings():
+    return render_template('settings.html')
+
+@app.route('/about', methods=['GET'])
+def about():
+    return render_template('about.html')
+
+@app.route('/advanced', methods=['GET'])
+def advanced():
+    return render_template('advanced.html')
+
 
 if __name__ == "__main__":
 

@@ -1,0 +1,90 @@
+{% include 'navbar.html' %}
+
+<div class="background">
+    <div class="centered">
+        <h2>Settings</h2>
+        <div class="outline">
+            <br>
+            <div style="padding: 40px;">
+                <div>
+                    <label class="switch">
+                        <input id="onOff" type="checkbox">
+                        <span class="slider round"></span>
+                    </label>
+                    <span style="padding: 20px;"> Enable IoTrimmer</span>
+                </div>
+                <br><br>
+                <div>
+                    <label class="switch">
+                        <input type="checkbox">
+                        <span class="slider round"></span>
+                    </label>
+                    <span style="padding: 20px;"> Share device statistics to keep block lists up to date </span>
+                </div>
+            </div>
+            <div style="max-width: 560px">
+                <form name="settings" action='/settings' method='POST' style="padding: 0px 40px;">
+                    <label>Upstream DNS Servers </label><br><br>
+                    <input type="text" name="nameservers" value=""><br><br>
+                    <label>WiFi SSID </label><br><br>
+                    <input type="text" name="ssid" value=""><br><br>
+
+                    <label>WiFi Password</label><br><br>
+                    <input id="pwd" type="password" name="passphrase" value=""><br><br>
+                    <label class='container' style="padding: 0px;">
+                        <input type="checkbox" onclick="togglePasswordView()" value="0" />
+                        <p>Show Password</p>
+                        <span class="checkmark"></span>
+                    </label><br>
+
+                    <label>Change interface colour</label><br><br>
+                    <input type="text" name="color" placeholder=""><br><br>
+                    
+                    <br>
+                    <label>Number of worker threads </label><br><br>
+                    <p>These threads monitor the traffic for connected devices. More threads will use more resources but
+                        will log traffic more quickly.</p>
+                    <br>
+                    <input type="number" name="workers" value="">
+                    <br><br>
+                    <br><br>
+                    <input class="btn" onClick="submitForm()" style="margin: 0px;" value="Save Changes">
+                </form>
+            </div>
+            <br><br>
+        </div>
+    </div>|
+</div>
+
+{% include 'footer.html' %}
+
+<script>
+    $("#onOff").click(function (event) {
+        if ($('#onOff').is(":checked") == false) {
+            if (confirm("Are you sure you want to disable IoTrimmer? \
+                        This will disable blocking and traffic capture.") == false) {
+                $('#onOff').prop("checked", true);
+                return;
+            }
+        }
+        $.post("/onoff");
+    });
+
+    function togglePasswordView() {
+        var p = document.getElementById("pwd");
+        if (p.type === "password") {
+            p.type = "text";
+        } else {
+            p.type = "password";
+        }
+    }
+
+    function submitForm() {
+        const p = $("#pwd").val();
+        if (p.length < 8 || p.includes(' ')) {
+            alert('Minimum password length is 8 characters, no spaces. The password has not been changed.');
+            return
+        }
+        document.forms['settings'].submit();
+    }
+</script>

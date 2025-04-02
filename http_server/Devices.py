@@ -19,7 +19,7 @@ class Devices(DatabaseConnection):
         
         
         self.iconDir = config['Data']['IconsPath']
-        self.interfaces = config['DHCP']['Interfaces']
+        self.interfaces = [iface.strip() for iface in config['DHCP']['Interfaces'].split(",")]
         self.devices = {}
 
     def loadDevices(self):
@@ -41,7 +41,7 @@ class Devices(DatabaseConnection):
 
         self.devices = {}
         for d in query:
-            dev_id = d['id']
+            dev_id = d['dev_id']
             self.devices[dev_id] = Device(dict(d))
             self.devices[dev_id].setIcon(self.iconDir)
 
@@ -56,15 +56,15 @@ class Devices(DatabaseConnection):
         
         connected_devs = []
         for iface in self.interfaces:
-            print(iface)
-        #connected_devs = self.shell.execute(["","",]).split("\n")
-        #macs = getMacFromStr(connected)
-        #return macs
+            conn_devs = self.shell.execute(["iw", "dev" ,iface, "station", "dump", "|", "grep", 'Station', "|", "awk", "'{print $2}'"]).split("\n")
+            if conn_devs != ['']:
+                connected_devs += conn_devs
+        return connected_devs
 
     def updateConnected(self):
-        conn = self.getConnected()
+        conn_devs = self.getConnected()
         for d in self.get():
-            if d.mac in conn:
+            if d.mac in conn_devs:
                 d.connected = True
             else:
                 d.connected = False
