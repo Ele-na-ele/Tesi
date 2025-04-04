@@ -41,11 +41,11 @@ def start_sample_test(test_info):
     shell = Shell()
     # start the tshark and return the pid
     
-    pid = shell_exec(f"sudo tshark -i {dev_info['interface']} -w {filename} -f 'host {dev_info['ip']}' & echo $!")
+    pid = shell_exec(f"sudo tshark -i {dev_info['interface']} -w {pcap_name} -f 'host {dev_info['ip']}' & echo $!")
     
     next_input_data = {
         "pid": pid,
-        "pcap_name": filename
+        "pcap_name": pcap_name
     }
     
     input_data.update(next_input_data)
