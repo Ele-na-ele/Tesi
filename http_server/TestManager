@@ -2,7 +2,7 @@ from DBTests import DBTests
 import configparser
 import multiprocessing as mp
 import time
-from sample_test import *
+import sample_test
 from DBDevices import Devices
 
 config_file = "/home/fabio/Desktop/mulini/mulini-app/config.ini"
@@ -115,9 +115,8 @@ def exec_test(test_row):
     elif test_type == "sample_test":
         if step_number == 0:
             # start the capture
-            
-            pass
-        elif step_number == 2:
+            sample_test.start_sample_test(test_row)
+        elif step_number == 1:
             # stop the capture and save the file
             pass
             
