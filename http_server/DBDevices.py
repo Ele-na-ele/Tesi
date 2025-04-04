@@ -180,6 +180,21 @@ class Devices(DatabaseConnection):
         self.executeSql(sqlString, {"dev_id": device.id})
         print("Deleting device icon", device.mac, filename)
 
+    def get_device_info(self, device_id):
+        # Connect to the database and fetch the device info
+        self.dictionaryCursor(True)
+        query = """
+            SELECT *
+            FROM devices
+            WHERE dev_id = ?
+        """
+        self.executeSql(query, (device_id,))
+        device_info = self.cur.fetchone()
+        
+        if device_info:
+            return device_info
+        else:
+            return None
 
 
 class Device(DictObj):

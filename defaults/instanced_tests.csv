@@ -1,1 +1,1 @@
-id,device_id,test_type,start_time,end_time,status,step_number,data,result
+instance_id,device_id,test_type,start_time,end_time,status,step_number,input,output

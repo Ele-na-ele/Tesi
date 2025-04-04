@@ -1,0 +1,180 @@
+from DBTests import DBTests
+import configparser
+import multiprocessing as mp
+import time
+from sample_test import *
+from DBDevices import Devices
+
+config_file = "/home/fabio/Desktop/mulini/mulini-app/config.ini"
+
+
+
+config = configparser.ConfigParser()
+config.read("/home/fabio/Desktop/mulini/mulini-app/config.ini")
+db_file = config["DB"]["DBFile"]
+
+
+# handle exec request (on new tests)
+def handle_new_test_request(device_id,test_type):
+    
+    # First, check that device exists
+    dbd = Devices()
+    dbd.connectDB(db_file)
+    device_info = dbt.get_device_info(device_id)
+    dbd.disconnectDB()
+    if device_info is None:
+        return False, "Device not found"
+    
+    # Connect to the database
+    dbt = DBTests()
+    dbt.connectDB(db_file)
+    
+    # First of all, check that the test is available for the device
+    if not dbt.is_test_available(device_id, test_type):
+        dbt.disconnectDB()
+        return False, "Test not available for this device"
+    
+    # Then check in the db that the test is not already running (if completed maybe you want to run it again)
+    test_info = dbt.get_test_status(device_id, test_type)
+    if test_info is not None and test_info["status"] != "completed":
+        return False, "Test already running"
+
+    # If the test is available and not already running, insert it into the instanced_tests table
+    # At the moment the test is added with status 'running' and step_number 1
+    dbt.insert_new_test(device_id, test_type, status='pending')    
+    
+    return True,"Test Scheduled"
+
+# handle an exec request (on existing tests)
+def handle_exec_request(test_id,step_number=0,input_data={}):
+    dbt = DBTests()
+    dbt.connectDB(db_file)
+    
+    # check that test exists
+    test_info = dbt.get_test_info(test_id)
+    if test_info is None:
+        dbt.disconnectDB()
+        return False, "Test not found"
+    
+    # check that the test is on the correct step number
+    if test_info["step_number"] != step_number:
+        dbt.disconnectDB()
+        return False, "Incorrect step number"
+
+    # check that the test is in status waiting (otherwise what is the user asking?)
+    if test_info["status"] != "waiting":
+        dbt.disconnectDB()
+        return False, "Test not in the corrrect status"
+    
+    # extend the input_data dict with the new input data
+    input_data.update(test_info.get("input_data",{}))
+    
+    #check everything then set the req to pending with the new step number and input data
+    dbt.update_test_info(test_id, status="pending", step_number=step_number, input_data=input_data)
+    dbt.disconnectDB()
+    
+    # if you want to customize the answer you could do it here
+    return True,"Test Executed"
+    
+
+# THIS FUNCTIONM TAKES THE TEST INFO AND EXECUTES EVERYTHING: first you should set the status to running
+#function to execute the tests (step=0 by default means it is a new start, otherwise it means it is a step of an already running test)
+def exec_test(test_row):
+    test_id = test_row["test_id"]
+    device_id = test_row["device_id"]
+    test_type = test_row["test_type"]
+    status = test_row["status"]
+    step_number = test_row["step_number"]
+    input_data = test_row["input_data"]
+    
+    # update test status to running and increment step number
+    dbt = DBTests()
+    dbt.connectDB(db_file)
+    dbt.update_test_info(test_id, status="running")
+    dbt.disconnectDB()
+    
+    
+    
+    # check the test type and execute the corresponding function+
+    # after the test concludes it should update the status:
+        #   Set the status to (completed, waiting or pending)
+        #   Increment the step number
+        #   Set the output (if any)
+        #   Adjust the input data for the next step (if any) (e.g., the pcap file path or the tshark pid)
+    if test_type == "local_connectivity":
+        if step_number == 0:
+            pass
+        elif step_number == 1:
+            pass
+            
+        # ....
+    
+    #elif ....
+    #elif ....
+    
+    elif test_type == "sample_test":
+        if step_number == 0:
+            # start the capture
+            
+            pass
+        elif step_number == 2:
+            # stop the capture and save the file
+            pass
+            
+        # ....
+    return
+
+
+# this separate process handles the tests in parallel
+class TestHandler(mp.Process):
+    def __init__(self, num_workers=2):
+        super().__init__()
+        self.num_workers = num_workers
+        self.db_file = db_file
+        self.dbt = DBTests()
+        self.pool = mp.Pool(processes=num_workers)
+        
+    def fetch_pending_tests(self):
+        # Connect to the database and fetch pending tests in FIFO order
+        self.dbt.connectDB(self.db_file)
+        pending_tests = self.dbt.get_pending_tests()  # Assuming this method exists
+        self.dbt.disconnectDB()
+        return pending_tests
+
+    def execute_test(self, test_row):
+        # Execute a single test
+        exec_test(test_row)
+
+    def update_num_worker(self, num_workers):
+        # Update the number of workers in the pool
+        self.pool.close()
+        self.pool.join()
+        
+        #reopen the pool
+        self.pool = mp.Pool(processes=num_workers)
+        
+    def run(self):
+        while True:
+            # If the pool is not alive, (maybe you changed num_workers) wait and retry
+            if not self.pool._state == mp.pool.RUN:
+                time.sleep(0.5)
+                continue
+            
+            # Fetch pending tests from the database            
+            pending_tests = self.fetch_pending_tests()
+
+            # If there are no pending tests, wait and retry
+            if not pending_tests:
+                time.sleep(1)
+                continue
+
+            # Execute tests in threads up to the number of workers
+            for test_row in pending_tests:
+                # Mark the test as 'scheduled' in the database to avoid re-fetching it
+                self.dbt.connectDB(self.db_file)
+                self.dbt.update_test_info(test_row["test_id"], status="scheduled")
+                self.dbt.disconnectDB()
+                
+                # Execute the test in a separate process
+                self.pool.apply_async(self.execute_test, args=(test_row,))
+                

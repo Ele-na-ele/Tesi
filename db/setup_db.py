@@ -56,7 +56,7 @@ table_definitions = {
     ],
     
     "instanced_tests": [
-        "id INTEGER PRIMARY KEY AUTOINCREMENT",
+        "instance_id INTEGER PRIMARY KEY AUTOINCREMENT",
         "device_id INTEGER NOT NULL",
         "test_type TEXT NOT NULL",
         "start_time DATE",

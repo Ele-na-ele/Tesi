@@ -1,6 +1,6 @@
 from flask import Flask, render_template, request, redirect
 import configparser
-from Devices import Devices
+from DBDevices import Devices
 from DatabaseConnection import DatabaseConnection
 
 
@@ -24,6 +24,7 @@ def index():
     return render_template('index.html',devices=devices)
 
 """
+# index page
 @app.route('/', methods=['GET'])
 def index():
     devices.connectDB(db_file)
@@ -32,17 +33,35 @@ def index():
     return render_template('index.html',
                            devices=devices)
 
+# device page
 @app.route('/settings', methods=['GET', 'POST'])
 def settings():
     return render_template('settings.html')
 
+# about page
 @app.route('/about', methods=['GET'])
 def about():
     return render_template('about.html')
 
+# advanced page
 @app.route('/advanced', methods=['GET'])
 def advanced():
     return render_template('advanced.html')
+
+#function to ask for instanced tests
+@app.route('/get_instanced_tests', methods=['POST'])
+def get_instanced_tests():
+    device_id = request.args.get('device_id')
+    if not device_id:
+        return {"error": "device_id is required"}, 400
+
+    devices.connectDB(db_file)
+    instanced_tests = devices.getInstancedTests(device_id)
+    devices.disconnectDB()
+
+    return {"instanced_tests": instanced_tests}, 200
+
+
 
 
 if __name__ == "__main__":

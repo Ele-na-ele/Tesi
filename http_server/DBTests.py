@@ -39,10 +39,15 @@ class DBTests(DatabaseConnection):
 
     def get_instanced_tests(self, device_id):
         query = """
-            SELECT DISTINCT it.*
+            SELECT it.*
             FROM instanced_tests it
-            JOIN devices d ON it.device_id = d.dev_id
-            WHERE d.dev_id = ?
+            WHERE it.device_id = ?
+            AND it.start_time = (
+                SELECT MAX(it2.start_time)
+                FROM instanced_tests it2
+                WHERE it2.device_id = it.device_id
+                AND it2.test_type = it.test_type
+            )
         """
         self.dictionaryCursor(True)
         query = self.executeSql(query, (device_id,))
@@ -56,7 +61,7 @@ class DBTests(DatabaseConnection):
         return is_available
 
 
-    def add_new_test(self, device_id, test_type, status='pending'):
+    def insert_new_test(self, device_id, test_type, status='pending'):
         # If the test is available and not already running, insert it into the instanced_tests table
         query = """
             INSERT INTO instanced_tests (device_id, test_type, start_time, step_number, status)
@@ -65,7 +70,7 @@ class DBTests(DatabaseConnection):
         self.executeSql(query, (device_id, test_type))
         
     # Update the test information in the instanced_tests table
-    def update_test_info(self, device_id, test_type, status=None, step_number=None, result=None):
+    def update_test_info(self, instance_id, status=None, step_number=None, result=None):
         # Dynamically build the query based on non-None parameters
         fields = []
         values = []
@@ -87,49 +92,29 @@ class DBTests(DatabaseConnection):
         query = f"""
             UPDATE instanced_tests
             SET {', '.join(fields)}
-            WHERE device_id = ? AND test_type = ?
-            ORDER BY start_time DESC
-            LIMIT 1
+            WHERE instance_id = ?
         """
-        values.extend([device_id, test_type])
+        values.append(instance_id)
         self.executeSql(query, tuple(values))
         
-        
-        
-    def execute_new_test(self, device_id, test_type):
-        # This function should execute the test on the device
-        
-        # Frist of all, check that the test is available for the device
-        if not self.is_test_available(device_id, test_type):
-            return False, "Test not available for this device"
-        
-        # Then check in the db that the test is not already running
-        status,_ = self.get_test_status(device_id, test_type)
-        if status is not None and status != "completed":
-            return False, "Test already running"
-        
-        # If the test is available and not already running, insert it into the instanced_tests table
-        # At the moment the test is added with status 'running' and step_number 1
-        self.add_new_test(device_id, test_type, status='running')
-        
-        # Execute the test
-        if test_type == "local_connectivity":
-            # Execute the first step of local connectivity test
-            result = "FIREWALL RULES OK"
-            # Update test status based on first steps
-            self.update_test_info(device_id, test_type, status='waiting', step_number=1, result=result)
-            return True, result
-            
-        else:
-            return True, "Test Started"
+    
+    
 
-
-
-
-    def get_test_status(self, device_id, test_type):
+    def get_test_info(self, instance_id = None, device_id = None, test_type = None):
+        
+        if instance_id is not None:
+            # Get the status of a specific test for a device
+            query = """
+                SELECT *
+                FROM instanced_tests
+                WHERE instance_id = ? AND test_type = ?
+                ORDER BY start_time DESC
+                LIMIT 1
+            """  
+            data = (instance_id)
         # Get the status of a specific test for a device
         query = """
-            SELECT status, result
+            SELECT *
             FROM instanced_tests
             WHERE device_id = ? AND test_type = ?
             ORDER BY start_time DESC
@@ -137,12 +122,12 @@ class DBTests(DatabaseConnection):
         """
         self.dictionaryCursor(True)
         self.executeSql(query, (device_id, test_type))
-        status = self.cur.fetchone()
+        test_info = self.cur.fetchone()
         
-        if status:
-            return status[0],status[1]
+        if test_info:
+            return test_info
         else:
-            return None,None
+            return None
         
 
 
