@@ -34,7 +34,7 @@ def start_sample_test(test_info):
     dev_info = dbd.get_device_info(dbd, dev_id)
     dbd.disconnectDB()
     
-    filename = f"{data_dir}/test_{test_type}_{dev_id}_{instance_id}.pcap"
+    pcap_name = f"{data_dir}/test_{test_type}_{dev_id}_{instance_id}.pcap"
     # the start sample test simply starts a tshark capture
     # and saves the output to a file
     # start the capture
@@ -45,7 +45,7 @@ def start_sample_test(test_info):
     
     next_input_data = {
         "pid": pid,
-        "filename": filename
+        "pcap_name": filename
     }
     
     input_data.update(next_input_data)
