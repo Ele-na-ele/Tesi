@@ -2,11 +2,6 @@ from DBTests import DBTests
 import configparser
 from DBDevices import Devices
 from Shell import Shell
-from subprocess import Popen, PIPE
-
-def shell_exec(commands):
-    p = Popen(commands, stdout=PIPE)
-    return str(p.communicate()[0], 'utf-8')
 
 # this file contains the code for handling a sample tests
 
@@ -41,7 +36,7 @@ def start_sample_test(test_info):
     shell = Shell()
     # start the tshark and return the pid
     
-    pid = shell_exec(f"sudo tshark -i {dev_info['interface']} -w {pcap_name} -f 'host {dev_info['ip']}' & echo $!")
+    pid = Shell.execute(f"sudo tshark -i {dev_info['interface']} -w {pcap_name} -f 'host {dev_info['ip']}' & echo $!")
     
     next_input_data = {
         "pid": pid,
