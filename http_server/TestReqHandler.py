@@ -1,23 +1,20 @@
 from DBTests import DBTests
-import configparser
 import multiprocessing as mp
 import time
 import sample_test
 from DBDevices import Devices
+import json
 
 config_file = "/home/fabio/Desktop/mulini/mulini-app/config.ini"
-config = configparser.ConfigParser()
-config.read("/home/fabio/Desktop/mulini/mulini-app/config.ini")
-db_file = config["DB"]["DBFile"]
 
 class TestReqHandler():
-    def __init__(self):
+    def __init__(self,db_file):
         self.db_file = db_file
         self.dbd = Devices()
         self.dbt = DBTests()
         
     # handle exec request (on new tests)
-    def handle_new_test_request(self,device_id,test_type):
+    def handle_new_test_request(self,device_id,test_type,user_data=None):
         
         # First, check that device exists
         self.dbd.connectDB(self.db_file)
@@ -39,21 +36,39 @@ class TestReqHandler():
         if test_info is not None and test_info["status"] != "completed":
             return False, "Test already running"
 
+        input_data = {}
+        if user_data:
+            input_data = {
+                "user_data": user_data
+            }
         # If the test is available and not already running, insert it into the instanced_tests table
         # At the moment the test is added with status 'running' and step_number 1
-        self.dbt.insert_new_test(device_id, test_type, status='pending')    
+        self.dbt.insert_new_test(device_id, test_type, status='pending',input_data = json.dumps(input_data))
         
         return True,"Test Scheduled"
 
     # handle an exec request (on existing tests)
-    def handle_exec_request(self,test_id,step_number=0,input_data={}):
+    def handle_exec_request(self,instance_id,step_number=0,user_data={}):
         self.dbt.connectDB(self.db_file)
         
         # check that test exists
-        test_info = self.dbt.get_test_info(test_id)
+        test_info = self.dbt.get_test_info(instance_id)
         if test_info is None:
             self.dbt.disconnectDB()
             return False, "Test not found"
+        
+        device_id = test_info["device_id"]
+        # check that the device is connected
+        self.dbd.connectDB(self.db_file)
+        device_info = self.dbd.get_device_info(device_id)
+        self.dbd.disconnectDB()
+        if device_info is None:
+            self.dbt.disconnectDB()
+            return False, "Device for the test not found"
+        
+        if device_info["mac"] not in self.dbd.getConnected(iface=device_info["interface"]):
+            self.dbt.disconnectDB()
+            return False, "Device not connected to the correct interface"
         
         # check that the test is on the correct step number
         if test_info["step_number"] != step_number:
@@ -65,23 +80,45 @@ class TestReqHandler():
             self.dbt.disconnectDB()
             return False, "Test not in the corrrect status"
         
-        # extend the input_data dict with the new input data
-        input_data.update(test_info.get("input_data",{}))
+        # extend the input_data dict with a field for user_data
+        input_data = test_info.get("input_data",{})
+        input_data["user_data"] = input_data.get("user_data",{}).update(user_data)
         
         #check everything then set the req to pending with the new step number and input data
-        self.dbt.update_test_info(test_id, status="pending", step_number=step_number, input_data=input_data)
+        self.dbt.update_test_info(instance_id, status="pending", step_number=step_number, input_data=json.dumps(input_data))
         self.dbt.disconnectDB()
         
         # if you want to customize the answer you could do it here
         return True,"Test Executed"
     
     def handle_get_instanced_tests(self, device_id):
+        # First, check that device exists
+        self.dbd.connectDB(self.db_file)
+        device_info = self.dbd.get_device_info(device_id)
+        self.dbd.disconnectDB()
+        
+        if device_info is None:
+            return False, "Device not found"
+        
         # Connect to the database and fetch instanced tests for the device
         self.dbt.connectDB(self.db_file)
         instanced_tests = self.dbt.get_instanced_tests(device_id)
         self.dbt.disconnectDB()
         
-        if not instanced_tests:
-            return False, "No instanced tests found"
+        return True, instanced_tests
+    
+    def handle_get_available_tests(self, device_id):
+        # First, check that device exists
+        self.dbd.connectDB(self.db_file)
+        device_info = self.dbd.get_device_info(device_id)
+        self.dbd.disconnectDB()
+        
+        if device_info is None:
+            return False, "Device not found"
+        
+        # Connect to the database and fetch instanced tests for the device
+        self.dbt.connectDB(self.db_file)
+        instanced_tests = self.dbt.get_available_tests(device_id)
+        self.dbt.disconnectDB()
         
         return True, instanced_tests

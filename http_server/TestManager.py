@@ -1,21 +1,16 @@
 from DBTests import DBTests
-import configparser
 import multiprocessing as mp
 import time
 import sample_test
 from DBDevices import Devices
+import json
 
 config_file = "/home/fabio/Desktop/mulini/mulini-app/config.ini"
 
 
-
-config = configparser.ConfigParser()
-config.read("/home/fabio/Desktop/mulini/mulini-app/config.ini")
-db_file = config["DB"]["DBFile"]
-
 # THIS FUNCTIONM TAKES THE TEST INFO AND EXECUTES EVERYTHING: first you should set the status to running
 #function to execute the tests (step=0 by default means it is a new start, otherwise it means it is a step of an already running test)
-def exec_test(test_row):
+def exec_test(test_row,db_file):
     test_id = test_row["test_id"]
     device_id = test_row["device_id"]
     test_type = test_row["test_type"]
@@ -26,7 +21,10 @@ def exec_test(test_row):
     # update test status to running
     dbt = DBTests()
     dbt.connectDB(db_file)
-    dbt.update_test_info(test_id, status="running")
+    
+    # set status to running and clear the output data
+    # this is important to avoid confusion with the previous steps
+    dbt.update_test_info(test_id, status="running",output_data=json.dumps({}))
     dbt.disconnectDB()
 
     # check the test type and execute the corresponding function+
@@ -52,15 +50,14 @@ def exec_test(test_row):
             sample_test.start_sample_test(test_row)
         elif step_number == 1:
             # stop the capture and save the file
-            pass
-            
+            sample_test.stop_sample_test(test_row)
         # ....
     return
 
 
 # this separate process handles the tests in parallel
 class TestManager(mp.Process):
-    def __init__(self, num_workers=2):
+    def __init__(self, db_file, num_workers=2):
         super().__init__()
         self.num_workers = num_workers
         self.db_file = db_file
@@ -75,8 +72,9 @@ class TestManager(mp.Process):
         return pending_tests
 
     def execute_test(self, test_row):
+        print("EXECUTING TEST")
         # Execute a single test
-        exec_test(test_row)
+        exec_test(test_row,self.db_file)
 
     def set_num_worker(self, num_workers):
         # Update the number of workers in the pool
@@ -110,7 +108,7 @@ class TestManager(mp.Process):
                 self.dbt.connectDB(self.db_file)
                 self.dbt.update_test_info(test_row["test_id"], status="scheduled")
                 self.dbt.disconnectDB()
-                
+                print("SCHEDULED TEST")
                 # Execute the test in a separate process
                 self.pool.apply_async(self.execute_test, args=(test_row,))
                 

@@ -18,7 +18,7 @@ class Devices(DatabaseConnection):
         self.shell = shell
         
         
-        self.iconDir = config['Data']['IconsPath']
+        self.iconDir = config['DATA']['IconsPath']
         self.interfaces = [iface.strip() for iface in config['DHCP']['Interfaces'].split(",")]
         self.devices = {}
 
@@ -49,18 +49,21 @@ class Devices(DatabaseConnection):
         self.updateConnected()
         return self
 
-    def getConnected(self):
-        #wifi = WifiInfo().loadConfig().config
-        
-        #connected = self.shell.execute(["arp", "-i", wifi.interface])
-        
+    #get connected devices mac addresses
+    def getConnected(self,iface=None):
+        ifaces = self.interfaces
+        if iface is not None:
+            ifaces = [iface] #apply only for the specified one
+
         connected_devs = []
-        for iface in self.interfaces:
+        for iface in ifaces:
+            # command: iw dev wlan0 station dump | grep Station | awk '{print $2}'
             conn_devs = self.shell.execute(["iw", "dev" ,iface, "station", "dump", "|", "grep", 'Station', "|", "awk", "'{print $2}'"]).split("\n")
             if conn_devs != ['']:
                 connected_devs += conn_devs
         return connected_devs
-
+    
+    #update connected devices
     def updateConnected(self):
         conn_devs = self.getConnected()
         for d in self.get():
@@ -69,21 +72,22 @@ class Devices(DatabaseConnection):
             else:
                 d.connected = False
 
-
+    # get the list of devices
     def get(self):
         return list(self.devices.values())
 
-
+    # enumerate the devices: return i,d 
     def enumerate(self):
         res = []
         for i, d in enumerate(self.get()):
             res.append((i, d))
         return res
 
-
+    # number of devices
     def count(self):
         return len(self.devices.values())
 
+    # update params
     def update(self, command, data):
         if data:
             mac = getMacFromStr(command)[0]
@@ -99,6 +103,7 @@ class Devices(DatabaseConnection):
             else:
                 raise Exception("Unknown Command received", command)
 
+    #delete device
     def deleteDevice(self, device_id):
         sqlString = """ DELETE FROM
                             devices
@@ -180,6 +185,7 @@ class Devices(DatabaseConnection):
         self.executeSql(sqlString, {"dev_id": device.id})
         print("Deleting device icon", device.mac, filename)
 
+    # read device info from its id
     def get_device_info(self, device_id):
         # Connect to the database and fetch the device info
         self.dictionaryCursor(True)

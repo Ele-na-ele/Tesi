@@ -6,6 +6,7 @@ from Shell import Shell
 from re import sub
 from os import remove
 import configparser
+import json
 
 config_file = "/home/fabio/Desktop/mulini/mulini-app/config.ini"
 
@@ -33,8 +34,8 @@ class DBTests(DatabaseConnection):
             WHERE d.dev_id = ?
         """
         self.dictionaryCursor(True)
-        query = self.executeSql(query, (device_id,))
-        available_tests = [dict(d) for d in query]
+        res = self.executeSql(query, (device_id,))
+        available_tests = [dict(d) for d in res]
         return available_tests
 
     def get_instanced_tests(self, device_id):
@@ -50,8 +51,8 @@ class DBTests(DatabaseConnection):
             )
         """
         self.dictionaryCursor(True)
-        query = self.executeSql(query, (device_id,))
-        instanced_tests = [dict(d) for d in query]
+        res = self.executeSql(query, (device_id,))
+        instanced_tests = [dict(d) for d in res]
         return instanced_tests
 
     def is_test_available(self, device_id, test_type):
@@ -61,16 +62,18 @@ class DBTests(DatabaseConnection):
         return is_available
 
 
-    def insert_new_test(self, device_id, test_type, status='pending'):
+    def insert_new_test(self, device_id, test_type, status='pending', input_data={}):
         # If the test is available and not already running, insert it into the instanced_tests table
+        if isinstance(input_data, dict):
+            input_data = json.dumps(input_data)
         query = """
-            INSERT INTO instanced_tests (device_id, test_type, start_time, step_number, status)
-            VALUES (?, ?, datetime('now'), 0, 'pending')
+            INSERT INTO instanced_tests (device_id, test_type, start_time, step_number, status, input_data)
+            VALUES (?, ?, datetime('now'), 0, ?, ?)
         """
-        self.executeSql(query, (device_id, test_type))
+        self.executeSql(query, (device_id, test_type, status, input_data))
         
     # Update the test information in the instanced_tests table
-    def update_test_info(self, instance_id, status=None, step_number=None, result=None):
+    def update_test_info(self, instance_id, status=None, step_number=None, result=None,input_data=None,output_data = None):
         # Dynamically build the query based on non-None parameters
         fields = []
         values = []
@@ -84,6 +87,12 @@ class DBTests(DatabaseConnection):
         if result is not None:
             fields.append("result = ?")
             values.append(result)
+        if input_data is not None:
+            fields.append("input_data = ?")
+            values.append(json.dumps(input_data))
+        if output_data is not None:
+            fields.append("output_data = ?")
+            values.append(json.dumps(output_data))
 
         # Ensure there is something to update
         if not fields:
@@ -98,8 +107,6 @@ class DBTests(DatabaseConnection):
         self.executeSql(query, tuple(values))
         
     
-    
-
     def get_test_info(self, instance_id = None, device_id = None, test_type = None):
         
         if instance_id is not None:
@@ -107,9 +114,7 @@ class DBTests(DatabaseConnection):
             query = """
                 SELECT *
                 FROM instanced_tests
-                WHERE instance_id = ? AND test_type = ?
-                ORDER BY start_time DESC
-                LIMIT 1
+                WHERE instance_id = ?
             """  
             data = (instance_id)
         # Get the status of a specific test for a device
@@ -129,10 +134,16 @@ class DBTests(DatabaseConnection):
         else:
             return None
         
-
-
-
-
+    def get_pending_tests(self):
+        query = """
+            SELECT *
+            FROM instanced_tests
+            WHERE status = 'pending'
+        """
+        self.dictionaryCursor(True)
+        res = self.executeSql(query)
+        pending_tests = [dict(d) for d in res]
+        return pending_tests
 
 if __name__ == "__main__":
      #parse config file

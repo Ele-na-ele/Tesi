@@ -2,7 +2,8 @@ from flask import Flask, render_template, request, redirect
 import configparser
 from DBDevices import Devices
 from DatabaseConnection import DatabaseConnection
-from TestManager import TestHandler
+from TestManager import TestManager
+from TestReqHandler import TestReqHandler
 
 config_file = "/home/fabio/Desktop/mulini/mulini-app/config.ini"
 config = configparser.ConfigParser()
@@ -10,12 +11,12 @@ config.read(config_file)
 listen_port = config['HTTP']['Port']
 log_file = config['HTTP']['LogFile']
 db_file = config['DB']['DBFile']
-
+num_workers = int(config['TESTS']['DefaultNumWorkers'])
 
 devices = Devices()
 
-test_manager = TestManager
-test_handler = TestHandler(num_workers=10)
+test_manager = TestManager(db_file = db_file,num_workers = num_workers)
+test_req_handler = TestReqHandler(db_file = db_file)
 
 app = Flask(__name__)
 """
@@ -50,17 +51,111 @@ def advanced():
     return render_template('advanced.html')
 
 #function to ask for instanced tests
-@app.route('/get_instanced_tests', methods=['POST'])
-def get_instanced_tests():
-    device_id = request.args.get('device_id')
+@app.route('/get_device_info', methods=['POST'])
+def get_device_info():
+    if request.is_json:
+        req_data = request.get_json()
+    else:
+        req_data = request.args
+        
+    device_id = req_data.get('device_id',default=None)
     if not device_id:
         return {"error": "device_id is required"}, 400
 
     devices.connectDB(db_file)
-    instanced_tests = devices.getInstancedTests(device_id)
+    success, message = test_req_handler.handle_get_available_tests(device_id)
     devices.disconnectDB()
+    if not success:
+        return {"error": message}, 400
+    
+    return {"result": message}, 200
 
-    return {"instanced_tests": instanced_tests}, 200
+#function to ask for instanced tests
+@app.route('/get_instanced_tests', methods=['POST'])
+def get_instanced_tests():
+    if request.is_json:
+        req_data = request.get_json()
+    else:
+        req_data = request.args
+        
+    device_id = req_data.get('device_id',default=None)
+    if not device_id:
+        return {"error": "device_id is required"}, 400
+    
+    success, message = test_req_handler.handle_get_instanced_tests(device_id)
+    if not success:
+        return {"error": message}, 400
+    
+    return {"result": message}, 200
+
+#function to ask for instanced tests
+@app.route('/get_available_tests', methods=['POST'])
+def get_available_tests():
+    if request.is_json:
+        req_data = request.get_json()
+    else:
+        req_data = request.args
+        
+    device_id = req_data.get('device_id',default=None)
+    if not device_id:
+        return {"error": "device_id is required"}, 400
+
+    success, message = test_req_handler.handle_get_available_tests(device_id)
+    if not success:
+        return {"error": message}, 400
+    
+    return {"result": message}, 200
+
+
+#function to start new test
+@app.route('/start_new_test', methods=['POST'])
+def start_new_test():
+    if request.is_json:
+        req_data = request.get_json()
+    else:
+        req_data = request.args.get
+        
+    device_id = req_data.get('device_id',default=None)
+    test_type = req_data.get('test_type',default=None)
+    if not device_id or not test_type:
+        return {"error": "device_id and test_type are required"}, 400
+
+    # read user data if any
+    user_data = {key: request.args.get(key) for key in request.args if key not in ["instance_id", "step_number"]}
+
+    # handle the request
+    success, message =  test_req_handler.handle_new_test_request(device_id,test_type,user_data=user_data)
+    if not success:
+        return {"error": message}, 400
+    return {"result":message}, 200
+
+#function to start new test
+@app.route('/exec_test', methods=['POST'])
+def exec_test():
+    if request.is_json:
+        req_data = request.get_json()
+    else:
+        req_data = request.args.get
+        
+    instance_id = req_data.get('instance_id')
+    step_number = req_data.get('step_number')
+    try:
+        step_number = int(step_number)
+    except:
+        return {"error": "step_number must be an integer"}, 400
+    
+    if not instance_id or not step_number:
+        return {"error": "instance_id and step_number are required"}, 400
+
+    # read user data if any
+    user_data = {key: request.args.get(key) for key in request.args if key not in ["instance_id", "step_number"]}
+    
+    # handle the request
+    success, message =  test_req_handler.handle_exec_request(instance_id, step_number,user_data=user_data)
+    if not success:
+        return {"error": message}, 400
+    return {"result":message}, 200
+
 
 
 
@@ -71,4 +166,6 @@ if __name__ == "__main__":
     with open(log_file, 'a') as log:
         log.write(f"HTTP server running on port {listen_port}\n")
         
+    #start the test manager
+    test_manager.start()
     app.run(debug=True, host='0.0.0.0', port=listen_port)

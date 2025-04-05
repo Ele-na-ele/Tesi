@@ -2,6 +2,7 @@ from DBTests import DBTests
 import configparser
 from DBDevices import Devices
 from Shell import Shell
+import json
 
 # this file contains the code for handling a sample tests
 
@@ -12,7 +13,7 @@ config.read(config_file)
 
 db_file = config["DB"]["DBFile"]
 
-data_dir = config["Data"]["DataDirectory"]
+data_dir = config["DATA"]["DataDirectory"]
 
 def start_sample_test(test_info):
     
@@ -21,7 +22,8 @@ def start_sample_test(test_info):
     test_type = test_info["test_type"]
     status = test_info["status"]
     step_number = test_info["step_number"]
-    input_data = test_info["input_data"]
+    input_data = json.loads(test_info["input_data"])
+    user_data = input_data.get("user_data",{}) # do stuff if needed
     
     # get the device interface and ip address
     dbd = Devices()
@@ -38,16 +40,50 @@ def start_sample_test(test_info):
     
     pid = Shell.execute(f"sudo tshark -i {dev_info['interface']} -w {pcap_name} -f 'host {dev_info['ip']}' & echo $!")
     
+    #store input_data for the next step
     next_input_data = {
-        "pid": pid,
+        "tshark_pid": pid,
         "pcap_name": pcap_name
     }
     
-    input_data.update(next_input_data)
+    output_data = {"status":"success","result":0,"expected_user_input":[{"type":"btn","msg":"Stop","id":"stop_capture","value":"stop"}]}
+    # update the test status in the database
+    dbt = DBTests()
+    dbt.connectDB(db_file)
+    dbt.update_test_status(instance_id, "waiting", step_number = step_number+1, input_data = json.dumps(next_input_data),output_data=json.dumps(output_data))
+    dbt.disconnectDB()
+    return
+
+def stop_sample_test(test_info):
+    
+    instance_id = test_info["instance_id"]
+    dev_id = test_info["device_id"]
+    test_type = test_info["test_type"]
+    status = test_info["status"]
+    step_number = test_info["step_number"]
+    input_data = json.loads(test_info["input_data"])
+    user_data = input_data.get("user_data",{})
+    
+    pcap_name = input_data.get("pcap_name",None)
+    pid = input_data.get("tshark_pid",None)
+    
+    # stop the tshark capture
+    shell = Shell()
+    # stop the tshark and return the pid
+    shell.execute(f"sudo kill {pid}")
+    #store input_data for the next step
+    
+    #analyze the pcap
+    # for now we just count the number of packets in the file
+    
+    num_packets = Shell.execute(f"sudo tshark -r {pcap_name} | wc -l")
+    #store the number of packets in the db
+    num_packets = int(num_packets)
+    output_data = {"status":"success","result":num_packets}
     
     # update the test status in the database
     dbt = DBTests()
     dbt.connectDB(db_file)
-    dbt.update_test_status(instance_id, "waiting", step_number = step_number+1, input_data = input_data)
+    dbt.update_test_status(instance_id, "complete", step_number = step_number, input_data = json.dumps({}),output_data=json.dumps(output_data))
     dbt.disconnectDB()
-    
+    return

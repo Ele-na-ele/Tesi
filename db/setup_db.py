@@ -61,7 +61,7 @@ table_definitions = {
         "test_type TEXT NOT NULL",
         "start_time DATE",
         "end_time DATE",
-        "status TEXT CHECK(status IN ('pending', 'running', 'complete','waiting'))",
+        "status TEXT CHECK(status IN ('pending', 'running', 'complete','waiting','scheduled'))",
         "step_number INTEGER",
         "result TEXT",
         "FOREIGN KEY (device_id) REFERENCES devices(dev_id)",
