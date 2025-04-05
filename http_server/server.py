@@ -4,6 +4,7 @@ from DBDevices import Devices
 from DatabaseConnection import DatabaseConnection
 from TestManager import TestManager
 from TestReqHandler import TestReqHandler
+from threading import Thread
 
 config_file = "/home/fabio/Desktop/mulini/mulini-app/config.ini"
 config = configparser.ConfigParser()
@@ -156,14 +157,22 @@ def exec_test():
         return {"error": message}, 400
     return {"result":message}, 200
 
-
-
+def init_server():
+    test_manager.reset_scheduled()
+    
 if __name__ == "__main__":
+    
+    init_server()
 
     # print http running status in log
     with open(log_file, 'a') as log:
         log.write(f"HTTP server running on port {listen_port}\n")
         
     #start the test manager
-    test_manager.start()
+    #test_manager.start()
+    
+    tm_thread = Thread(target=test_manager.run)
+    tm_thread.daemon = True
+    tm_thread.start()
+    
     app.run(debug=True, host='0.0.0.0', port=listen_port)

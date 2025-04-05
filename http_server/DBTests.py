@@ -107,8 +107,7 @@ class DBTests(DatabaseConnection):
         self.executeSql(query, tuple(values))
         
     
-    def get_test_info(self, instance_id = None, device_id = None, test_type = None):
-        
+    def get_instanced_test(self, instance_id = None, device_id = None, test_type = None):
         if instance_id is not None:
             # Get the status of a specific test for a device
             query = """
@@ -117,16 +116,18 @@ class DBTests(DatabaseConnection):
                 WHERE instance_id = ?
             """  
             data = (instance_id)
-        # Get the status of a specific test for a device
-        query = """
-            SELECT *
-            FROM instanced_tests
-            WHERE device_id = ? AND test_type = ?
-            ORDER BY start_time DESC
-            LIMIT 1
-        """
-        self.dictionaryCursor(True)
-        self.executeSql(query, (device_id, test_type))
+        elif device_id is not None and test_type is not None:
+            # Get the status of a specific test for a device
+            query = """
+                SELECT *
+                FROM instanced_tests
+                WHERE device_id = ? AND test_type = ?
+                ORDER BY start_time DESC
+                LIMIT 1
+            """
+            data = (device_id, test_type)
+            
+        self.executeSql(query, data)
         test_info = self.cur.fetchone()
         
         if test_info:
@@ -144,6 +145,15 @@ class DBTests(DatabaseConnection):
         res = self.executeSql(query)
         pending_tests = [dict(d) for d in res]
         return pending_tests
+
+    def reset_scheduled_tests(self):
+        query = """
+            UPDATE instanced_tests
+            SET status = 'pending'
+            WHERE status = 'scheduled'
+        """
+        self.executeSql(query)
+        
 
 if __name__ == "__main__":
      #parse config file

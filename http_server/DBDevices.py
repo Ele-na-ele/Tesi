@@ -45,7 +45,6 @@ class Devices(DatabaseConnection):
             self.devices[dev_id] = Device(dict(d))
             self.devices[dev_id].setIcon(self.iconDir)
 
-    
         self.updateConnected()
         return self
 
@@ -58,9 +57,13 @@ class Devices(DatabaseConnection):
         connected_devs = []
         for iface in ifaces:
             # command: iw dev wlan0 station dump | grep Station | awk '{print $2}'
-            conn_devs = self.shell.execute(["iw", "dev" ,iface, "station", "dump", "|", "grep", 'Station', "|", "awk", "'{print $2}'"]).split("\n")
+            #conn_devs = self.shell.execute(["iw dev wlan0 station dump | grep Station | awk '{print $2}'"])
+            conn_devs = self.shell.execute(["iw", "dev" ,iface, "station", "dump", "|", "grep", "Station", "|", "awk", "'{print $2}'"])
+            print(conn_devs)
             if conn_devs != ['']:
                 connected_devs += conn_devs
+                
+        
         return connected_devs
     
     #update connected devices
@@ -71,7 +74,8 @@ class Devices(DatabaseConnection):
                 d.connected = True
             else:
                 d.connected = False
-
+                d.connected = True
+        #print(conn_devs)
     # get the list of devices
     def get(self):
         return list(self.devices.values())
@@ -207,7 +211,7 @@ class Device(DictObj):
 
     def __init__(self, dictionary):
         DictObj.__init__(self, dictionary)
-        self.connected = True
+        self.connected = False
         self.activated = True
         self.configureAttributes()
 

@@ -16,23 +16,27 @@ class TestReqHandler():
     # handle exec request (on new tests)
     def handle_new_test_request(self,device_id,test_type,user_data=None):
         
-        # First, check that device exists
+        # First check that the device exists and is connected
         self.dbd.connectDB(self.db_file)
-        device_info = self.dbt.get_device_info(device_id)
+        device_info = self.dbd.get_device_info(device_id)
         self.dbd.disconnectDB()
         if device_info is None:
-            return False, "Device not found"
+            self.dbt.disconnectDB()
+            return False, "Device for the test not found"
+
+        #if device_info["mac"] not in self.dbd.getConnected(iface=device_info["interface"]):
+        #    self.dbt.disconnectDB()
+        #    return False, "Device not connected to the correct interface"
         
-        # Connect to the database
+
+        # Check that the test is available for the device
         self.dbt.connectDB(self.db_file)
-        
-        # First of all, check that the test is available for the device
         if not self.dbt.is_test_available(device_id, test_type):
             self.dbt.disconnectDB()
             return False, "Test not available for this device"
         
         # Then check in the db that the test is not already running (if completed maybe you want to run it again)
-        test_info = self.dbt.get_test_status(device_id, test_type)
+        test_info = self.dbt.get_instanced_test(device_id = device_id, test_type = test_type)
         if test_info is not None and test_info["status"] != "completed":
             return False, "Test already running"
 
@@ -49,26 +53,26 @@ class TestReqHandler():
 
     # handle an exec request (on existing tests)
     def handle_exec_request(self,instance_id,step_number=0,user_data={}):
-        self.dbt.connectDB(self.db_file)
-        
+       
         # check that test exists
+        self.dbt.connectDB(self.db_file)
         test_info = self.dbt.get_test_info(instance_id)
         if test_info is None:
             self.dbt.disconnectDB()
             return False, "Test not found"
         
         device_id = test_info["device_id"]
-        # check that the device is connected
+        
+        # check that the device exists and is connected
         self.dbd.connectDB(self.db_file)
         device_info = self.dbd.get_device_info(device_id)
         self.dbd.disconnectDB()
         if device_info is None:
-            self.dbt.disconnectDB()
             return False, "Device for the test not found"
-        
-        if device_info["mac"] not in self.dbd.getConnected(iface=device_info["interface"]):
-            self.dbt.disconnectDB()
-            return False, "Device not connected to the correct interface"
+
+        #if device_info["mac"] not in self.dbd.getConnected(iface=device_info["interface"]):
+        #    self.dbt.disconnectDB()
+        #    return False, "Device not connected to the correct interface"
         
         # check that the test is on the correct step number
         if test_info["step_number"] != step_number:

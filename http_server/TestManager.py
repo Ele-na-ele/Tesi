@@ -4,8 +4,11 @@ import time
 import sample_test as sample_test
 from DBDevices import Devices
 import json
+from multiprocessing.pool import ThreadPool
 
 config_file = "/home/fabio/Desktop/mulini/mulini-app/config.ini"
+
+
 
 # THIS FUNCTIONM TAKES THE TEST INFO AND EXECUTES EVERYTHING: first you should set the status to running
 #function to execute the tests (step=0 by default means it is a new start, otherwise it means it is a step of an already running test)
@@ -25,7 +28,7 @@ def exec_test(test_row,db_file):
     test_row["status"] = "running"
     # set status to running and clear the output data
     # this is important to avoid confusion with the previous steps
-    dbt.update_test_info(instance_id, status="running",output_data=json.dumps({}))
+    dbt.update_test_info(instance_id=instance_id, status="running",output_data=json.dumps({}))
     dbt.disconnectDB()
 
     # check the test type and execute the corresponding function+
@@ -46,13 +49,13 @@ def exec_test(test_row,db_file):
 
 
 # this separate process handles the tests in parallel
-class TestManager(mp.Process):
+class TestManager():
     def __init__(self, db_file, num_workers=2):
         super().__init__()
         self.num_workers = num_workers
         self.db_file = db_file
         self.dbt = DBTests()
-        self.pool = mp.Pool(processes=num_workers)
+        self.pool = ThreadPool(processes=num_workers)
         
     def fetch_pending_tests(self):
         # Connect to the database and fetch pending tests in FIFO order
@@ -63,6 +66,8 @@ class TestManager(mp.Process):
 
     def execute_test(self, test_row):
         print("EXECUTING TEST")
+        f = open("test.txt","w")
+        f.write(str(test_row))
         # Execute a single test
         exec_test(test_row,self.db_file)
 
@@ -70,12 +75,18 @@ class TestManager(mp.Process):
         # Update the number of workers in the pool
         self.pool.close()
         self.pool.join()
-        
         #reopen the pool
-        self.pool = mp.Pool(processes=num_workers)
+        self.pool = ThreadPool(processes=num_workers)
+        self.num_workers = num_workers
+
         
     def get_num_worker(self):
         return self.num_workers
+        
+    def reset_scheduled(self):
+        self.dbt.connectDB(self.db_file)
+        self.dbt.reset_scheduled_tests()
+        self.dbt.disconnectDB()
         
     def run(self):
         while True:
@@ -96,9 +107,9 @@ class TestManager(mp.Process):
             for test_row in pending_tests:
                 # Mark the test as 'scheduled' in the database to avoid re-fetching it
                 self.dbt.connectDB(self.db_file)
-                self.dbt.update_test_info(test_row["test_id"], status="scheduled")
+                self.dbt.update_test_info(test_row["instance_id"], status="scheduled")
                 self.dbt.disconnectDB()
                 print("SCHEDULED TEST")
                 # Execute the test in a separate process
+                #self.pool.apply_async(func=self.execute_test, args=(test_row,))
                 self.pool.apply_async(self.execute_test, args=(test_row,))
-                
