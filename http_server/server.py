@@ -2,7 +2,7 @@ from flask import Flask, render_template, request, redirect
 import configparser
 from DBDevices import Devices
 from DatabaseConnection import DatabaseConnection
-
+from TestManager import TestHandler
 
 config_file = "/home/fabio/Desktop/mulini/mulini-app/config.ini"
 config = configparser.ConfigParser()
@@ -14,9 +14,10 @@ db_file = config['DB']['DBFile']
 
 devices = Devices()
 
+test_manager = TestManager
+test_handler = TestHandler(num_workers=10)
 
 app = Flask(__name__)
-
 """
 @app.route('/', methods=['GET'])
 def index():
