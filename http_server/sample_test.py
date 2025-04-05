@@ -15,6 +15,19 @@ db_file = config["DB"]["DBFile"]
 
 data_dir = config["DATA"]["DataDirectory"]
 
+def exec(test_info):
+    step_number = test_info.get("step_number")
+    if step_number == 0:
+        # start the capture
+        start_sample_test(test_info)
+    elif step_number == 1:
+        # stop the capture and save the file
+        stop_sample_test(test_info)
+    # ....
+
+    
+    
+    
 def start_sample_test(test_info):
     
     instance_id = test_info["instance_id"]
@@ -37,8 +50,7 @@ def start_sample_test(test_info):
     # start the capture
     shell = Shell()
     # start the tshark and return the pid
-    
-    pid = Shell.execute(f"sudo tshark -i {dev_info['interface']} -w {pcap_name} -f 'host {dev_info['ip']}' & echo $!")
+    pid = shell.execute(f"sudo tshark -i {dev_info['interface']} -w {pcap_name} -f 'host {dev_info['ip']}' & echo $!")
     
     #store input_data for the next step
     next_input_data = {

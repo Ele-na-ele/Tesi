@@ -1,1 +1,2 @@
-instance_id,device_id,test_type,start_time,end_time,status,step_number,input,output
+instance_id,device_id,test_type,start_time,end_time,status,step_number,input_data,output_data
+                {"tshark_pid":22,"pcap_file":"/home","user_data":{}}

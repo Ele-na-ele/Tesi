@@ -2,6 +2,7 @@ from DBTests import DBTests
 import multiprocessing as mp
 import time
 import sample_test
+import local_connectivity
 from DBDevices import Devices
 import json
 
@@ -11,20 +12,22 @@ config_file = "/home/fabio/Desktop/mulini/mulini-app/config.ini"
 # THIS FUNCTIONM TAKES THE TEST INFO AND EXECUTES EVERYTHING: first you should set the status to running
 #function to execute the tests (step=0 by default means it is a new start, otherwise it means it is a step of an already running test)
 def exec_test(test_row,db_file):
-    test_id = test_row["test_id"]
-    device_id = test_row["device_id"]
+    instance_id = test_row["instance_id"]
+    #device_id = test_row["device_id"]
     test_type = test_row["test_type"]
-    status = test_row["status"]
-    step_number = test_row["step_number"]
-    input_data = test_row["input_data"]
+    #status = test_row["status"]
+    #step_number = test_row["step_number"]
+    #input_data = test_row["input_data"]
     
     # update test status to running
     dbt = DBTests()
     dbt.connectDB(db_file)
     
+    
+    test_row["status"] = "running"
     # set status to running and clear the output data
     # this is important to avoid confusion with the previous steps
-    dbt.update_test_info(test_id, status="running",output_data=json.dumps({}))
+    dbt.update_test_info(instance_id, status="running",output_data=json.dumps({}))
     dbt.disconnectDB()
 
     # check the test type and execute the corresponding function+
@@ -34,24 +37,11 @@ def exec_test(test_row,db_file):
         #   Set the output (if any)
         #   Adjust the input data for the next step (if any) (e.g., the pcap file path or the tshark pid)
     if test_type == "local_connectivity":
-        if step_number == 0:
-            pass
-        elif step_number == 1:
-            pass
-            
-        # ....
-    
-    #elif ....
-    #elif ....
+        local_connectivity.exec(test_row)
     
     elif test_type == "sample_test":
-        if step_number == 0:
-            # start the capture
-            sample_test.start_sample_test(test_row)
-        elif step_number == 1:
-            # stop the capture and save the file
-            sample_test.stop_sample_test(test_row)
-        # ....
+        sample_test.exec(test_row)
+    
     return
 
 
