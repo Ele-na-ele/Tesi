@@ -58,7 +58,7 @@ def get_device_info():
     else:
         req_data = request.args
         
-    device_id = req_data.get('device_id',default=None)
+    device_id = req_data.get('device_id',None)
     if not device_id:
         return {"error": "device_id is required"}, 400
 
@@ -78,7 +78,7 @@ def get_instanced_tests():
     else:
         req_data = request.args
         
-    device_id = req_data.get('device_id',default=None)
+    device_id = req_data.get('device_id',None)
     if not device_id:
         return {"error": "device_id is required"}, 400
     
@@ -96,7 +96,7 @@ def get_available_tests():
     else:
         req_data = request.args
         
-    device_id = req_data.get('device_id',default=None)
+    device_id = req_data.get('device_id',None)
     if not device_id:
         return {"error": "device_id is required"}, 400
 
@@ -115,8 +115,8 @@ def start_new_test():
     else:
         req_data = request.args.get
         
-    device_id = req_data.get('device_id',default=None)
-    test_type = req_data.get('test_type',default=None)
+    device_id = req_data.get('device_id',None)
+    test_type = req_data.get('test_type',None)
     if not device_id or not test_type:
         return {"error": "device_id and test_type are required"}, 400
 
@@ -155,8 +155,6 @@ def exec_test():
     if not success:
         return {"error": message}, 400
     return {"result":message}, 200
-
-
 
 
 

@@ -1,8 +1,7 @@
 from DBTests import DBTests
 import multiprocessing as mp
 import time
-import tests.sample_test as sample_test
-import tests.local_connectivity as local_connectivity
+import sample_test as sample_test
 from DBDevices import Devices
 import json
 
@@ -37,7 +36,8 @@ def exec_test(test_row,db_file):
         #   Adjust the input data for the next step (if any) (e.g., the pcap file path or the tshark pid)
     
     if test_type == "local_connectivity":
-        local_connectivity.exec(test_row)
+        pass
+        #local_connectivity.exec(test_row)
     
     elif test_type == "sample_test":
         sample_test.exec(test_row)
