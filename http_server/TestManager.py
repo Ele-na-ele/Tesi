@@ -1,13 +1,12 @@
 from DBTests import DBTests
 import multiprocessing as mp
 import time
-import sample_test
-import local_connectivity
+import tests.sample_test as sample_test
+import tests.local_connectivity as local_connectivity
 from DBDevices import Devices
 import json
 
 config_file = "/home/fabio/Desktop/mulini/mulini-app/config.ini"
-
 
 # THIS FUNCTIONM TAKES THE TEST INFO AND EXECUTES EVERYTHING: first you should set the status to running
 #function to execute the tests (step=0 by default means it is a new start, otherwise it means it is a step of an already running test)
@@ -36,6 +35,7 @@ def exec_test(test_row,db_file):
         #   Increment the step number
         #   Set the output (if any)
         #   Adjust the input data for the next step (if any) (e.g., the pcap file path or the tshark pid)
+    
     if test_type == "local_connectivity":
         local_connectivity.exec(test_row)
     
