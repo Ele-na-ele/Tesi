@@ -5,7 +5,7 @@ import sample_test
 from DBDevices import Devices
 import json
 
-config_file = "/home/fabio/Desktop/mulini/mulini-app/config.ini"
+config_file = "/opt/mulini/config.ini"
 
 class TestReqHandler():
     def __init__(self,db_file):
@@ -52,24 +52,26 @@ class TestReqHandler():
         return True,"Test Scheduled"
 
     # handle an exec request (on existing tests)
-    def handle_exec_request(self,instance_id,step_number=0,user_data={}):
+    def handle_exec_request(self,instance_id=None,device_id=None,test_type=None,step_number=0,user_data={}):
        
         # check that test exists
         self.dbt.connectDB(self.db_file)
-        test_info = self.dbt.get_test_info(instance_id)
+        test_info = self.dbt.get_test_info(instance_id=instance_id, device_id=device_id, test_type=test_type)
         if test_info is None:
             self.dbt.disconnectDB()
             return False, "Test not found"
         
+        instance_id = test_info["instance_id"]
         device_id = test_info["device_id"]
         
-        # check that the device exists and is connected
+        # check that the device exists
         self.dbd.connectDB(self.db_file)
         device_info = self.dbd.get_device_info(device_id)
         self.dbd.disconnectDB()
         if device_info is None:
             return False, "Device for the test not found"
 
+        # check that the device is connected
         #if device_info["mac"] not in self.dbd.getConnected(iface=device_info["interface"]):
         #    self.dbt.disconnectDB()
         #    return False, "Device not connected to the correct interface"
@@ -82,7 +84,7 @@ class TestReqHandler():
         # check that the test is in status waiting (otherwise what is the user asking?)
         if test_info["status"] != "waiting":
             self.dbt.disconnectDB()
-            return False, "Test not in the corrrect status"
+            return False, "Test is not waiting for user inputs"
         
         # extend the input_data dict with a field for user_data
         input_data = test_info.get("input_data",{})

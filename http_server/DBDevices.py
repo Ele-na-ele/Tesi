@@ -7,7 +7,7 @@ from re import sub
 from os import remove
 import configparser
 
-config_file = "/home/fabio/Desktop/mulini/mulini-app/config.ini"
+config_file = "/opt/mulini/config.ini"
 
 class Devices(DatabaseConnection):
     def __init__(self, shell=Shell()):

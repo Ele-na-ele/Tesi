@@ -6,7 +6,7 @@ import json
 
 # this file contains the code for handling a sample tests
 
-config_file = "/home/fabio/Desktop/mulini/mulini-app/config.ini"
+config_file = "/opt/mulini/config.ini"
 
 config = configparser.ConfigParser()
 config.read(config_file)

@@ -8,7 +8,7 @@ from os import remove
 import configparser
 import json
 
-config_file = "/home/fabio/Desktop/mulini/mulini-app/config.ini"
+config_file = "/opt/mulini/config.ini"
 
 class DBTests(DatabaseConnection):
     def __init__(self, shell=Shell()):
@@ -106,8 +106,9 @@ class DBTests(DatabaseConnection):
         values.append(instance_id)
         self.executeSql(query, tuple(values))
         
-    
-    def get_instanced_test(self, instance_id = None, device_id = None, test_type = None):
+    # get data for instanced test, given its instance id or (device_id and test_type)
+    def get_test_info(self, instance_id = None, device_id = None, test_type = None):
+        print("ID:",instance_id)
         if instance_id is not None:
             # Get the status of a specific test for a device
             query = """
@@ -115,7 +116,7 @@ class DBTests(DatabaseConnection):
                 FROM instanced_tests
                 WHERE instance_id = ?
             """  
-            data = (instance_id)
+            data = (instance_id,)
         elif device_id is not None and test_type is not None:
             # Get the status of a specific test for a device
             query = """
@@ -126,7 +127,9 @@ class DBTests(DatabaseConnection):
                 LIMIT 1
             """
             data = (device_id, test_type)
-            
+        print(query)
+        print(data)
+        self.dictionaryCursor(True)
         self.executeSql(query, data)
         test_info = self.cur.fetchone()
         
@@ -168,10 +171,9 @@ if __name__ == "__main__":
     at = dbt.get_available_tests(dev_id)
     print("Available tests: ",at)
     print("Instanced tests: ",dbt.get_instanced_tests(dev_id))
+    
     print("Adding test local_connectivity")
-    check, resp = dbt.execute_new_test(dev_id, "local_connectivity")
-    print("Check: ",check)
-    print("Response: ",resp)
+    dbt.insert_new_test(dev_id, "local_connectivity")
     print("Instanced tests: ",dbt.get_instanced_tests(dev_id))
     
     dbt.disconnectDB()

@@ -6,7 +6,7 @@ from DBDevices import Devices
 import json
 from multiprocessing.pool import ThreadPool
 
-config_file = "/home/fabio/Desktop/mulini/mulini-app/config.ini"
+config_file = "/opt/mulini/config.ini"
 
 
 

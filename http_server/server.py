@@ -6,7 +6,7 @@ from TestManager import TestManager
 from TestReqHandler import TestReqHandler
 from threading import Thread
 
-config_file = "/home/fabio/Desktop/mulini/mulini-app/config.ini"
+config_file = "/opt/mulini/config.ini"
 config = configparser.ConfigParser()
 config.read(config_file)
 listen_port = config['HTTP']['Port']
@@ -131,6 +131,9 @@ def start_new_test():
     return {"result":message}, 200
 
 #function to start new test
+# Parameters: 
+#   instance_id or (device_id,test_type)
+#   step_number
 @app.route('/exec_test', methods=['POST'])
 def exec_test():
     if request.is_json:
@@ -138,21 +141,28 @@ def exec_test():
     else:
         req_data = request.args.get
         
-    instance_id = req_data.get('instance_id')
-    step_number = req_data.get('step_number')
+    instance_id = req_data.get('instance_id', None)
+    device_id = req_data.get('device_id', None)
+    test_type = req_data.get('test_type', None)
+    
+    step_number = req_data.get('step_number', None)
+    
+    if instance_id is None and (device_id is None or test_type is None):
+        return {"error":"you need to provide instance_id or (device_id,test_type)"}
+    
+    if step_number is None:
+        return {"error": "step_number is required"}, 400
+    
     try:
         step_number = int(step_number)
     except:
         return {"error": "step_number must be an integer"}, 400
     
-    if not instance_id or not step_number:
-        return {"error": "instance_id and step_number are required"}, 400
-
     # read user data if any
-    user_data = {key: request.args.get(key) for key in request.args if key not in ["instance_id", "step_number"]}
+    user_data = {key: request.args.get(key) for key in request.args if key not in ["instance_id", "step_number","device_id","test_type"]}
     
     # handle the request
-    success, message =  test_req_handler.handle_exec_request(instance_id, step_number,user_data=user_data)
+    success, message =  test_req_handler.handle_exec_request(instance_id=instance_id,device_id=device_id,test_type=test_type, step_number=step_number,user_data=user_data)
     if not success:
         return {"error": message}, 400
     return {"result":message}, 200
