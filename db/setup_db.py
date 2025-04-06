@@ -8,10 +8,11 @@ import grp
 if os.geteuid() != 0:
     print("WARNING: This script must be run with root privileges.")
     exit(1)
-    
+
+
 #parse config file
 config = configparser.ConfigParser()
-config.read('/home/fabio/Desktop/mulini/mulini-app/config.ini')
+config.read("/home/deangelis/Desktop/MULINI/mulini-app-main/config.ini")
 db_file = config['DB']['DBFile']
 
 # Remove the database file if it already exists
@@ -82,7 +83,7 @@ table_definitions = {
     
 }
 
-csv_folder = "/home/fabio/Desktop/mulini/mulini-app/defaults"
+csv_folder = "/home/deangelis/Desktop/MULINI/mulini-app-main/defaults"
 
 # create tables
 for table_name, columns in table_definitions.items():
@@ -108,7 +109,7 @@ for table_name, columns in table_definitions.items():
 # Commit changes and close connection
 conn.commit()
 conn.close()
-uid = pwd.getpwnam("fabio").pw_uid
+uid = pwd.getpwnam("deangelis").pw_uid
 gid = grp.getgrnam("dhcpd").gr_gid
 os.chown(db_file, uid, gid)  # Change ownership to user 'fabio' and group 'dhcp'
 
