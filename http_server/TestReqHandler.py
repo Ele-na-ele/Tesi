@@ -36,7 +36,7 @@ class TestReqHandler():
             return False, "Test not available for this device"
         
         # Then check in the db that the test is not already running (if completed maybe you want to run it again)
-        test_info = self.dbt.get_instanced_test(device_id = device_id, test_type = test_type)
+        test_info = self.dbt.get_test_info(device_id = device_id, test_type = test_type)
         if test_info is not None and test_info["status"] != "completed":
             return False, "Test already running"
 
@@ -87,6 +87,7 @@ class TestReqHandler():
             return False, "Test is not waiting for user inputs"
         
         # extend the input_data dict with a field for user_data
+
         input_data = test_info.get("input_data",{})
         input_data["user_data"] = input_data.get("user_data",{}).update(user_data)
         

@@ -5,7 +5,7 @@ import subprocess
 from http_server.DBDevices import Devices
 from http_server.DBTests import DBTests
 
-config_file = "/home/deangelis/Desktop/MULINI/mulini-app-main/config.ini"
+config_file = "/opt/mulini/config.ini"
 config = configparser.ConfigParser()
 config.read(config_file)
 db_file = config["DB"]["DBFile"]
@@ -20,31 +20,79 @@ data_dir = config["DATA"]["DataDirectory"]
 def exec(test_info):
     step_number = test_info.get("step_number")
     if step_number == 0:
-        start_test(test_info)
+        check_smartphone_connectivity(test_info)
     elif step_number == 1:
-        #stop_sample_test(test_info)
-        return
+        start_capture(test_info)
+    elif step_number == 2:
+        ##start_capture(test_info)
+        return "TODO"
     # ....
 
 
-def start_test(test_info):
+def check_smartphone_connectivity(test_info):
+    """
+    Ask user for connecting the smartphone to the same network
+    """
+
+    print("Step 0 of Local Connectivity: Started")
+    step_number = test_info["step_number"]
+    instance_id = test_info["instance_id"]
+    status = test_info["status"]
+
+    next_step_number = step_number + 1
+    next_status = "waiting"
+    next_input_data = {}
+
+
+
+    # get the device interface and ip address
+    dev_id = test_info["device_id"]
+    dbd = Devices()
+    dbd.connectDB(db_file)
+    dev_info = dbd.get_device_info(device_id=dev_id)
+    dbd.disconnectDB()
+
+    device_interface = dev_info['interface']
+
+    next_output_data = {"return_code": "success", "step_number": next_step_number, "step_results": {},
+                        "output_for_user": {"step_type": "interactive",
+                                            "msg": "Connect the smartphone to the network:" + device_interface}}
+
+    dbt = DBTests()
+    dbt.connectDB(db_file)
+    dbt.update_test_info(instance_id=instance_id, status=next_status, step_number=next_step_number,
+                         input_data=json.dumps(next_input_data), output_data=json.dumps(next_output_data))
+    dbt.disconnectDB()
+
+    print("Step 0 of Local Connectivity: Finished")
+
+    return
+
+
+def start_capture(test_info):
+    print("Step 1 of Local Connectivity: Started")
     """
     Starts the local connectivity test by setting firewall rules, running tshark, and capturing network traffic.
     """
+    step_number = test_info["step_number"]
+    instance_id = test_info["instance_id"]
+    status = test_info["status"]
 
+    next_step_number = step_number
+    next_status = status
+    next_input_data = {}
+    next_output_data = {}
     try:
-        instance_id = test_info["instance_id"]
+
         dev_id = test_info["device_id"]
         test_type = test_info["test_type"]
-        status = test_info["status"]
-        step_number = test_info["step_number"]
         input_data = json.loads(test_info["input_data"])
         user_data = input_data.get("user_data", {})  # do stuff if needed
 
         # get the device interface and ip address
         dbd = Devices()
         dbd.connectDB(db_file)
-        dev_info = dbd.get_device_info(dbd, dev_id)
+        dev_info = dbd.get_device_info(dbd)
         dbd.disconnectDB()
 
         device_interface = dev_info['interface']
@@ -70,22 +118,28 @@ def start_test(test_info):
         tshark_proc = subprocess.Popen(tshark_cmd, shell=True)
         tshark_pid = tshark_proc.pid
 
-        # store input_data for the next step
+        next_status = "waiting"
         next_input_data = {
             "tshark_pid": tshark_pid,
             "pcap_name": pcap_name
         }
+        next_step_number = next_step_number + 1;
+        next_output_data = {"return_code": "success", "step_number": next_step_number, "step_results": {},
+                            "output_for_user": {"step_type": "interactive", "msg": "Open the app and BLABLABLA"}}
 
-        output_data = {"status": "success", "user_data": []}
-        # update the test status in the database
-        dbt = DBTests()
-        dbt.connectDB(db_file)
-        dbt.update_test_info(instance_id=instance_id, status="waiting", step_number=step_number + 1,
-                             input_data=json.dumps(next_input_data), output_data=json.dumps(output_data))
-        dbt.disconnectDB()
-        return
     except Exception as e:
-        raise e
+        print(e)
+        next_output_data = {"return_code": "failed", "step_number": next_step_number,
+                            "user_data": {"msg": "", "step_results": {}}}
+
+    # update the test status in the database
+    dbt = DBTests()
+    dbt.connectDB(db_file)
+    dbt.update_test_info(instance_id=instance_id, status=next_status, step_number=next_step_number,
+                         input_data=json.dumps(next_input_data), output_data=json.dumps(next_output_data))
+    dbt.disconnectDB()
+    print("Step 1 of Local Connectivity: Finished")
+    return
 
 
 '''

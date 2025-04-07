@@ -12,7 +12,7 @@ if os.geteuid() != 0:
 
 #parse config file
 config = configparser.ConfigParser()
-config.read("/home/deangelis/Desktop/MULINI/mulini-app-main/config.ini")
+config.read("/opt/mulini/config.ini")
 db_file = config['DB']['DBFile']
 
 # Remove the database file if it already exists
