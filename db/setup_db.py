@@ -14,6 +14,7 @@ if os.geteuid() != 0:
 config = configparser.ConfigParser()
 config.read("/opt/mulini/config.ini")
 db_file = config['DB']['DBFile']
+defaults_folder = config['DB']['DefaultsFolder']
 
 # Remove the database file if it already exists
 if os.path.exists(db_file):
@@ -83,7 +84,7 @@ table_definitions = {
     
 }
 
-csv_folder = "/home/deangelis/Desktop/MULINI/github/mulini-app/defaults"
+#csv_folder = "/home/deangelis/Desktop/MULINI/github/mulini-app/defaults"
 
 # create tables
 for table_name, columns in table_definitions.items():
@@ -93,7 +94,7 @@ for table_name, columns in table_definitions.items():
     cursor.execute(create_stmt)
 
     
-    csv_file = csv_folder + f"/{table_name}.csv"
+    csv_file = defaults_folder + f"/{table_name}.csv"
     with open(csv_file, "r") as f:
         next(f)  # Skip the first line if it's a header
         lines = f.readlines()
