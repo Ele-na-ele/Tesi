@@ -5,8 +5,8 @@ import traceback
 
 import pyshark
 
-from http_server.DBDevices import Devices
-from http_server.DBTests import DBTests
+from DBDevices import Devices
+from DBTests import DBTests
 
 config_file = "/opt/mulini/config.ini"
 config = configparser.ConfigParser()
@@ -165,7 +165,7 @@ def check_smartphone_connectivity(test_info):
     dbt = DBTests()
     dbt.connectDB(db_file)
     dbt.update_test_info(instance_id=instance_id, status=next_status, step_number=next_step_number,
-                         input_data=json.dumps(next_input_data), output_data=json.dumps(next_output_data))
+                         input_data=next_input_data, output_data=next_output_data)
     dbt.disconnectDB()
 
     print("Step 0 of Local Connectivity: Finished")
@@ -221,7 +221,7 @@ def start_capture(test_info):
             "tshark_pid": tshark_pid,
             "pcap_name": pcap_name
         }
-        next_step_number = next_step_number + 1;
+        next_step_number = next_step_number + 1
         next_output_data = {"return_code": "success", "step_number": next_step_number, "step_results": {},
                             "output_for_user": {"step_type": "interactive", "msg": "Open the app and BLABLABLA"}}
 
@@ -229,7 +229,7 @@ def start_capture(test_info):
         dbt = DBTests()
         dbt.connectDB(db_file)
         dbt.update_test_info(instance_id=instance_id, status=next_status, step_number=next_step_number,
-                             input_data=json.dumps(next_input_data), output_data=json.dumps(next_output_data))
+                             input_data=next_input_data, output_data=next_output_data)
         dbt.disconnectDB()
     except Exception as e:
         traceback.print_exc()
@@ -289,7 +289,7 @@ def stop_and_analyze(test_info):
         dbt = DBTests()
         dbt.connectDB(db_file)
         dbt.update_test_info(instance_id=instance_id, status=next_status, step_number=next_step_number,
-                             input_data=json.dumps(next_input_data), output_data=json.dumps(next_output_data))
+                             input_data=next_input_data, output_data=next_output_data)
         dbt.disconnectDB()
         print("Step 2 of Local Connectivity: Finished")
         return

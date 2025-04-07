@@ -6,8 +6,8 @@ from DBDevices import Devices
 import json
 from multiprocessing.pool import ThreadPool
 
-from http_server.mulini_tests import local_connectivity_test
-from http_server.mulini_tests import sample_test
+from mulini_tests import local_connectivity_test
+from mulini_tests import sample_test
 config_file = "/opt/mulini/config.ini"
 
 
@@ -56,6 +56,7 @@ class TestManager():
         self.num_workers = num_workers
         self.db_file = db_file
         self.dbt = DBTests()
+        self.reset_scheduled_running()
         self.pool = ThreadPool(processes=num_workers)
         
     def fetch_pending_tests(self):
@@ -66,9 +67,6 @@ class TestManager():
         return pending_tests
 
     def execute_test(self, test_row):
-        print("EXECUTING TEST")
-        f = open("test.txt","w")
-        f.write(str(test_row))
         # Execute a single test
         exec_test(test_row,self.db_file)
 
@@ -84,12 +82,14 @@ class TestManager():
     def get_num_worker(self):
         return self.num_workers
         
-    def reset_scheduled(self):
+    def reset_scheduled_running(self):
         self.dbt.connectDB(self.db_file)
-        self.dbt.reset_scheduled_tests()
+        self.dbt.reset_scheduled_running_tests()
         self.dbt.disconnectDB()
         
+        
     def run(self):
+        time.sleep(0.5) # Give time for the pool to initialize
         while True:
             # If the pool is not alive, (maybe you changed num_workers) wait and retry
             if not self.pool._state == mp.pool.RUN:
@@ -110,7 +110,7 @@ class TestManager():
                 self.dbt.connectDB(self.db_file)
                 self.dbt.update_test_info(test_row["instance_id"], status="scheduled")
                 self.dbt.disconnectDB()
-                print("SCHEDULED TEST")
                 # Execute the test in a separate process
                 #self.pool.apply_async(func=self.execute_test, args=(test_row,))
                 self.pool.apply_async(self.execute_test, args=(test_row,))
+                time.sleep(0.05)

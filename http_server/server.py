@@ -178,23 +178,28 @@ def manage_device():
     if device_id is None:
         return {"error":"You need to specify a device"}, 400
     
-    devices.connectDB(db_file)
-    dev_info = devices.get_device_info(device_id)
-    devices.disconnectDB()
-    if dev_info is None:
-        return {"error":"Device not found in the system"}, 400
+    success, message = test_req_handler.handle_get_device_info(device_id)    
     
-    instanced_tests = test_req_handler.get_instanced_tests(device_id)
-    available_tests = test_req_handler.get_available_tests(device_id)
+    if not success:
+        return {"error": message}, 400
     
+    dev_info = message["dev_info"]
+    instanced_tests = message["instanced_tests"]
+    available_tests = message["available_tests"]
     
-    
-    return render_template('index.html',
-                        devices=devices)
-
+    """
+    return render_template('device_details.html',
+                        dev_info=dev_info,
+                        instanced_tests=instanced_tests,
+                        available_tests=available_tests,
+                        )
+    """
+    return {"dev_info":dev_info,
+            "instanced_tests":instanced_tests,
+            "available_tests":available_tests}, 200
 
 def init_server():
-    test_manager.reset_scheduled()
+    pass
     
 if __name__ == "__main__":
     

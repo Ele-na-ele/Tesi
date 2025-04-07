@@ -110,7 +110,10 @@ for table_name, columns in table_definitions.items():
 # Commit changes and close connection
 conn.commit()
 conn.close()
-uid = pwd.getpwnam("deangelis").pw_uid
+
+#get current user name
+user = os.environ.get("SUDO_USER") or os.environ.get("USER") or os.getlogin()
+uid = pwd.getpwnam(user).pw_uid
 gid = grp.getgrnam("dhcpd").gr_gid
 os.chown(db_file, uid, gid)  # Change ownership to user 'fabio' and group 'dhcp'
 
