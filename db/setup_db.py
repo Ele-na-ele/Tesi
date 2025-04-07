@@ -83,7 +83,7 @@ table_definitions = {
     
 }
 
-csv_folder = "/home/deangelis/Desktop/MULINI/mulini-app-main/defaults"
+csv_folder = "/home/deangelis/Desktop/MULINI/github/mulini-app/defaults"
 
 # create tables
 for table_name, columns in table_definitions.items():

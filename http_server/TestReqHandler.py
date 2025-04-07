@@ -87,10 +87,10 @@ class TestReqHandler():
             return False, "Test is not waiting for user inputs"
         
         # extend the input_data dict with a field for user_data
-
         input_data = test_info.get("input_data",{})
         input_data["user_data"] = input_data.get("user_data",{}).update(user_data)
-        
+
+
         #check everything then set the req to pending with the new step number and input data
         self.dbt.update_test_info(instance_id, status="pending", step_number=step_number, input_data=json.dumps(input_data))
         self.dbt.disconnectDB()
