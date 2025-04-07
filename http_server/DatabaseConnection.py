@@ -50,7 +50,7 @@ class DatabaseConnection(object):
         return self
 
 if __name__ == "__main__":
-    config_file = "/home/fabio/Desktop/mulini/mulini-app/config.ini"
+    config_file = "/opt/mulini/config.ini"
     import configparser
     
     #parse config file

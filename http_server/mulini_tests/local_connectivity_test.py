@@ -1,0 +1,297 @@
+import configparser
+import json
+import subprocess
+import traceback
+
+import pyshark
+
+from http_server.DBDevices import Devices
+from http_server.DBTests import DBTests
+
+config_file = "/opt/mulini/config.ini"
+config = configparser.ConfigParser()
+config.read(config_file)
+db_file = config["DB"]["DBFile"]
+data_dir = config["DATA"]["DataDirectory"]
+
+
+########TO CHECK FOR INTEGRATION######
+###The MAC address of the phone is static in the configuration file
+###The device information are statically stored in the database
+
+
+def is_tshark_process(pid):
+    try:
+        result = subprocess.run(
+            ["ps", "-p", str(pid), "-o", "comm="],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True
+        )
+        process_name = result.stdout.strip()
+        return process_name == "tshark"
+    except Exception as e:
+        print(f"Error: {e}")
+        return False
+
+
+def rule_exists(rule_str):
+    """Check if a rule string already exists in iptables-save output."""
+    ###DOES NOT WORK
+    try:
+        # Run iptables-save with sudo and capture the output
+        result = subprocess.run(
+            "sudo iptables-save", shell=True, capture_output=True, text=True, check=True
+        )
+
+        # Split the output into lines and normalize by stripping leading/trailing spaces
+        rules = result.stdout.splitlines()
+        normalized_rule_str = ' '.join(rule_str.split())
+
+        for rule in rules:
+            # Normalize each rule from iptables-save by stripping spaces
+            normalized_rule = ' '.join(rule.split())
+            if normalized_rule_str == normalized_rule:
+                return True
+
+        return False
+
+    except subprocess.CalledProcessError as e:
+        print(f"Error occurred: {e}")
+        return False
+
+
+def set_firewall_rules(device_interface, wan_interface, device_mac, device_ip):
+    # Define the rule strings in iptables-save format (starts with -A)
+    rule1_str = f"-A FORWARD -i {device_interface} -o {wan_interface} -m mac --mac-source {device_mac} -j DROP"
+    rule2_str = f"-A FORWARD -i {wan_interface} -o {device_interface} -d {device_ip} -j DROP"
+
+    # If rule doesn't exist, insert it in desired position
+    if not rule_exists(rule1_str):
+        cmd1 = f"sudo iptables -I FORWARD 1 -i {device_interface} -o {wan_interface} -m mac --mac-source {device_mac} -j DROP"
+        subprocess.run(cmd1, shell=True, check=True)
+        print("Rule 1 inserted.")
+    else:
+        print("Rule 1 already exists, skipping.")
+
+    if not rule_exists(rule2_str):
+        cmd2 = f"sudo iptables -I FORWARD 2 -i {wan_interface} -o {device_interface} -j DROP -d {device_ip}"
+        subprocess.run(cmd2, shell=True, check=True)
+        print("Rule 2 inserted.")
+    else:
+        print("Rule 2 already exists, skipping.")
+
+
+def analyze_pcap(pcap_file):
+    """
+    Analyzes the captured pcap file to determine local connectivity.
+    """
+    try:
+        capture_pcap = pyshark.FileCapture(pcap_file)
+    except FileNotFoundError:
+        raise FileNotFoundError(f"PCAP file '{pcap_file}' not found.")
+    except Exception as e:
+        raise ValueError(f"Error opening pcap file: {e}")
+    test_result = {}
+    try:
+        for packet in capture_pcap:
+            try:
+                if packet.transport_layer is None:
+                    continue
+                payload = ""
+                if packet.transport_layer == 'UDP' and hasattr(packet, 'udp'):
+                    payload = packet.udp._all_fields.get("udp.payload", "").replace(":", "")
+                elif packet.transport_layer == 'TCP' and hasattr(packet, 'tcp'):
+                    payload = packet.tcp._all_fields.get("tcp.payload", "").replace(":", "")
+
+                if not payload:
+                    print("ERROR: Empty payload")
+                    continue
+
+                try:
+                    payload = bytes.fromhex(payload).decode('ISO-8859-1')
+                except ValueError as e:
+                    print(f"Decoding error: {e}")
+                    continue
+
+                test_result = {"test_result": "yes", "total_bytes": len(payload)}
+            except AttributeError as e:
+                print(f"Packet processing error: {e}")
+                continue
+    except Exception as e:
+        print(f"Unexpected error during pcap analysis: {e}")
+
+    return test_result
+
+
+def exec(test_info):
+    step_number = test_info.get("step_number")
+    if step_number == 0:
+        check_smartphone_connectivity(test_info)
+    elif step_number == 1:
+        start_capture(test_info)
+    elif step_number == 2:
+        stop_and_analyze(test_info)
+    # ....
+
+
+def check_smartphone_connectivity(test_info):
+    """
+    Ask user for connecting the smartphone to the same network
+    """
+
+    print("Step 0 of Local Connectivity: Started")
+    step_number = test_info["step_number"]
+    instance_id = test_info["instance_id"]
+    status = test_info["status"]
+
+    next_step_number = step_number + 1
+    next_status = "waiting"
+    next_input_data = {}
+
+    # get the device interface and ip address
+    dev_id = test_info["device_id"]
+    dbd = Devices()
+    dbd.connectDB(db_file)
+    dev_info = dbd.get_device_info(device_id=dev_id)
+    dbd.disconnectDB()
+
+    device_interface = dev_info['interface']
+
+    next_output_data = {"return_code": "success", "step_number": next_step_number, "step_results": {},
+                        "output_for_user": {"step_type": "interactive",
+                                            "msg": "Connect the smartphone to the network:" + device_interface}}
+
+    dbt = DBTests()
+    dbt.connectDB(db_file)
+    dbt.update_test_info(instance_id=instance_id, status=next_status, step_number=next_step_number,
+                         input_data=json.dumps(next_input_data), output_data=json.dumps(next_output_data))
+    dbt.disconnectDB()
+
+    print("Step 0 of Local Connectivity: Finished")
+
+    return
+
+
+def start_capture(test_info):
+    print("Step 1 of Local Connectivity: Started")
+    """
+    Starts the local connectivity test by setting firewall rules, running tshark, and capturing network traffic.
+    """
+    try:
+        step_number = test_info["step_number"]
+        instance_id = test_info["instance_id"]
+        status = test_info["status"]
+
+        next_step_number = step_number
+        next_status = status
+        next_input_data = {}
+        next_output_data = {}
+        dev_id = test_info["device_id"]
+        test_type = test_info["test_type"]
+        input_data = json.loads(test_info["input_data"])
+
+        # get the device interface and ip address
+        dev_id = test_info["device_id"]
+        dbd = Devices()
+        dbd.connectDB(db_file)
+        dev_info = dbd.get_device_info(device_id=dev_id)
+        dbd.disconnectDB()
+
+        device_interface = dev_info['interface']
+        wan_interface = config["DHCP"]["WAN"]
+        device_ip = dev_info['ip']
+        device_mac = dev_info['mac']
+        smartphone_mac = config["TESTS"]["DefaultSmartphoneMac"]
+        pcap_name = f"{data_dir}/test_{test_type}_{dev_id}_{instance_id}.pcap"
+
+        # Set firewall rules to block cloud connectivity and allow only local traffic
+
+        set_firewall_rules(device_interface, wan_interface, device_mac, device_ip)
+
+        # Start tshark capture
+        tshark_filter = f"\"(ether src  {device_mac} and ether dst {smartphone_mac}) or (ether dst {device_mac} and ether src {smartphone_mac})\""
+
+        tshark_cmd = f"sudo tshark -i {device_interface} -f {tshark_filter} -w {pcap_name}"
+        tshark_proc = subprocess.Popen(tshark_cmd, shell=True)
+        tshark_pid = tshark_proc.pid
+
+        next_status = "waiting"
+        next_input_data = {
+            "tshark_pid": tshark_pid,
+            "pcap_name": pcap_name
+        }
+        next_step_number = next_step_number + 1;
+        next_output_data = {"return_code": "success", "step_number": next_step_number, "step_results": {},
+                            "output_for_user": {"step_type": "interactive", "msg": "Open the app and BLABLABLA"}}
+
+        # update the test status in the database
+        dbt = DBTests()
+        dbt.connectDB(db_file)
+        dbt.update_test_info(instance_id=instance_id, status=next_status, step_number=next_step_number,
+                             input_data=json.dumps(next_input_data), output_data=json.dumps(next_output_data))
+        dbt.disconnectDB()
+    except Exception as e:
+        traceback.print_exc()
+    print("Step 1 of Local Connectivity: Finished")
+    return
+
+
+def stop_and_analyze(test_info):
+    """
+            Stops the tshark process, removes firewall rules, and analyzes the captured pcap file.
+    """
+    print("Step 2 of Local Connectivity: Started")
+    try:
+        step_number = test_info["step_number"]
+        instance_id = test_info["instance_id"]
+        status = test_info["status"]
+
+        next_step_number = step_number
+        next_status = status
+        next_input_data = {}
+
+        input_data = json.loads(test_info["input_data"])
+        print(input_data)
+        # get the device interface and ip address
+        dev_id = test_info["device_id"]
+        dbd = Devices()
+        dbd.connectDB(db_file)
+        dev_info = dbd.get_device_info(device_id=dev_id)
+        dbd.disconnectDB()
+
+        device_interface = dev_info['interface']
+        wan_interface = config["DHCP"]["WAN"]
+        device_ip = dev_info['ip']
+        device_mac = dev_info['mac']
+
+        pcap_name = input_data["pcap_name"]
+        tshark_pid = input_data["tshark_pid"]
+
+        # Stop tshark
+        if is_tshark_process(tshark_pid):
+            subprocess.run(f"sudo kill {tshark_pid}", shell=True)
+
+        # Remove firewall rules
+        ip_tables_cmd1 = f"sudo iptables -D FORWARD -i {device_interface} -o {wan_interface} -m mac --mac-source {device_mac} -j DROP"
+        subprocess.run(ip_tables_cmd1, shell=True, check=True)
+        ip_tables_cmd2 = f"sudo iptables -D FORWARD -i {wan_interface} -o {device_interface} -j DROP -d {device_ip}"
+        subprocess.run(ip_tables_cmd2, shell=True, check=True)
+
+        test_result = analyze_pcap(pcap_file=pcap_name)
+
+        next_status = "completed"
+        next_step_number = next_step_number + 1;
+        next_output_data = {"return_code": "success", "step_number": next_step_number, "step_results": test_result,
+                            "output_for_user": {"step_type": "interactive", "msg": {}}}
+
+        # update the test status in the database
+        dbt = DBTests()
+        dbt.connectDB(db_file)
+        dbt.update_test_info(instance_id=instance_id, status=next_status, step_number=next_step_number,
+                             input_data=json.dumps(next_input_data), output_data=json.dumps(next_output_data))
+        dbt.disconnectDB()
+        print("Step 2 of Local Connectivity: Finished")
+        return
+    except Exception as e:
+        traceback.print_exc()

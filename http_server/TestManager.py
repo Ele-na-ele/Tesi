@@ -6,6 +6,8 @@ from DBDevices import Devices
 import json
 from multiprocessing.pool import ThreadPool
 
+from http_server.mulini_tests import local_connectivity_test
+
 config_file = "/opt/mulini/config.ini"
 
 
@@ -39,8 +41,7 @@ def exec_test(test_row,db_file):
         #   Adjust the input data for the next step (if any) (e.g., the pcap file path or the tshark pid)
     
     if test_type == "local_connectivity":
-        pass
-        #local_connectivity.exec(test_row)
+        local_connectivity_test.exec(test_row)
     
     elif test_type == "sample_test":
         sample_test.exec(test_row)
