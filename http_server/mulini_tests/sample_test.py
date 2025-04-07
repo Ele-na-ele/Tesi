@@ -1,6 +1,6 @@
-from DBTests import DBTests
 import configparser
-from DBDevices import Devices
+from http_server.DBDevices import Devices
+from http_server.DBTests import DBTests
 from Shell import Shell
 import json
 

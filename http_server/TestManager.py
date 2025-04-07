@@ -1,13 +1,13 @@
 from DBTests import DBTests
 import multiprocessing as mp
 import time
-import sample_test as sample_test
+
 from DBDevices import Devices
 import json
 from multiprocessing.pool import ThreadPool
 
 from http_server.mulini_tests import local_connectivity_test
-
+from http_server.mulini_tests import sample_test
 config_file = "/opt/mulini/config.ini"
 
 
