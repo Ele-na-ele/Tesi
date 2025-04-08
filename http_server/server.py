@@ -57,7 +57,7 @@ def get_device_info():
     if request.is_json:
         req_data = request.get_json()
     else:
-        req_data = request.args
+        req_data = request.form
         
     device_id = req_data.get('device_id',None)
     if not device_id:
@@ -77,7 +77,7 @@ def get_instanced_tests():
     if request.is_json:
         req_data = request.get_json()
     else:
-        req_data = request.args
+        req_data = request.form
         
     device_id = req_data.get('device_id',None)
     if not device_id:
@@ -95,7 +95,7 @@ def get_available_tests():
     if request.is_json:
         req_data = request.get_json()
     else:
-        req_data = request.args
+        req_data = request.form
         
     device_id = req_data.get('device_id',None)
     if not device_id:
@@ -114,7 +114,7 @@ def start_new_test():
     if request.is_json:
         req_data = request.get_json()
     else:
-        req_data = request.args
+        req_data = request.form
         
     device_id = req_data.get('device_id',None)
     test_type = req_data.get('test_type',None)
@@ -139,7 +139,7 @@ def exec_test():
     if request.is_json:
         req_data = request.get_json()
     else:
-        req_data = request.args
+        req_data = request.form
         
     instance_id = req_data.get('instance_id', None)
     device_id = req_data.get('device_id', None)
