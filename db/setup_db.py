@@ -8,11 +8,13 @@ import grp
 if os.geteuid() != 0:
     print("WARNING: This script must be run with root privileges.")
     exit(1)
-    
+
+
 #parse config file
 config = configparser.ConfigParser()
-config.read('/home/fabio/Desktop/mulini/mulini-app/config.ini')
+config.read("/opt/mulini/config.ini")
 db_file = config['DB']['DBFile']
+defaults_folder = config['DB']['DefaultsFolder']
 
 # Remove the database file if it already exists
 if os.path.exists(db_file):
@@ -82,7 +84,7 @@ table_definitions = {
     
 }
 
-csv_folder = "/home/fabio/Desktop/mulini/mulini-app/defaults"
+#csv_folder = "/home/deangelis/Desktop/MULINI/github/mulini-app/defaults"
 
 # create tables
 for table_name, columns in table_definitions.items():
@@ -92,7 +94,7 @@ for table_name, columns in table_definitions.items():
     cursor.execute(create_stmt)
 
     
-    csv_file = csv_folder + f"/{table_name}.csv"
+    csv_file = defaults_folder + f"/{table_name}.csv"
     with open(csv_file, "r") as f:
         next(f)  # Skip the first line if it's a header
         lines = f.readlines()
@@ -108,7 +110,10 @@ for table_name, columns in table_definitions.items():
 # Commit changes and close connection
 conn.commit()
 conn.close()
-uid = pwd.getpwnam("fabio").pw_uid
+
+#get current user name
+user = os.environ.get("SUDO_USER") or os.environ.get("USER") or os.getlogin()
+uid = pwd.getpwnam(user).pw_uid
 gid = grp.getgrnam("dhcpd").gr_gid
 os.chown(db_file, uid, gid)  # Change ownership to user 'fabio' and group 'dhcp'
 

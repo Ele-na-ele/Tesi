@@ -38,10 +38,12 @@ class DBTests(DatabaseConnection):
         available_tests = [dict(d) for d in res]
         return available_tests
 
+    # Get instanced tests. Only the most recent is returned per test_type
     def get_instanced_tests(self, device_id):
         query = """
             SELECT it.*
             FROM instanced_tests it
+            JOIN test_types tt ON it.test_type = tt.test_type_id
             WHERE it.device_id = ?
             AND it.start_time = (
                 SELECT MAX(it2.start_time)
@@ -87,12 +89,20 @@ class DBTests(DatabaseConnection):
         if result is not None:
             fields.append("result = ?")
             values.append(result)
+            
         if input_data is not None:
             fields.append("input_data = ?")
-            values.append(json.dumps(input_data))
+            if isinstance(input_data, dict):
+                # Convert the dictionary to a JSON string
+                input_data = json.dumps(input_data)
+            values.append(input_data)
+            
         if output_data is not None:
             fields.append("output_data = ?")
-            values.append(json.dumps(output_data))
+            if isinstance(output_data, dict):
+                # Convert the dictionary to a JSON string
+                output_data = json.dumps(output_data)
+            values.append(output_data)
 
         # Ensure there is something to update
         if not fields:
@@ -108,7 +118,6 @@ class DBTests(DatabaseConnection):
         
     # get data for instanced test, given its instance id or (device_id and test_type)
     def get_test_info(self, instance_id = None, device_id = None, test_type = None):
-        print("ID:",instance_id)
         if instance_id is not None:
             # Get the status of a specific test for a device
             query = """
@@ -127,14 +136,12 @@ class DBTests(DatabaseConnection):
                 LIMIT 1
             """
             data = (device_id, test_type)
-        print(query)
-        print(data)
         self.dictionaryCursor(True)
         self.executeSql(query, data)
         test_info = self.cur.fetchone()
         
         if test_info:
-            return test_info
+            return dict(test_info)
         else:
             return None
         
@@ -149,15 +156,15 @@ class DBTests(DatabaseConnection):
         pending_tests = [dict(d) for d in res]
         return pending_tests
 
-    def reset_scheduled_tests(self):
+    def reset_scheduled_running_tests(self):
         query = """
             UPDATE instanced_tests
             SET status = 'pending'
-            WHERE status = 'scheduled'
+            WHERE status = 'scheduled' or status = 'running'
         """
         self.executeSql(query)
         
-
+    
 if __name__ == "__main__":
      #parse config file
     config = configparser.ConfigParser()
@@ -176,6 +183,7 @@ if __name__ == "__main__":
     dbt.insert_new_test(dev_id, "local_connectivity")
     print("Instanced tests: ",dbt.get_instanced_tests(dev_id))
     
+    print("Test info:", dbt.get_test_info(instance_id=1))
     dbt.disconnectDB()
     
     

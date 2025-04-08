@@ -28,7 +28,9 @@
             <td width="150">{{ d.type_name }}</td>
             <td width="170"> {% if d.vendor!="Unknown"%} {{ d.vendor }} {% elif d.mac_vendor != None %} {{ d.mac_vendor }} {% else %} Unknown {% endif %}</td>
             <td width="60" class="table-image">
-                <input type="image" src="static/config.png" id="{{ i }}_config" class="config">
+                <a href="#TODO">
+                    <img src="static/config.png" class="config" alt="Config">
+                </a>
             </td>
         </tr>
         {% endfor %}
