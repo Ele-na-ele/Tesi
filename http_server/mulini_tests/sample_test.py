@@ -50,6 +50,7 @@ def start_sample_test(test_info):
     # start the tshark and return the pid
     #pid = shell.execute(f"sudo tshark -i {dev_info['interface']} -w {pcap_name} -f 'host {dev_info['ip']}' & echo $!")
     tshark_proc = subprocess.Popen(f"sudo tshark -i {dev_info['interface']} -w {pcap_name} -f 'host {dev_info['ip']}'", shell=True)
+    
     pid = tshark_proc.pid
     print("HEEEEE")
     #store input_data for the next step
