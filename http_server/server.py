@@ -57,7 +57,7 @@ def get_device_info():
     if request.is_json:
         req_data = request.get_json()
     else:
-        req_data = request.args
+        req_data = request.form
         
     device_id = req_data.get('device_id',None)
     if not device_id:
@@ -77,7 +77,7 @@ def get_instanced_tests():
     if request.is_json:
         req_data = request.get_json()
     else:
-        req_data = request.args
+        req_data = request.form
         
     device_id = req_data.get('device_id',None)
     if not device_id:
@@ -95,7 +95,7 @@ def get_available_tests():
     if request.is_json:
         req_data = request.get_json()
     else:
-        req_data = request.args
+        req_data = request.form
         
     device_id = req_data.get('device_id',None)
     if not device_id:
@@ -114,7 +114,7 @@ def start_new_test():
     if request.is_json:
         req_data = request.get_json()
     else:
-        req_data = request.args.get
+        req_data = request.form
         
     device_id = req_data.get('device_id',None)
     test_type = req_data.get('test_type',None)
@@ -139,7 +139,7 @@ def exec_test():
     if request.is_json:
         req_data = request.get_json()
     else:
-        req_data = request.args.get
+        req_data = request.form
         
     instance_id = req_data.get('instance_id', None)
     device_id = req_data.get('device_id', None)
@@ -167,34 +167,36 @@ def exec_test():
         return {"error": message}, 400
     return {"result":message}, 200
 
-@app.route('/manage_device', methods=['POST'])
+@app.route('/manage_device', methods=['GET'])
 def manage_device():
     if request.is_json:
         req_data = request.get_json()
     else:
-        req_data = request.args.get
+        req_data = request.args
 
     device_id = req_data.get('device_id', None)
     if device_id is None:
         return {"error":"You need to specify a device"}, 400
     
-    devices.connectDB(db_file)
-    dev_info = devices.get_device_info(device_id)
-    devices.disconnectDB()
-    if dev_info is None:
-        return {"error":"Device not found in the system"}, 400
+    success, message = test_req_handler.handle_get_device_info(device_id)    
     
-    instanced_tests = test_req_handler.get_instanced_tests(device_id)
-    available_tests = test_req_handler.get_available_tests(device_id)
+    if not success:
+        return {"error": message}, 400
     
+    dev_info = message["dev_info"]
+    instanced_tests = message["instanced_tests"]
+    available_tests = message["available_tests"]
     
+    return render_template('device_details.html',
+                        dev_info=dev_info,
+                        instanced_tests=instanced_tests,
+                        available_tests=available_tests,
+                        )
     
-    return render_template('index.html',
-                        devices=devices)
-
+    #return {"dev_info":dev_info,"instanced_tests":instanced_tests,"available_tests":available_tests}, 200
 
 def init_server():
-    test_manager.reset_scheduled()
+    pass
     
 if __name__ == "__main__":
     

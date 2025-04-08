@@ -1,8 +1,9 @@
 import configparser
-from http_server.DBDevices import Devices
-from http_server.DBTests import DBTests
+from DBDevices import Devices
+from DBTests import DBTests
 from Shell import Shell
 import json
+import subprocess
 
 # this file contains the code for handling a sample tests
 
@@ -16,7 +17,7 @@ db_file = config["DB"]["DBFile"]
 data_dir = config["DATA"]["DataDirectory"]
 
 def exec(test_info):
-    step_number = test_info.get("step_number")
+    step_number = int(test_info.get("step_number"))
     if step_number == 0:
         # start the capture
         start_sample_test(test_info)
@@ -26,32 +27,32 @@ def exec(test_info):
     # ....
 
     
-    
-    
+
 def start_sample_test(test_info):
-    
     instance_id = test_info["instance_id"]
     dev_id = test_info["device_id"]
     test_type = test_info["test_type"]
     status = test_info["status"]
     step_number = test_info["step_number"]
     input_data = json.loads(test_info["input_data"])
-    user_data = input_data.get("user_data",{}) # do stuff if needed
+    print(input_data)
     
     # get the device interface and ip address
     dbd = Devices()
     dbd.connectDB(db_file)
-    dev_info = dbd.get_device_info(dbd, dev_id)
+    dev_info = dbd.get_device_info(dev_id)
     dbd.disconnectDB()
-    
     pcap_name = f"{data_dir}/test_{test_type}_{dev_id}_{instance_id}.pcap"
     # the start sample test simply starts a tshark capture
     # and saves the output to a file
     # start the capture
     shell = Shell()
     # start the tshark and return the pid
-    pid = shell.execute(f"sudo tshark -i {dev_info['interface']} -w {pcap_name} -f 'host {dev_info['ip']}' & echo $!")
+    #pid = shell.execute(f"sudo tshark -i {dev_info['interface']} -w {pcap_name} -f 'host {dev_info['ip']}' & echo $!")
+    tshark_proc = subprocess.Popen(f"sudo tshark -i {dev_info['interface']} -w {pcap_name} -f 'host {dev_info['ip']}'", shell=True)
     
+    pid = tshark_proc.pid
+    print("HEEEEE")
     #store input_data for the next step
     next_input_data = {
         "tshark_pid": pid,
@@ -62,7 +63,7 @@ def start_sample_test(test_info):
     # update the test status in the database
     dbt = DBTests()
     dbt.connectDB(db_file)
-    dbt.update_test_status(instance_id, "waiting", step_number = step_number+1, input_data = json.dumps(next_input_data),output_data=json.dumps(output_data))
+    dbt.update_test_info(instance_id, status="waiting", step_number = step_number+1, input_data = next_input_data,output_data=output_data)
     dbt.disconnectDB()
     return
 

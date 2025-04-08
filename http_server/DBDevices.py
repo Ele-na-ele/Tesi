@@ -202,7 +202,7 @@ class Devices(DatabaseConnection):
         device_info = self.cur.fetchone()
         
         if device_info:
-            return device_info
+            return dict(device_info)
         else:
             return None
 
