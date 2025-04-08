@@ -1,0 +1,134 @@
+<link type="text/css" href="/static/css/table.css" rel="stylesheet" />
+<link type="text/css" href="/static/css/modal.css" rel="stylesheet" />
+
+{% include 'navbar.html' %}
+<div class="background">
+    <div class="centered">
+
+<div class="modal-content" style="margin: 50px auto; max-width: 800px;">
+    <div class="outline">
+        <h2 style="padding: 0px;">Device Overview</h2>
+        <br>
+
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <img class="icon" src="{{ dev_info.icon }}" />
+            <div>
+                <p><strong>Name:</strong> {{ dev_info.name }}</p>
+                <p><strong>Type:</strong> {{ dev_info.type }}</p>
+                <p><strong>Vendor:</strong> {{ dev_info.vendor }}</p>
+                <p><strong>Connected:</strong> {{ 'Yes' if dev_info.connected else 'No' }}</p>
+            </div>
+        </div>
+
+        <br><br>
+
+        <h2 style="padding: 0px;">Running Tests</h2>
+        {% set running_tests = device.tests | selectattr("status", "equalto", "running") | list %}
+        {% if running_tests %}
+        <div class="table">
+    <table id="tests">
+        <tr>
+            <th width="150" style="border-radius: 5px 0px 0px 0px;">Status</th>
+            <th width="250">Test Name</th>
+            <th width="200">Last Run</th>
+            <th width="100" style="border-radius: 0px 5px 0px 0px;">Actions</th>
+        </tr>
+    </table>
+</div>
+            <div class="table scroll">
+    <table id="tests">
+                {% for test in running_tests %}
+                    <tr>
+            <td width="150">
+                {% if test.status == 'running' %}
+                    <span class="dest" style="color: green;">Running</span>
+                {% elif test.status == 'completed' %}
+                    <span class="dest" style="color: #333;">Completed</span>
+                {% elif test.status == 'waiting' %}
+                    <span class="dest" style="color: orange;">Waiting</span>
+                {% else %}
+                    <span class="dest" style="color: gray;">{{ test.status|capitalize }}</span>
+                {% endif %}
+            </td>
+            <td width="250">{{ test.name }}</td>
+            <td width="200">{{ test.last_run or "---" }}</td>
+            <td width="100">
+                {% if test.status == 'running' or test.status == 'completed' %}
+                    <button class="btn" onclick="checkStatus('{{ device.id }}')">Check</button>
+                {% else %}
+                    <button class="btn" onclick="startTest('{{ device.id }}', '{{ test.type }}')">View</button>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+        {% else %}
+            <p>No running tests at the moment.</p>
+        {% endif %}
+
+        <br><br>
+
+
+           <h2 style="padding: 0px;">Other Tests</h2>
+        {% set other_tests = device.tests | rejectattr("status", "equalto", "running") | list %}
+        {% if other_tests %}
+        <div class="table">
+    <table id="tests">
+        <tr>
+            <th width="150" style="border-radius: 5px 0px 0px 0px;">Status</th>
+            <th width="250">Test Name</th>
+            <th width="200">Last Run</th>
+            <th width="100" style="border-radius: 0px 5px 0px 0px;">Actions</th>
+        </tr>
+    </table>
+</div>
+            <div class="table scroll">
+    <table id="tests">
+                {% for test in other_tests %}
+                    <tr>
+            <td width="150">
+                {% if test.status == 'running' %}
+                    <span class="dest" style="color: green;">Running</span>
+                {% elif test.status == 'completed' %}
+                    <span class="dest" style="color: #333;">Completed</span>
+                {% elif test.status == 'waiting' %}
+                    <span class="dest" style="color: orange;">Waiting</span>
+                {% else %}
+                    <span class="dest" style="color: gray;">{{ test.status|capitalize }}</span>
+                {% endif %}
+            </td>
+            <td width="250">{{ test.name }}</td>
+            <td width="200">{{ test.last_run or "---" }}</td>
+            <td width="100">
+                {% if test.status == 'completed' %}
+                    <button class="btn" onclick="viewResult('{{ device.id }}', '{{ test.type }}')">View</button>
+                {% elif test.status == 'running' %}
+                    <button class="btn" onclick="checkStatus('{{ device.id }}')">Check</button>
+                {% else %}
+                <form method="GET" action="/test_info">
+  <input type="hidden" name="device_id" value="{{ device.id }}">
+  <input type="hidden" name="test_type" value="{{ test.type}}">
+  <button class="btn" type="submit">Start</button>
+</form>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+        {% else %}
+            <p>No running tests at the moment.</p>
+        {% endif %}
+                <br><br>
+    </div>
+</div>
+            </div>
+</div>
+        </div>
+    </div>
+
+</body>
+{% include 'footer.html' %}
+</html>
+
+
+<script type="text/javascript" src="static/js/table.js"></script>

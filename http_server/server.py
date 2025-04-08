@@ -187,7 +187,7 @@ def manage_device():
     instanced_tests = message["instanced_tests"]
     available_tests = message["available_tests"]
     
-    """
+    
     return render_template('device_details.html',
                         dev_info=dev_info,
                         instanced_tests=instanced_tests,
@@ -197,6 +197,7 @@ def manage_device():
     return {"dev_info":dev_info,
             "instanced_tests":instanced_tests,
             "available_tests":available_tests}, 200
+    """
 
 def init_server():
     pass
