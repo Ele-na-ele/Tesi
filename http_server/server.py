@@ -114,7 +114,7 @@ def start_new_test():
     if request.is_json:
         req_data = request.get_json()
     else:
-        req_data = request.args.get
+        req_data = request.args
         
     device_id = req_data.get('device_id',None)
     test_type = req_data.get('test_type',None)
@@ -139,7 +139,7 @@ def exec_test():
     if request.is_json:
         req_data = request.get_json()
     else:
-        req_data = request.args.get
+        req_data = request.args
         
     instance_id = req_data.get('instance_id', None)
     device_id = req_data.get('device_id', None)
@@ -172,7 +172,7 @@ def manage_device():
     if request.is_json:
         req_data = request.get_json()
     else:
-        req_data = request.args.get
+        req_data = request.args
 
     device_id = req_data.get('device_id', None)
     if device_id is None:
