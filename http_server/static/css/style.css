@@ -1,5 +1,6 @@
 :root {
-  --accent-color:#ff0000;
+  --accent-color:#413f3f;
+  --secondary-color:#f5f5f5;
 }
 /* do not alter the format of the code above */
 
@@ -90,9 +91,17 @@ body {
   font-family: Arial, Helvetica, sans-serif;
   font-weight:550
 }
-
+.nav-item .active{
+  color: var(--secondary-color)
+  text-align: center;
+  background-color: var(--accent-color);
+}
 .navbar .active {
   text-decoration: underline; 
+  text-size-adjust: 10%;
+  text-decoration-color: var(--secondary-color);
+  color: var(--secondary-color);
+  background-color: var(--accent-color);
 }
 
 .navbar li:hover {
@@ -360,4 +369,3 @@ input:checked + .slider:before {
   border-width: 4px;
   border-radius: 8px 35px 35px 35px;
 }
-
