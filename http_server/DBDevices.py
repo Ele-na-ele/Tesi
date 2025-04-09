@@ -239,7 +239,7 @@ class Device(DictObj):
             self.icon = iconDir + "/" + self.icon_name
 
     def updateConnected(self):
-        connected_devs = get_connected_macs(self.interface)
+        connected_devs = get_connected_macs(shell=Shell(), iface=self.interface)
         if self.mac in connected_devs:
             self.connected = True
         else:
@@ -251,12 +251,14 @@ if __name__ == "__main__":
     db_file = config['DB']['DBFile']
     
     
-    d = Devices()
-    d.connectDB(db_file)
-    d = d.loadDevices()
+    dbd = Devices()
+    dbd.connectDB(db_file)
+    """
+    d = dbd.loadDevices()
     devs = d.get()
     for d in devs:
         print(d)
+    """
     #d.getConnected()
     """
     d = Devices(defaultIconDir='tests/', shell=Shell(active=False))
@@ -286,4 +288,4 @@ if __name__ == "__main__":
     d.disconnectDB()
     """
     
-    
+    print(dbd.get_device_info(1))
