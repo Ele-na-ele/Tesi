@@ -28,12 +28,9 @@
             <td width="150">{{ d.type_name }}</td>
             <td width="170"> {% if d.vendor!="Unknown"%} {{ d.vendor }} {% elif d.mac_vendor != None %} {{ d.mac_vendor }} {% else %} Unknown {% endif %}</td>
             <td width="60" class="table-image">
-                <form action="/manage_device" method="POST">
-                    <input type="hidden" name="device_id" value="{{ d.dev_id }}">
-                    <button type="submit" class="transparent-button">
-                        <img src="static/config.png" class="config" alt="Config">
-                    </button>
-                </form>
+                <a href="/manage_device?device_id={{ d.dev_id }}">
+                    <img src="static/config.png" class="config" alt="Config">
+                </a>
             </td>
         </tr>
         {% endfor %}
@@ -41,11 +38,3 @@
 </div>
 <div class="fadeout"></div>
 
-<style>
-    .transparent-button {
-        background: none;
-        border: none;
-        padding: 0;
-        cursor: pointer;
-    }
-</style>
