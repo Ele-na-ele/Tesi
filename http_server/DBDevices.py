@@ -9,6 +9,12 @@ import configparser
 
 config_file = "/opt/mulini/config.ini"
 
+
+def get_connected_macs(shell,iface):
+    # command: iw dev wlan0 station dump | grep Station | awk '{print $2}'
+    conn_devs = shell.execute(["iw", "dev" ,iface, "station", "dump", "|", "grep", "Station", "|", "awk", "'{print $2}'"]).split("\n")
+    return conn_devs
+
 class Devices(DatabaseConnection):
     def __init__(self, shell=Shell()):
         DatabaseConnection.__init__(self)
@@ -48,33 +54,28 @@ class Devices(DatabaseConnection):
         self.updateConnected()
         return self
 
-    #get connected devices mac addresses
-    def getConnected(self,iface=None):
-        ifaces = self.interfaces
-        if iface is not None:
-            ifaces = [iface] #apply only for the specified one
 
+    #get connected devices mac addresses
+    def getConnected(self):
         connected_devs = []
-        for iface in ifaces:
-            # command: iw dev wlan0 station dump | grep Station | awk '{print $2}'
-            #conn_devs = self.shell.execute(["iw dev wlan0 station dump | grep Station | awk '{print $2}'"])
-            conn_devs = self.shell.execute(["iw", "dev" ,iface, "station", "dump", "|", "grep", "Station", "|", "awk", "'{print $2}'"])
-            print(conn_devs)
+        for iface in self.interfaces:
+            conn_devs = get_connected_macs(self.shell,iface)
             if conn_devs != ['']:
                 connected_devs += conn_devs
-                
-        
+
         return connected_devs
     
     #update connected devices
     def updateConnected(self):
         conn_devs = self.getConnected()
         for d in self.get():
+            d.connected = True
+            """
             if d.mac in conn_devs:
                 d.connected = True
             else:
                 d.connected = False
-                d.connected = True
+            """
         #print(conn_devs)
     # get the list of devices
     def get(self):
@@ -195,14 +196,19 @@ class Devices(DatabaseConnection):
         self.dictionaryCursor(True)
         query = """
             SELECT *
-            FROM devices
+            FROM devices d
+            LEFT JOIN device_types dt
+            ON d.dev_type = dt.dev_type_id
             WHERE dev_id = ?
         """
         self.executeSql(query, (device_id,))
         device_info = self.cur.fetchone()
         
         if device_info:
-            return dict(device_info)
+            dev_obj = Device(dict(device_info))
+            dev_obj.setIcon(self.iconDir)
+            dev_obj.updateConnected()
+            return dev_obj
         else:
             return None
 
@@ -232,9 +238,21 @@ class Device(DictObj):
         else:
             self.icon = iconDir + "/" + self.icon_name
 
+    def updateConnected(self):
+        connected_devs = get_connected_macs(self.interface)
+        if self.mac in connected_devs:
+            self.connected = True
+        else:
+            self.connected = False
 
 if __name__ == "__main__":
+    config = configparser.ConfigParser()
+    config.read(config_file)
+    db_file = config['DB']['DBFile']
+    
+    
     d = Devices()
+    d.connectDB(db_file)
     d = d.loadDevices()
     devs = d.get()
     for d in devs:
