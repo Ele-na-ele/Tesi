@@ -8,13 +8,13 @@
 <link type="text/css" href="/static/css/table.css" rel="stylesheet" />
 <div class="modal-content" style="margin: 50px auto; max-width: 800px;">
     <div class="outline">
-        <h2 style="padding: 0px;"><strong>Name:</strong> {{ dev_info.name }}</p></h2>
+        <h2 style="padding: 0px;"><strong>Name:</strong> {{ dev_info.custom_name }}</p></h2>
         <br>
 
         <div style="display: flex; align-items: center; gap: 20px;">
             <img class="icon" src="{{ dev_info.icon }}" />
             <div>
-                <p><strong>Type:</strong> {{ dev_info.type }}</p>
+                <p><strong>Type:</strong> {{ dev_info.type_name }}</p>
                 <p><strong>Vendor:</strong> {{ dev_info.vendor }}</p>
                 <p><strong>Connected:</strong> {{ 'Yes' if dev_info.connected else 'No' }}</p>
             </div>
