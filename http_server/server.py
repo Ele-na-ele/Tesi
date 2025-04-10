@@ -167,6 +167,7 @@ def exec_test():
         return {"error": message}, 400
     return {"result":message}, 200
 
+
 @app.route('/manage_device', methods=['GET'])
 def manage_device():
     if request.is_json:
@@ -178,26 +179,50 @@ def manage_device():
     if device_id is None:
         return {"error":"You need to specify a device"}, 400
     
-    success, message = test_req_handler.handle_get_device_info(device_id)    
+    success, message = test_req_handler.handle_manage_device_request(device_id)    
     
     if not success:
         return {"error": message}, 400
     
     dev_info = message["dev_info"]
-    instanced_tests = message["instanced_tests"]
+    active_tests = message["active_tests"]
     available_tests = message["available_tests"]
+    complete_tests = message["complete_tests"]
     
     
     return render_template('device_details.html',
                         dev_info=dev_info,
-                        instanced_tests=instanced_tests,
+                        active_tests = active_tests,
                         available_tests=available_tests,
+                        complete_tests=complete_tests,
                         )
-    """
-    return {"dev_info":dev_info,
-            "instanced_tests":instanced_tests,
-            "available_tests":available_tests}, 200
-    """
+
+@app.route('/manage_test', methods=['GET'])
+def manage_test():
+    if request.is_json:
+        req_data = request.get_json()
+    else:
+        req_data = request.args
+
+    device_id = req_data.get('device_id', None)
+    test_type = req_data.get('test_type', None)
+    
+    if device_id is None or test_type is None:
+        return {"error":"You need to specify a device and the test type"}, 400
+    
+    success, message = test_req_handler.handle_manage_test_request(device_id,test_type)    
+    
+    if not success:
+        return {"error": message}, 400
+    
+    active_test = message["active_test"]
+    complete_tests = message["complete_tests"]
+    
+    return render_template('test_details.html',
+                        active_test = active_test,
+                        complete_tests=complete_tests
+                        )
+
 
 def init_server():
     pass
