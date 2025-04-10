@@ -41,7 +41,7 @@ class DBTests(DatabaseConnection):
     # Get instanced tests. Only the most recent is returned per test_type
     def get_instanced_tests(self, device_id):
         query = """
-            SELECT it.*
+            SELECT it.* tt.*
             FROM instanced_tests it
             JOIN test_types tt ON it.test_type = tt.test_type_id
             WHERE it.device_id = ?
@@ -56,6 +56,51 @@ class DBTests(DatabaseConnection):
         res = self.executeSql(query, (device_id,))
         instanced_tests = [dict(d) for d in res]
         return instanced_tests
+
+    # Get active tests from instanced
+    def get_active_tests(self, device_id):
+        query = """
+            SELECT *
+            FROM instanced_tests it
+            JOIN test_types tt ON it.test_type = tt.test_type_id
+            WHERE it.device_id = ? AND it.status != 'complete'
+        """
+        self.dictionaryCursor(True)
+        res = self.executeSql(query, (device_id,))
+        active_tests = [dict(d) for d in res]
+        return active_tests
+
+    # Get complete tests from instanced
+    def get_complete_tests(self, device_id):
+        query = """
+            SELECT *
+            FROM instanced_tests it
+            JOIN test_types tt ON it.test_type = tt.test_type_id
+            WHERE it.device_id = ? AND it.status == 'complete'
+        """
+        self.dictionaryCursor(True)
+        res = self.executeSql(query, (device_id,))
+        complete_tests = [dict(d) for d in res]
+        return complete_tests
+
+    # Get available tests for that device but that are not active (not in instanced tests with status != complete)
+    def get_available_inactive_tests(self,device_id):
+        query = """
+            SELECT DISTINCT tt.*
+            FROM Devices d
+            JOIN Device_types dt ON d.dev_type = dt.dev_type_id
+            JOIN Available_tests at
+                ON at.dev_type = d.dev_type 
+                OR at.dev_category = dt.category 
+                OR at.dev_category = 'unknown'
+            JOIN Test_types tt ON at.test_type = tt.test_type_id
+            WHERE d.dev_id = ? AND NOT EXISTS ( SELECT 1 FROM instanced_tests it WHERE it.device_id = ? AND it.test_type = tt.test_type_id AND it.status != 'complete' )
+        """
+        self.dictionaryCursor(True)
+        res = self.executeSql(query, (device_id,device_id,))
+        available_inactive_tests = [dict(d) for d in res]
+        return available_inactive_tests
+        
 
     def is_test_available(self, device_id, test_type):
         # Check if the test is available for the device
