@@ -198,7 +198,7 @@ def manage_device():
                         )
 
 @app.route('/manage_test', methods=['GET'])
-def manage_device():
+def manage_test():
     if request.is_json:
         req_data = request.get_json()
     else:
