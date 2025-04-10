@@ -130,7 +130,31 @@ class TestReqHandler():
         
         return True, instanced_tests
 
-    # handle the request from the user: returns the active test (if any) and the list of past completed tests for that device for that specific test_type
+    # handle the manage_device request from the user: returns device info, list of active tests for device, list of available (not active) tests for device, list of completed tests
+    def handle_manage_device_request(self,device_id):
+        
+        self.dbd.connectDB(self.db_file)
+        dev_info = self.dbd.get_device_info(device_id)
+        self.dbd.disconnectDB()
+        
+        if dev_info is None:
+            return False, "Device not found"
+        
+        self.dbt.connectDB(self.db_file)
+        active_tests = self.dbt.get_active_tests(device_id)
+        available_tests = self.dbt.get_available_inactive_tests(device_id)
+        complete_tests = self.dbt.get_complete_tests(device_id)
+        self.dbt.disconnectDB()
+        
+        message = {
+            "dev_info": dev_info,
+            "active_tests": active_tests,
+            "available_tests": available_tests,
+            "complete_tests":complete_tests
+        }
+        return True, message
+
+    # handle the manage_test request from the user: returns the active test (if any) and the list of past completed tests for that device for that specific test_type
     def handle_manage_test_request(self,device_id,test_type):
         self.dbd.connectDB(self.db_file)
         dev_info = self.dbd.get_device_info(device_id)
