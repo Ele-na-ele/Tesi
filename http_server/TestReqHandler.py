@@ -113,29 +113,6 @@ class TestReqHandler():
         self.dbt.disconnectDB()
         
         return True, instanced_tests
-    
-    def handle_manage_device_request(self,device_id):
-        
-        self.dbd.connectDB(self.db_file)
-        dev_info = self.dbd.get_device_info(device_id)
-        self.dbd.disconnectDB()
-        
-        if dev_info is None:
-            return False, "Device not found"
-        
-        self.dbt.connectDB(self.db_file)
-        active_tests = self.dbt.get_active_tests(device_id)
-        available_tests = self.dbt.get_available_inactive_tests(device_id)
-        complete_tests = self.dbt.get_complete_tests(device_id)
-        self.dbt.disconnectDB()
-        
-        message = {
-            "dev_info": dev_info,
-            "active_tests": active_tests,
-            "available_tests": available_tests,
-            "complete_tests":complete_tests
-        }
-        return True, message
         
     def handle_get_available_tests(self, device_id):
         # First, check that device exists
@@ -152,3 +129,31 @@ class TestReqHandler():
         self.dbt.disconnectDB()
         
         return True, instanced_tests
+
+    # handle the request from the user: returns the active test (if any) and the list of past completed tests for that device for that specific test_type
+    def handle_manage_test_request(self,device_id,test_type):
+        self.dbd.connectDB(self.db_file)
+        dev_info = self.dbd.get_device_info(device_id)
+        self.dbd.disconnectDB()
+        
+        if dev_info is None:
+            return False, "Device not found"
+        
+        self.dbd.connectDB(self.db_file)
+        test_type_info = self.dbd.get_test_type_info(test_type)
+        
+        if test_type_info is None:
+            self.dbd.disconnectDB()
+            return False, "Test type not found"
+        
+        
+        self.dbt.connectDB(self.db_file)
+        active_test = self.dbt.get_active_test_by_type(device_id, test_type)
+        complete_tests = self.dbt.get_complete_tests_by_type(device_id, test_type)
+        self.dbt.disconnectDB()
+        
+        message = {
+            "active_test": active_test,
+            "complete_tests":complete_tests
+        }
+        return True, message

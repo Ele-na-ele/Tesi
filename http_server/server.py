@@ -196,11 +196,33 @@ def manage_device():
                         available_tests=available_tests,
                         complete_tests=complete_tests,
                         )
-    """
-    return {"dev_info":dev_info,
-            "instanced_tests":instanced_tests,
-            "available_tests":available_tests}, 200
-    """
+
+@app.route('/manage_test', methods=['GET'])
+def manage_device():
+    if request.is_json:
+        req_data = request.get_json()
+    else:
+        req_data = request.args
+
+    device_id = req_data.get('device_id', None)
+    test_type = req_data.get('test_type', None)
+    
+    if device_id is None or test_type is None:
+        return {"error":"You need to specify a device and the test type"}, 400
+    
+    success, message = test_req_handler.handle_manage_test_request(device_id,test_type)    
+    
+    if not success:
+        return {"error": message}, 400
+    
+    active_test = message["active_test"]
+    complete_tests = message["complete_tests"]
+    
+    return render_template('test_details.html',
+                        active_test = active_test,
+                        complete_tests=complete_tests
+                        )
+
 
 def init_server():
     pass
