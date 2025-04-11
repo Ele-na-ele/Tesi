@@ -70,6 +70,9 @@ def get_device_info():
     
     return {"result": message}, 200
 
+
+
+
 #function to ask for instanced tests
 @app.route('/get_instanced_tests', methods=['POST'])
 def get_instanced_tests():
