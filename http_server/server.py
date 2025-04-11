@@ -1,7 +1,6 @@
 from flask import Flask, render_template, request, redirect
 import configparser
-from DBDevices import Devices
-from DatabaseConnection import DatabaseConnection
+from DBDevices import DBDevices
 from TestManager import TestManager
 from TestReqHandler import TestReqHandler
 from threading import Thread
@@ -14,7 +13,7 @@ log_file = config['HTTP']['LogFile']
 db_file = config['DB']['DBFile']
 num_workers = int(config['TESTS']['DefaultNumWorkers'])
 
-devices = Devices()
+dbdevices = DBDevices()
 
 test_manager = TestManager(db_file = db_file,num_workers = num_workers)
 test_req_handler = TestReqHandler(db_file = db_file)
@@ -30,9 +29,9 @@ def index():
 # index page
 @app.route('/', methods=['GET'])
 def index():
-    devices.connectDB(db_file)
-    devices.loadDevices()
-    devices.disconnectDB()
+    dbdevices.connectDB(db_file)
+    devices = dbdevices.get_device_list()
+    dbdevices.disconnectDB()
     return render_template('index.html',
                            devices=devices)
 
@@ -63,9 +62,9 @@ def get_device_info():
     if not device_id:
         return {"error": "device_id is required"}, 400
 
-    devices.connectDB(db_file)
+    dbdevices.connectDB(db_file)
     success, message = test_req_handler.handle_get_available_tests(device_id)
-    devices.disconnectDB()
+    dbdevices.disconnectDB()
     if not success:
         return {"error": message}, 400
     
