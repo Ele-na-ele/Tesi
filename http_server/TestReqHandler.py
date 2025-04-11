@@ -22,11 +22,11 @@ class TestReqHandler():
             self.dbt.disconnectDB()
             return False, "Device for the test not found"
         
-        """
+        
         if not device_info.get("connected",false):
             self.dbt.disconnectDB()
             return False, "Device not connected"
-        """
+        
     
         # Check that the test is available for the device
         self.dbt.connectDB(self.db_file)
@@ -71,11 +71,10 @@ class TestReqHandler():
             return False, "Device for the test not found"
 
         # check that the device is connected
-        """
         if not device_info.get("connected",false):
             self.dbt.disconnectDB()
             return False, "Device not connected"
-        """
+        
         
         # check that the test is on the correct step number
         if test_info["step_number"] != step_number:

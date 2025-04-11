@@ -1,8 +1,8 @@
 from DatabaseConnection import DatabaseConnection
 from math import inf
-from Shell import Shell
 from os import remove
 import configparser
+import subprocess
 
 config_file = "/opt/mulini/config.ini"
 config = configparser.ConfigParser()
@@ -17,14 +17,13 @@ def get_all_connected():
             conn_devs = get_connected_devices_from_iface(iface)
             if conn_devs != ['']:
                 connected_devs += conn_devs
-
         return connected_devs
 
 # get connected devices from the interface
 def get_connected_devices_from_iface(iface):
-    shell = Shell()
-    # command: iw dev wlan0 station dump | grep Station | awk '{print $2}'
-    conn_devs = shell.execute(["iw", "dev" ,iface, "station", "dump", "|", "grep", "Station", "|", "awk", "'{print $2}'"]).split("\n")
+    cmd = f"iw dev {iface} station dump | grep Station | awk '{{print $2}}'"
+    conn_devs = subprocess.check_output(cmd, shell=True, text=True).splitlines()
+    print(conn_devs)
     return conn_devs
       
 # set the device icon
@@ -57,7 +56,7 @@ def configure_device_attributes(device_obj,connected_macs=None):
     return device_obj
 
 class DBDevices(DatabaseConnection):
-    def __init__(self, shell=Shell()):
+    def __init__(self):
         DatabaseConnection.__init__(self)
 
     def get_device_list(self):
@@ -208,5 +207,5 @@ if __name__ == "__main__":
     d.disconnectDB()
     """
     
-    print(dbd.get_device_info(1))
     print(dbd.get_device_list())
+    get_all_connected()
