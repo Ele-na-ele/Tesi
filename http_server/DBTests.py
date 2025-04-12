@@ -1,10 +1,6 @@
 from DatabaseConnection import DatabaseConnection
-from utils import DictObj, getMacFromStr
-#from WifiInfo import WifiInfo
 from math import inf
 from Shell import Shell
-from re import sub
-from os import remove
 import configparser
 import json
 
@@ -31,7 +27,7 @@ class DBTests(DatabaseConnection):
                 OR at.dev_category = dt.category 
                 OR at.dev_category = 'unknown'
             JOIN Test_types tt ON at.test_type = tt.test_type_id
-            WHERE d.dev_id = ?
+            WHERE d.dev_id = ?;
         """
         self.dictionaryCursor(True)
         res = self.executeSql(query, (device_id,))
@@ -49,7 +45,7 @@ class DBTests(DatabaseConnection):
                 SELECT MAX(it2.start_time)
                 FROM instanced_tests it2
                 WHERE it2.device_id = it.device_id
-                AND it2.test_type = it.test_type
+                AND it2.test_type = it.test_type;
             )
         """
         self.dictionaryCursor(True)
@@ -64,7 +60,7 @@ class DBTests(DatabaseConnection):
             FROM instanced_tests it
             JOIN test_types tt ON it.test_type = tt.test_type_id
             WHERE it.device_id = ? AND it.status != 'complete'
-            ORDER BY start_time DESC
+            ORDER BY start_time DESC;
         """
         self.dictionaryCursor(True)
         res = self.executeSql(query, (device_id,))
@@ -78,7 +74,7 @@ class DBTests(DatabaseConnection):
             FROM instanced_tests it
             JOIN test_types tt ON it.test_type = tt.test_type_id
             WHERE it.device_id = ? AND it.status == 'complete'
-            ORDER BY end_time DESC
+            ORDER BY end_time DESC;
         """
         self.dictionaryCursor(True)
         res = self.executeSql(query, (device_id,))
@@ -96,7 +92,7 @@ class DBTests(DatabaseConnection):
                 OR at.dev_category = dt.category 
                 OR at.dev_category = 'unknown'
             JOIN Test_types tt ON at.test_type = tt.test_type_id
-            WHERE d.dev_id = ? AND NOT EXISTS ( SELECT 1 FROM instanced_tests it WHERE it.device_id = ? AND it.test_type = tt.test_type_id AND it.status != 'complete' )
+            WHERE d.dev_id = ? AND NOT EXISTS ( SELECT 1 FROM instanced_tests it WHERE it.device_id = ? AND it.test_type = tt.test_type_id AND it.status != 'complete' );
         """
         self.dictionaryCursor(True)
         res = self.executeSql(query, (device_id,device_id,))
@@ -111,7 +107,7 @@ class DBTests(DatabaseConnection):
             FROM instanced_tests it
             JOIN test_types tt ON it.test_type = tt.test_type_id
             WHERE it.device_id = ? AND it.test_type = ? AND it.status != 'complete'
-            LIMIT 1
+            LIMIT 1;
         """
         data = (device_id, test_type,)
         self.dictionaryCursor(True)
@@ -130,7 +126,7 @@ class DBTests(DatabaseConnection):
             FROM instanced_tests it
             JOIN test_types tt ON it.test_type = tt.test_type_id
             WHERE it.device_id = ? AND it.test_type = ? AND it.status = 'complete'
-            ORDER BY end_time DESC
+            ORDER BY end_time DESC;
         """
         data = (device_id, test_type,)
         self.dictionaryCursor(True)
@@ -150,7 +146,7 @@ class DBTests(DatabaseConnection):
             input_data = json.dumps(input_data)
         query = """
             INSERT INTO instanced_tests (device_id, test_type, start_time, step_number, status, input_data)
-            VALUES (?, ?, datetime('now'), 0, ?, ?)
+            VALUES (?, ?, datetime('now'), 0, ?, ?);
         """
         self.executeSql(query, (device_id, test_type, status, input_data))
         
@@ -191,7 +187,7 @@ class DBTests(DatabaseConnection):
         query = f"""
             UPDATE instanced_tests
             SET {', '.join(fields)}
-            WHERE instance_id = ?
+            WHERE instance_id = ?;
         """
         values.append(instance_id)
         self.executeSql(query, tuple(values))
@@ -203,7 +199,7 @@ class DBTests(DatabaseConnection):
             query = """
                 SELECT *
                 FROM instanced_tests
-                WHERE instance_id = ?
+                WHERE instance_id = ?;
             """  
             data = (instance_id,)
         elif device_id is not None and test_type is not None:
@@ -213,8 +209,8 @@ class DBTests(DatabaseConnection):
                 FROM instanced_tests
                 WHERE device_id = ? AND test_type = ?
                 ORDER BY start_time DESC
-                LIMIT 1
-            """
+                LIMIT 1;
+                """
             data = (device_id, test_type)
         self.dictionaryCursor(True)
         self.executeSql(query, data)
@@ -229,7 +225,7 @@ class DBTests(DatabaseConnection):
         query = """
             SELECT *
             FROM test_types
-            WHERE test_type_id = ?
+            WHERE test_type_id = ?;
         """
         self.dictionaryCursor(True)
         self.executeSql(query, (test_type,))
@@ -244,7 +240,7 @@ class DBTests(DatabaseConnection):
         query = """
             SELECT *
             FROM instanced_tests
-            WHERE status = 'pending'
+            WHERE status = 'pending';
         """
         self.dictionaryCursor(True)
         res = self.executeSql(query)
@@ -255,7 +251,7 @@ class DBTests(DatabaseConnection):
         query = """
             UPDATE instanced_tests
             SET status = 'pending'
-            WHERE status = 'scheduled' or status = 'running'
+            WHERE status = 'scheduled' or status = 'running';
         """
         self.executeSql(query)
         
