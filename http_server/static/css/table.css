@@ -29,7 +29,7 @@
 .table {
     padding: 0px 40px;
     margin: auto;
-    position : relative;
+    position: relative;
 }
 
 .fadeout {
@@ -66,5 +66,28 @@
     margin: auto;
 }
 
-@media only screen and (max-width: 600px) {
+@media only screen and (max-width: 600px) {}
+
+caption {
+
+    font-size: 1.2em;
+    /* Dimensione del testo */
+    font-weight: bold;
+    /* Grassetto */
+    color: var(clearmode-text-color);
+    /* Colore del testo */
+    text-align: center;
+    /* Allineamento (center, left, right) */
+    padding: 10px;
+    /* Spaziatura interna */
+    margin-bottom: 5px;
+    /* Spazio sotto il titolo */
+    background-color: rgba(220, 220, 220, 0.7);
+    border-radius: 5px;
+    /* Bordi arrotondati */
+}
+
+table.scroll p {
+    text-align: center;
+    font-weight: bold;
 }
