@@ -1,4 +1,4 @@
-<!--TAKE THIS PAGE FROM ELENA... this is just for debug-->
+<!--TAKE THIS PAGE FROM ELENA... this is just for test-->
 
 {% include 'navbar.html' %}
 
@@ -40,9 +40,13 @@
             <td width="250">{{ test.test_type }}</td>
             <td width="200">{{ test.start_time }}</td>
             <td width="100">
-                <a href="/manage_test?device_id={{ dev_info.dev_id }}&test_type={{ test.test_type }}">
-                    <img src="static/config.png" class="config" alt="Config">
-                </a>
+                <form action="/manage_test" method="GET" style="display:inline;">
+                    <input type="hidden" name="device_id" value="{{ dev_info.dev_id }}">
+                    <input type="hidden" name="test_type" value="{{ test.test_type }}">
+                    <button type="submit">
+                        Check
+                    </button>
+                </form>
             </td>
         </tr>
         {% endfor %}
@@ -71,9 +75,13 @@
             <td width="250">{{ test.test_type }}</td>
             <td width="200">{{ test.start_time }}</td>
             <td width="100">
-                <a href="/manage_test?device_id={{ dev_info.dev_id }}&test_type={{ test.test_type }}">
-                    <img src="static/config.png" class="config" alt="Config">
-                </a>
+                <form action="/manage_test" method="GET" style="display:inline;">
+                    <input type="hidden" name="device_id" value="{{ dev_info.dev_id }}">
+                    <input type="hidden" name="test_type" value="{{ test.test_type }}">
+                    <button type="submit">
+                        View
+                    </button>
+                </form>
             </td>
         </tr>
         {% endfor %}
@@ -101,9 +109,13 @@
                     <tr>
             <td width="250">{{ test.type_name }}</td>
             <td width="100">
-                <a href="/manage_test?device_id={{ dev_info.dev_id }}&test_type={{ test.test_type_id }}">
-                    <img src="static/config.png" class="config" alt="Config">
-                </a>
+                <form action="/start_new_test" method="POST" style="display:inline;">
+                    <input type="hidden" name="device_id" value="{{ dev_info.dev_id }}">
+                    <input type="hidden" name="test_type_id" value="{{ test.test_type_id }}">
+                    <button type="submit">
+                        Start
+                    </button>
+                </form>
             </td>
         </tr>
         {% endfor %}
@@ -126,6 +138,3 @@
 
 <script type="text/javascript" src="static/js/table.js"></script>
 
-
-
-    
