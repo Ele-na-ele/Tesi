@@ -23,7 +23,7 @@ class TestReqHandler():
             return False, "Device for the test not found"
         
         
-        if not device_info.get("connected",false):
+        if not device_info.get("connected",False):
             self.dbt.disconnectDB()
             return False, "Device not connected"
         
@@ -71,7 +71,7 @@ class TestReqHandler():
             return False, "Device for the test not found"
 
         # check that the device is connected
-        if not device_info.get("connected",false):
+        if not device_info.get("connected",False):
             self.dbt.disconnectDB()
             return False, "Device not connected"
         

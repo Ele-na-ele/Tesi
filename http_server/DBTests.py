@@ -100,7 +100,7 @@ class DBTests(DatabaseConnection):
         return available_inactive_tests
         
 
-    def get_active_by_type(self, device_id, test_type):
+    def get_active_test_by_type(self, device_id, test_type):
         # Get active tests of a specific type for the device
         query = """
             SELECT *
