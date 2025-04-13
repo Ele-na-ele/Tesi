@@ -8,7 +8,7 @@ import signal
 import psutil
 import pyshark
 
-from http_server.DBDevices import Devices
+from http_server.DBDevices import DBDevices
 from http_server.DBTests import DBTests
 
 config_file = "/opt/mulini/config.ini"
@@ -155,7 +155,7 @@ def check_smartphone_connectivity(test_info):
 
     # get the device interface and ip address
     dev_id = test_info["device_id"]
-    dbd = Devices()
+    dbd = DBDevices()
     dbd.connectDB(db_file)
     dev_info = dbd.get_device_info(device_id=dev_id)
     dbd.disconnectDB()
@@ -197,7 +197,7 @@ def start_capture(test_info):
 
         # get the device interface and ip address
         dev_id = test_info["device_id"]
-        dbd = Devices()
+        dbd = DBDevices()
         dbd.connectDB(db_file)
         dev_info = dbd.get_device_info(device_id=dev_id)
         dbd.disconnectDB()
@@ -267,7 +267,7 @@ def stop_and_analyze(test_info):
         print(input_data)
         # get the device interface and ip address
         dev_id = test_info["device_id"]
-        dbd = Devices()
+        dbd = DBDevices()
         dbd.connectDB(db_file)
         dev_info = dbd.get_device_info(device_id=dev_id)
         dbd.disconnectDB()

@@ -11,11 +11,11 @@
             <th width="70" style="border-radius: 0px 5px 0px 0px;">Config</th>
 
         </tr>
-    </table>
+    
 </div>
 <div class="table scroll">
-    <table id="devices">
-        {% for i,d in devices.enumerate() %}
+    
+    {% for d in devices %}
         <tr>
             <td width="70">
                 <div style="display: flex; justify-content: center;">
@@ -28,10 +28,13 @@
             <td width="150">{{ d.type_name }}</td>
             <td width="170"> {% if d.vendor!="Unknown"%} {{ d.vendor }} {% elif d.mac_vendor != None %} {{ d.mac_vendor }} {% else %} Unknown {% endif %}</td>
             <td width="60" class="table-image">
-                <input type="image" src="static/config.png" id="{{ i }}_config" class="config">
+                <a href="/manage_device?device_id={{ d.dev_id }}">
+                    <img src="static/config.png" class="config" alt="Config">
+                </a>
             </td>
         </tr>
         {% endfor %}
     </table>
 </div>
 <div class="fadeout"></div>
+

@@ -9,7 +9,7 @@ import time
 
 # read the configuration file
 config = configparser.ConfigParser()
-config.read("/home/fabio/Desktop/mulini/mulini-app/config.ini")
+config.read("/opt/mulini/config.ini")
 
 # get the device folder
 db_file = config["DB"]["DBFile"]

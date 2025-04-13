@@ -11,15 +11,21 @@ class DatabaseConnection(object):
         return self
 
     def disconnectDB(self):
+        if self.conn is None:
+            return None
         self.cur.close()
         return self
     
     # set the cursor to return rows as dictionaries
     def dictionaryCursor(self, boolean):
+        if self.conn is None:
+            return None
         self.conn.row_factory = sqlite3.Row if boolean else None
         self.cur = self.conn.cursor()
             
     def executeSql(self, sql, data = None):
+        if self.conn is None:
+            return None
         if data:
             res = self.cur.execute(sql, data)
         else:
@@ -32,6 +38,8 @@ class DatabaseConnection(object):
     
     #FOR DEBUG
     def show_db(self):
+        if self.conn is None:
+            return None
         self.cur.execute("SELECT name FROM sqlite_master WHERE type='table';")
         tables = self.cur.fetchall()
         for table in tables:
@@ -43,6 +51,8 @@ class DatabaseConnection(object):
         return self
     
     def show_table(self, table):
+        if self.conn is None:
+            return None
         self.cur.execute(f"SELECT * FROM {table};")
         rows = self.cur.fetchall()
         for row in rows:
