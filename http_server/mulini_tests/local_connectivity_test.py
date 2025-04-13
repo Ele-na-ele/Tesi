@@ -1,12 +1,15 @@
 import configparser
 import json
+import os
 import subprocess
 import traceback
+import signal
 
+import psutil
 import pyshark
 
-from DBDevices import Devices
-from DBTests import DBTests
+from http_server.DBDevices import Devices
+from http_server.DBTests import DBTests
 
 config_file = "/opt/mulini/config.ini"
 config = configparser.ConfigParser()
@@ -92,8 +95,9 @@ def analyze_pcap(pcap_file):
         raise FileNotFoundError(f"PCAP file '{pcap_file}' not found.")
     except Exception as e:
         raise ValueError(f"Error opening pcap file: {e}")
-    test_result = {}
+    test_result = {"test_result": "no"}
     try:
+        total_payload_length=0
         for packet in capture_pcap:
             try:
                 if packet.transport_layer is None:
@@ -114,7 +118,7 @@ def analyze_pcap(pcap_file):
                     print(f"Decoding error: {e}")
                     continue
 
-                test_result = {"test_result": "yes", "total_bytes": len(payload)}
+                test_result = {"test_result": "yes", "total_bytes": (total_payload_length+len(payload))}
             except AttributeError as e:
                 print(f"Packet processing error: {e}")
                 continue
@@ -210,10 +214,18 @@ def start_capture(test_info):
         set_firewall_rules(device_interface, wan_interface, device_mac, device_ip)
 
         # Start tshark capture
-        tshark_filter = f"\"(ether src  {device_mac} and ether dst {smartphone_mac}) or (ether dst {device_mac} and ether src {smartphone_mac})\""
+        tshark_filter = f"(ether src  {device_mac} and ether dst {smartphone_mac}) or (ether dst {device_mac} and ether src {smartphone_mac})"
 
-        tshark_cmd = f"sudo tshark -i {device_interface} -f {tshark_filter} -w {pcap_name}"
-        tshark_proc = subprocess.Popen(tshark_cmd, shell=True)
+        #tshark_cmd = f"tshark -i {device_interface} -f {tshark_filter} -w {pcap_name}"
+
+        tshark_cmd = [
+            "tshark",
+            "-i", device_interface,
+            "-f", tshark_filter,
+            "-w", pcap_name
+        ]
+        #tshark_proc = subprocess.Popen(tshark_cmd)
+        tshark_proc = subprocess.Popen(tshark_cmd, stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,preexec_fn=os.setsid())
         tshark_pid = tshark_proc.pid
 
         next_status = "waiting"
@@ -223,7 +235,7 @@ def start_capture(test_info):
         }
         next_step_number = next_step_number + 1
         next_output_data = {"return_code": "success", "step_number": next_step_number, "step_results": {},
-                            "output_for_user": {"step_type": "interactive", "msg": "Open the app and BLABLABLA"}}
+                            "output_for_user": {"step_type": "interactive", "msg": "Open the app and triggers traffic"}}
 
         # update the test status in the database
         dbt = DBTests()
@@ -269,8 +281,11 @@ def stop_and_analyze(test_info):
         tshark_pid = input_data["tshark_pid"]
 
         # Stop tshark
-        if is_tshark_process(tshark_pid):
-            subprocess.run(f"sudo kill {tshark_pid}", shell=True)
+        #if is_tshark_process(tshark_pid):
+        #subprocess.run(f"kill {tshark_pid}", shell=True)
+        proc = psutil.Process(tshark_pid)
+        proc.terminate()  # o proc.kill() se serve
+        proc.wait(timeout=5)
 
         # Remove firewall rules
         ip_tables_cmd1 = f"sudo iptables -D FORWARD -i {device_interface} -o {wan_interface} -m mac --mac-source {device_mac} -j DROP"
@@ -280,10 +295,11 @@ def stop_and_analyze(test_info):
 
         test_result = analyze_pcap(pcap_file=pcap_name)
 
-        next_status = "completed"
+        next_status = "complete"
         next_step_number = next_step_number + 1;
         next_output_data = {"return_code": "success", "step_number": next_step_number, "step_results": test_result,
                             "output_for_user": {"step_type": "interactive", "msg": {}}}
+
 
         # update the test status in the database
         dbt = DBTests()
@@ -295,3 +311,6 @@ def stop_and_analyze(test_info):
         return
     except Exception as e:
         traceback.print_exc()
+
+
+###TOD...RISOLVERE CHE CHECKFIREWALL RULES E TSHARK PID NOT EXISTING
