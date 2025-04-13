@@ -83,6 +83,15 @@
                     </button>
                 </form>
             </td>
+            <td width="100">
+                <form action="/start_new_test" method="POST" style="display:inline;">
+                    <input type="hidden" name="device_id" value="{{ dev_info.dev_id }}">
+                    <input type="hidden" name="test_type_id" value="{{ test.test_type_id }}">
+                    <button type="submit">
+                        Start
+                    </button>
+                </form>
+            </td>
         </tr>
         {% endfor %}
     </table>
