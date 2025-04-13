@@ -1,5 +1,5 @@
 import configparser
-from DBDevices import Devices
+from DBDevices import DBDevices
 from DBTests import DBTests
 from Shell import Shell
 import json
@@ -38,7 +38,7 @@ def start_sample_test(test_info):
     print(input_data)
     
     # get the device interface and ip address
-    dbd = Devices()
+    dbd = DBDevices()
     dbd.connectDB(db_file)
     dev_info = dbd.get_device_info(dev_id)
     dbd.disconnectDB()

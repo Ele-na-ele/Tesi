@@ -1,7 +1,6 @@
 from DBTests import DBTests
-import multiprocessing as mp
 import time
-from DBDevices import Devices
+from DBDevices import DBDevices
 import json
 
 config_file = "/opt/mulini/config.ini"
@@ -9,7 +8,7 @@ config_file = "/opt/mulini/config.ini"
 class TestReqHandler():
     def __init__(self,db_file):
         self.db_file = db_file
-        self.dbd = Devices()
+        self.dbd = DBDevices()
         self.dbt = DBTests()
         
     # handle exec request (on new tests)
@@ -22,12 +21,13 @@ class TestReqHandler():
         if device_info is None:
             self.dbt.disconnectDB()
             return False, "Device for the test not found"
-
-        #if device_info["mac"] not in self.dbd.getConnected(iface=device_info["interface"]):
-        #    self.dbt.disconnectDB()
-        #    return False, "Device not connected to the correct interface"
         
-
+        
+        if not device_info.get("connected",false):
+            self.dbt.disconnectDB()
+            return False, "Device not connected"
+        
+    
         # Check that the test is available for the device
         self.dbt.connectDB(self.db_file)
         if not self.dbt.is_test_available(device_id, test_type):
@@ -71,9 +71,10 @@ class TestReqHandler():
             return False, "Device for the test not found"
 
         # check that the device is connected
-        #if device_info["mac"] not in self.dbd.getConnected(iface=device_info["interface"]):
-        #    self.dbt.disconnectDB()
-        #    return False, "Device not connected to the correct interface"
+        if not device_info.get("connected",false):
+            self.dbt.disconnectDB()
+            return False, "Device not connected"
+        
         
         # check that the test is on the correct step number
         if test_info["step_number"] != step_number:
@@ -113,27 +114,6 @@ class TestReqHandler():
         self.dbt.disconnectDB()
         
         return True, instanced_tests
-    
-    def handle_get_device_info(self,device_id):
-        
-        self.dbd.connectDB(self.db_file)
-        dev_info = self.dbd.get_device_info(device_id)
-        self.dbd.disconnectDB()
-        
-        if dev_info is None:
-            return False, "Device not found"
-        
-        self.dbt.connectDB(self.db_file)
-        instanced_tests = self.dbt.get_instanced_tests(device_id)
-        available_tests = self.dbt.get_available_tests(device_id)
-        self.dbt.disconnectDB()
-        
-        message = {
-            "dev_info": dev_info,
-            "instanced_tests": instanced_tests,
-            "available_tests": available_tests
-        }
-        return True, message
         
     def handle_get_available_tests(self, device_id):
         # First, check that device exists
@@ -150,3 +130,55 @@ class TestReqHandler():
         self.dbt.disconnectDB()
         
         return True, instanced_tests
+
+    # handle the manage_device request from the user: returns device info, list of active tests for device, list of available (not active) tests for device, list of completed tests
+    def handle_manage_device_request(self,device_id):
+        
+        self.dbd.connectDB(self.db_file)
+        dev_info = self.dbd.get_device_info(device_id)
+        self.dbd.disconnectDB()
+        
+        if dev_info is None:
+            return False, "Device not found"
+        
+        self.dbt.connectDB(self.db_file)
+        active_tests = self.dbt.get_active_tests(device_id)
+        available_tests = self.dbt.get_available_inactive_tests(device_id)
+        complete_tests = self.dbt.get_complete_tests(device_id)
+        self.dbt.disconnectDB()
+        
+        message = {
+            "dev_info": dev_info,
+            "active_tests": active_tests,
+            "available_tests": available_tests,
+            "complete_tests":complete_tests
+        }
+        return True, message
+
+    # handle the manage_test request from the user: returns the active test (if any) and the list of past completed tests for that device for that specific test_type
+    def handle_manage_test_request(self,device_id,test_type):
+        self.dbd.connectDB(self.db_file)
+        dev_info = self.dbd.get_device_info(device_id)
+        self.dbd.disconnectDB()
+        
+        if dev_info is None:
+            return False, "Device not found"
+        
+        
+        self.dbt.connectDB(self.db_file)
+        test_type_info = self.dbt.get_test_type_info(test_type)
+        
+        if test_type_info is None:
+            self.dbt.disconnectDB()
+            return False, "Test type not found"
+        
+        
+        active_test = self.dbt.get_active_test_by_type(device_id, test_type)
+        complete_tests = self.dbt.get_complete_tests_by_type(device_id, test_type)
+        self.dbt.disconnectDB()
+        
+        message = {
+            "active_test": active_test,
+            "complete_tests":complete_tests
+        }
+        return True, message

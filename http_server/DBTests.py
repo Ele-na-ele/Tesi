@@ -1,10 +1,6 @@
 from DatabaseConnection import DatabaseConnection
-from utils import DictObj, getMacFromStr
-#from WifiInfo import WifiInfo
 from math import inf
 from Shell import Shell
-from re import sub
-from os import remove
 import configparser
 import json
 
@@ -31,7 +27,7 @@ class DBTests(DatabaseConnection):
                 OR at.dev_category = dt.category 
                 OR at.dev_category = 'unknown'
             JOIN Test_types tt ON at.test_type = tt.test_type_id
-            WHERE d.dev_id = ?
+            WHERE d.dev_id = ?;
         """
         self.dictionaryCursor(True)
         res = self.executeSql(query, (device_id,))
@@ -41,7 +37,7 @@ class DBTests(DatabaseConnection):
     # Get instanced tests. Only the most recent is returned per test_type
     def get_instanced_tests(self, device_id):
         query = """
-            SELECT it.*
+            SELECT it.* tt.*
             FROM instanced_tests it
             JOIN test_types tt ON it.test_type = tt.test_type_id
             WHERE it.device_id = ?
@@ -49,7 +45,7 @@ class DBTests(DatabaseConnection):
                 SELECT MAX(it2.start_time)
                 FROM instanced_tests it2
                 WHERE it2.device_id = it.device_id
-                AND it2.test_type = it.test_type
+                AND it2.test_type = it.test_type;
             )
         """
         self.dictionaryCursor(True)
@@ -57,20 +53,100 @@ class DBTests(DatabaseConnection):
         instanced_tests = [dict(d) for d in res]
         return instanced_tests
 
+    # Get active tests from instanced for that device (not complete), sorted by start_time (most recent first)
+    def get_active_tests(self, device_id):
+        query = """
+            SELECT *
+            FROM instanced_tests it
+            JOIN test_types tt ON it.test_type = tt.test_type_id
+            WHERE it.device_id = ? AND it.status != 'complete'
+            ORDER BY start_time DESC;
+        """
+        self.dictionaryCursor(True)
+        res = self.executeSql(query, (device_id,))
+        active_tests = [dict(d) for d in res]
+        return active_tests
+
+    # Get complete tests for that device, sorted by end_time (most recent first)
+    def get_complete_tests(self, device_id): 
+        query = """
+            SELECT *
+            FROM instanced_tests it
+            JOIN test_types tt ON it.test_type = tt.test_type_id
+            WHERE it.device_id = ? AND it.status == 'complete'
+            ORDER BY end_time DESC;
+        """
+        self.dictionaryCursor(True)
+        res = self.executeSql(query, (device_id,))
+        complete_tests = [dict(d) for d in res]
+        return complete_tests
+
+    # Get available tests for that device but that are not active (not in instanced tests with status != complete)
+    def get_available_inactive_tests(self,device_id):
+        query = """
+            SELECT DISTINCT tt.*
+            FROM Devices d
+            JOIN Device_types dt ON d.dev_type = dt.dev_type_id
+            JOIN Available_tests at
+                ON at.dev_type = d.dev_type 
+                OR at.dev_category = dt.category 
+                OR at.dev_category = 'unknown'
+            JOIN Test_types tt ON at.test_type = tt.test_type_id
+            WHERE d.dev_id = ? AND NOT EXISTS ( SELECT 1 FROM instanced_tests it WHERE it.device_id = ? AND it.test_type = tt.test_type_id AND it.status != 'complete' );
+        """
+        self.dictionaryCursor(True)
+        res = self.executeSql(query, (device_id,device_id,))
+        available_inactive_tests = [dict(d) for d in res]
+        return available_inactive_tests
+        
+
+    def get_active_by_type(self, device_id, test_type):
+        # Get active tests of a specific type for the device
+        query = """
+            SELECT *
+            FROM instanced_tests it
+            JOIN test_types tt ON it.test_type = tt.test_type_id
+            WHERE it.device_id = ? AND it.test_type = ? AND it.status != 'complete'
+            LIMIT 1;
+        """
+        data = (device_id, test_type,)
+        self.dictionaryCursor(True)
+        self.executeSql(query, data)
+        active_test = self.cur.fetchone()
+        
+        if active_test:
+            return dict(active_test)
+        else:
+            return None
+    
+    # Get complete tests of a specific type for the device, sorted by end_time (most recent first)
+    def get_complete_tests_by_type(self, device_id, test_type):
+        query = """
+            SELECT *
+            FROM instanced_tests it
+            JOIN test_types tt ON it.test_type = tt.test_type_id
+            WHERE it.device_id = ? AND it.test_type = ? AND it.status = 'complete'
+            ORDER BY end_time DESC;
+        """
+        data = (device_id, test_type,)
+        self.dictionaryCursor(True)
+        res = self.executeSql(query, data)
+        complete_tests = [dict(d) for d in res]
+        return complete_tests
+    
+    # Check if the test is available for the device
     def is_test_available(self, device_id, test_type):
-        # Check if the test is available for the device
         available_tests = self.get_available_tests(device_id)
         is_available = len([test for test in available_tests if test['test_type_id'] == test_type]) > 0
         return is_available
 
-
+    # If the test is available and not already running, insert it into the instanced_tests table
     def insert_new_test(self, device_id, test_type, status='pending', input_data={}):
-        # If the test is available and not already running, insert it into the instanced_tests table
         if isinstance(input_data, dict):
             input_data = json.dumps(input_data)
         query = """
             INSERT INTO instanced_tests (device_id, test_type, start_time, step_number, status, input_data)
-            VALUES (?, ?, datetime('now'), 0, ?, ?)
+            VALUES (?, ?, datetime('now'), 0, ?, ?);
         """
         self.executeSql(query, (device_id, test_type, status, input_data))
         
@@ -111,11 +187,11 @@ class DBTests(DatabaseConnection):
         query = f"""
             UPDATE instanced_tests
             SET {', '.join(fields)}
-            WHERE instance_id = ?
+            WHERE instance_id = ?;
         """
         values.append(instance_id)
         self.executeSql(query, tuple(values))
-        
+    
     # get data for instanced test, given its instance id or (device_id and test_type)
     def get_test_info(self, instance_id = None, device_id = None, test_type = None):
         if instance_id is not None:
@@ -123,7 +199,7 @@ class DBTests(DatabaseConnection):
             query = """
                 SELECT *
                 FROM instanced_tests
-                WHERE instance_id = ?
+                WHERE instance_id = ?;
             """  
             data = (instance_id,)
         elif device_id is not None and test_type is not None:
@@ -133,8 +209,8 @@ class DBTests(DatabaseConnection):
                 FROM instanced_tests
                 WHERE device_id = ? AND test_type = ?
                 ORDER BY start_time DESC
-                LIMIT 1
-            """
+                LIMIT 1;
+                """
             data = (device_id, test_type)
         self.dictionaryCursor(True)
         self.executeSql(query, data)
@@ -145,11 +221,26 @@ class DBTests(DatabaseConnection):
         else:
             return None
         
+    def get_test_type_info(self, test_type):
+        query = """
+            SELECT *
+            FROM test_types
+            WHERE test_type_id = ?;
+        """
+        self.dictionaryCursor(True)
+        self.executeSql(query, (test_type,))
+        test_type_info = self.cur.fetchone()
+        
+        if test_type_info:
+            return dict(test_type_info)
+        else:
+            return None
+    
     def get_pending_tests(self):
         query = """
             SELECT *
             FROM instanced_tests
-            WHERE status = 'pending'
+            WHERE status = 'pending';
         """
         self.dictionaryCursor(True)
         res = self.executeSql(query)
@@ -160,7 +251,7 @@ class DBTests(DatabaseConnection):
         query = """
             UPDATE instanced_tests
             SET status = 'pending'
-            WHERE status = 'scheduled' or status = 'running'
+            WHERE status = 'scheduled' or status = 'running';
         """
         self.executeSql(query)
         

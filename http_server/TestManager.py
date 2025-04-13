@@ -1,8 +1,6 @@
 from DBTests import DBTests
 import multiprocessing as mp
 import time
-
-from DBDevices import Devices
 import json
 from multiprocessing.pool import ThreadPool
 
