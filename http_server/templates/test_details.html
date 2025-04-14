@@ -52,6 +52,14 @@
 
         <!--For demo purpose-->
 
+        <div id="stepContent">
+            <div id="notInteractive" style="display: none;">
+                {% include 'not_interactive.html' %}
+            </div>
+            <div id="interactive" style="display: none;">
+                {% include 'interactive.html' %}
+            </div>
+        </div>
 
 
         <script>
@@ -85,8 +93,7 @@
         
                         // TODO: decide here which action to execute
                         console.log("New step number received:", currentStep);
-                        // 
-                        // if (currentStep === 2) { doSomething(); }
+                        showStepContent(currentStep)
                     }
         
                     // Execute polling after 3 seconds 
@@ -102,6 +109,34 @@
             document.addEventListener("DOMContentLoaded", function () {
                 pollTestStatus();
             });
+
+
+            function showStepContent(stepNumber, messageFromServer = "") {
+                document.getElementById("notInteractive").style.display = "none";
+                document.getElementById("interactive").style.display = "none";
+
+                if (stepNumber === 0) {
+                    document.getElementById("notInteractive").style.display = "block";
+                } else if (stepNumber === 1) {
+                    messageFromServer="Connect your phone to the same network as the IoT device" //For demo purpose
+                    document.getElementById("interactive").style.display = "block";
+                    document.getElementById("interactiveMessage").innerText = messageFromServer;
+                } else if (stepNumber === 2) {
+                    messageFromServer="Open the application of your IoT device and trigger some commands" //For demo purpose
+                    document.getElementById("interactive").style.display = "block";
+                    document.getElementById("interactiveMessage").innerText = messageFromServer;
+                } else if (stepNumber === 3) {
+                    document.getElementById("notInteractive").style.display = "block";
+                } else if (stepNumber === 4) {
+                    document.getElementById("notInteractive").style.display = "block";
+                } else if (stepNumber === 5) {
+                    document.getElementById("notInteractive").style.display = "block";
+                }
+                else {
+                    console.warn("Unknown step:", stepNumber);
+                }
+            }
+            
         </script>
         
 
