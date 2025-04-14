@@ -1,34 +1,12 @@
-# Ambienti virtuali
 .venv/
 venv/
 env/
-
-# Cache Python
 __pycache__/
 *.py[cod]
 *.pyo
-
-# File di dipendenze compilate
+*.pyc
 *.so
 *.dll
 *.dylib
-
-# File di test temporanei
 *.log
 *.tmp
-
-# Database
-#*.sqlite
-#*.sqlite3
-#*.db
-
-# ⚙️ Config editor (VSCode)
-#.vscode/
-
-# File di pacchetti
-#*.egg-info/
-#*.egg
-
-# Altri file inutili
-#.DS_Store
-#Thumbs.db
