@@ -80,8 +80,9 @@ def get_instanced_tests():
         req_data = request.get_json()
     else:
         req_data = request.form
-        
+    
     device_id = req_data.get('device_id',None)
+    print(device_id)
     if not device_id:
         return {"error": "device_id is required"}, 400
     
@@ -176,8 +177,9 @@ def manage_device():
         req_data = request.get_json()
     else:
         req_data = request.args
-
+    
     device_id = req_data.get('device_id', None)
+    print(device_id)
     if device_id is None:
         return {"error":"You need to specify a device"}, 400
     
