@@ -84,13 +84,13 @@
                 </form>
             </td>
             <td width="100">
-                <form action="/start_new_test" method="POST" style="display:inline;">
-                    <input type="hidden" name="device_id" value="{{ dev_info.dev_id }}">
-                    <input type="hidden" name="test_type" value="{{ test.test_type_id }}">
-                    <button type="submit">
-                        Start
-                    </button>
-                </form>
+                <button 
+                type="button" 
+                onclick="submitStartTest(this)" 
+                data-device-id="{{ dev_info.dev_id }}" 
+                data-test-type="{{ test.test_type_id }}">
+                Start
+                </button>
             </td>
         </tr>
         {% endfor %}
@@ -118,13 +118,13 @@
                     <tr>
             <td width="250">{{ test.type_name }}</td>
             <td width="100">
-                <form action="/start_new_test" method="POST" style="display:inline;">
-                    <input type="hidden" name="device_id" value="{{ dev_info.dev_id }}">
-                    <input type="hidden" name="test_type" value="{{ test.test_type_id }}">
-                    <button type="submit">
-                        Start
-                    </button>
-                </form>
+                <button 
+                type="button" 
+                onclick="submitStartTest(this)" 
+                data-device-id="{{ dev_info.dev_id }}" 
+                data-test-type="{{ test.test_type_id }}">
+                Start
+                </button>
             </td>
         </tr>
         {% endfor %}
@@ -146,4 +146,38 @@
 
 
 <script type="text/javascript" src="static/js/table.js"></script>
+
+
+<script>
+    function submitStartTest(button) {
+    const deviceId = button.getAttribute('data-device-id');
+    const testType = button.getAttribute('data-test-type');
+
+    fetch('/start_new_test', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            device_id: deviceId,
+            test_type: testType
+        })
+    })
+    .then(async response => {
+        if (response.ok) {
+            window.location.href = `/manage_test?device_id=${deviceId}&test_type=${testType}`;
+        } else {
+            // TO HANDLE
+            const data = await response.json();
+            const errorMsg = data.error || "An unexpected error occurred.";
+            alert(errorMsg); // CAN WE SHOW THIS IN A DIV?
+        }
+    })
+    .catch(error => {
+        console.error("Network error:", error);
+        alert("Network error while trying to start the test.");
+    });
+}
+</script>
+
 
