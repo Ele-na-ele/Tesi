@@ -8,8 +8,8 @@ import signal
 import psutil
 import pyshark
 
-from http_server.DBDevices import DBDevices
-from http_server.DBTests import DBTests
+from DBDevices import DBDevices
+from DBTests import DBTests
 
 config_file = "/opt/mulini/config.ini"
 config = configparser.ConfigParser()

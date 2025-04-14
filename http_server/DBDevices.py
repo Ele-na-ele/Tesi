@@ -23,7 +23,7 @@ def get_all_connected():
 def get_connected_devices_from_iface(iface):
     cmd = f"iw dev {iface} station dump | grep Station | awk '{{print $2}}'"
     conn_devs = subprocess.check_output(cmd, shell=True, text=True).splitlines()
-    print(conn_devs)
+    #print(conn_devs)
     return conn_devs
       
 # set the device icon
