@@ -1,193 +1,145 @@
 from DatabaseConnection import DatabaseConnection
-from utils import DictObj, getMacFromStr
-#from WifiInfo import WifiInfo
 from math import inf
-from Shell import Shell
-from re import sub
 from os import remove
 import configparser
+import subprocess
 
 config_file = "/opt/mulini/config.ini"
+config = configparser.ConfigParser()
+config.read(config_file)
+iconDir = config['DATA']['IconsPath']
+interfaces = [iface.strip() for iface in config['DHCP']['Interfaces'].split(",")]
 
-class Devices(DatabaseConnection):
-    def __init__(self, shell=Shell()):
-        DatabaseConnection.__init__(self)
-        config = configparser.ConfigParser()
-        config.read(config_file)
-        
-        self.shell = shell
-        
-        
-        self.iconDir = config['DATA']['IconsPath']
-        self.interfaces = [iface.strip() for iface in config['DHCP']['Interfaces'].split(",")]
-        self.devices = {}
-
-    def loadDevices(self):
-        self.dictionaryCursor(True)
-
-        sqlString = """ SELECT
-                            *
-                        FROM
-                            devices
-                        LEFT JOIN
-                            device_types
-                        ON
-                            devices.dev_type = device_types.dev_type_id
-                        ORDER BY
-                            dev_type
-                        DESC; """
-
-        query = self.executeSql(sqlString)
-
-        self.devices = {}
-        for d in query:
-            dev_id = d['dev_id']
-            self.devices[dev_id] = Device(dict(d))
-            self.devices[dev_id].setIcon(self.iconDir)
-
-        self.updateConnected()
-        return self
-
-    #get connected devices mac addresses
-    def getConnected(self,iface=None):
-        ifaces = self.interfaces
-        if iface is not None:
-            ifaces = [iface] #apply only for the specified one
-
+# get all connected devices from all interfaces
+def get_all_connected():
         connected_devs = []
-        for iface in ifaces:
-            # command: iw dev wlan0 station dump | grep Station | awk '{print $2}'
-            #conn_devs = self.shell.execute(["iw dev wlan0 station dump | grep Station | awk '{print $2}'"])
-            conn_devs = self.shell.execute(["iw", "dev" ,iface, "station", "dump", "|", "grep", "Station", "|", "awk", "'{print $2}'"])
-            print(conn_devs)
+        for iface in interfaces:
+            conn_devs = get_connected_devices_from_iface(iface)
             if conn_devs != ['']:
                 connected_devs += conn_devs
-                
-        
         return connected_devs
+
+# get connected devices from the interface
+def get_connected_devices_from_iface(iface):
+    cmd = f"iw dev {iface} station dump | grep Station | awk '{{print $2}}'"
+    conn_devs = subprocess.check_output(cmd, shell=True, text=True).splitlines()
+    #print(conn_devs)
+    return conn_devs
+      
+# set the device icon
+# if the device has a custom icon, use it, otherwise use the default icon for the device type
+def set_device_icon(device_obj):
+    if device_obj.get("custom_icon_path",None):
+        device_obj["icon"] = device_obj.get("custom_icon_path")
+    else:
+        device_obj["icon"] = iconDir + "/" + device_obj.get("icon_name")
+    return device_obj
+
+# set the device attributes: connected, icon, type, vendor
+def configure_device_attributes(device_obj,connected_macs=None):
+    if not connected_macs:
+        connected_macs = get_connected_devices_from_iface(device_obj.get("interface"))
+    #set connected
+    device_obj["connected"] = device_obj.get("mac") in connected_macs
+    device_obj["connected"] = True #COMMENT ON REAL TEST.
     
-    #update connected devices
-    def updateConnected(self):
-        conn_devs = self.getConnected()
-        for d in self.get():
-            if d.mac in conn_devs:
-                d.connected = True
-            else:
-                d.connected = False
-                d.connected = True
-        #print(conn_devs)
-    # get the list of devices
-    def get(self):
-        return list(self.devices.values())
+    #set icon
+    device_obj = set_device_icon(device_obj)
+    
+    #set type 
+    if not device_obj.get("dev_type",None):
+        device_obj["dev_type"] = 'unknown_device'
+        
+    #set vendor
+    if not device_obj.get("vendor",None):
+        device_obj["vendor"] = device_obj.get("mac_vendor") if device_obj.get("mac_vendor",None) else 'unknown'
+        
+    return device_obj
 
-    # enumerate the devices: return i,d 
-    def enumerate(self):
-        res = []
-        for i, d in enumerate(self.get()):
-            res.append((i, d))
-        return res
+class DBDevices(DatabaseConnection):
+    def __init__(self):
+        DatabaseConnection.__init__(self)
 
-    # number of devices
-    def count(self):
-        return len(self.devices.values())
+    def get_device_list(self):
+        self.dictionaryCursor(True)
 
-    # update params
-    def update(self, command, data):
-        if data:
-            mac = getMacFromStr(command)[0]
-            d = self.devices[mac]
-            if 'new_name' in command:
-                self._setName(d, data)
-            elif 'new_type' in command:
-                self._setType(d, data)
-            elif 'uploaded' in command:
-                self._setNewIcon(d, data)
-            elif 'delete_icon' in command:
-                self._deleteIcon(d, data)
-            else:
-                raise Exception("Unknown Command received", command)
+        query = """
+                SELECT *
+                FROM devices
+                LEFT JOIN device_types ON devices.dev_type = device_types.dev_type_id
+                ORDER BY dev_type DESC;
+            """
+
+        self.dictionaryCursor(True)
+        res = self.executeSql(query)
+        device_list = []
+        connected_macs = get_all_connected()
+        for d in res:
+            d = dict(d)
+            d = configure_device_attributes(d, connected_macs)
+            device_list.append(d)
+        return device_list
+
+    
 
     #delete device
-    def deleteDevice(self, device_id):
-        sqlString = """ DELETE FROM
-                            devices
-                        WHERE
-                            dev_id = :dev_id ; """
+    def delete_device(self, device_id):
+        sqlString = """ 
+                    DELETE FROM devices
+                    WHERE dev_id = ? ; """
 
-        data = {"dev_id": device_id}
+        data = (device_id,)
         self.executeSql(sqlString, data)
 
-        if device_id in self.devices:
-            del self.devices[device_id]
-            
-    def _setName(self, device, name):
-        if device.custom_name == name:
-            return
 
-        name = sub(r'[^\w]', '-', name)
-
-        sqlString = """ UPDATE
-                            device
-                        SET
-                            custom_name = :newName,
-                        WHERE
-                            dev_id = :dev_id ; """
-
-        data = {"dev_id": device.id, "newName": name}
-        self.executeSql(sqlString, data)
-        print("Updating device name", device.mac, name)
-
-
-    def _setType(self, device, deviceType):
-        if device.dev_type == deviceType:
-            return
-
-        sqlString = """ UPDATE 
-                            device
-                        SET
-                            dev_type = :deviceType
-                        WHERE
-                            dev_id = :dev_id ; """
-        device.dev_type = deviceType
-
-        print("Updating device type", device.mac, deviceType)
-
-        self.executeSql(sqlString, {"deviceType": 'NULL',"dev_id": device.mac})
-
-
-    def _setNewIcon(self, device, file):
-        dev_id = device.id
-
-        filename = self.iconDir + '/custom-icons/' + dev_id + '.png'
+    def set_new_icon(self, device_id, file):
+        filename = self.iconDir + '/custom-icons/' + device_id + '.png'
         file.save(filename)
+        self.update_device_info(device_id, custom_icon_path=filename)
 
-        sqlString = """ UPDATE
-                            device
-                        SET
-                            custom_icon_path = :icon_path
-                        WHERE
-                            dev_id = :dev_id; """
-
-        self.executeSql(sqlString, {"dev_id": device.id, "icon_path": filename})
-
-        device.custom_icon = True
-        device.setIcon(self.iconDir)
-        print("Updating device icon", device.mac, filename)
-
-
-    def _deleteIcon(self, device, _):
-        filename = self.iconDir + "/custom-icons/" + device.id + '.png'
+    def delete_custom_icon(self, device_id):
+        filename = self.iconDir + "/custom-icons/" + device_id + '.png'
         remove(filename)
+        self.update_device_info(device_id, custom_icon_path="NULL")
+        
+        
+    # Update the test information in the instanced_tests table
+    def update_device_info(self, device_id, name=None, custom_name=None, interface=None, dev_type=None, ip=None, dhcp_name=None, last_dhcp_date=None, custom_icon_path=None, mac_vendor=None):
+        # Dynamically build the query based on non-None parameters
+        fields = []
+        values = []
+        
+        updates = {
+            "name": name,
+            "custom_name": custom_name,
+            "interface": interface,
+            "dev_type": dev_type,
+            "ip": ip,
+            "dhcp_name": dhcp_name,
+            "last_dhcp_date": last_dhcp_date,
+            "custom_icon_path": custom_icon_path,
+            "mac_vendor": mac_vendor
+        }
 
-        sqlString = """ UPDATE
-                            device
-                        SET
-                            custom_icon_path = NULL
-                        WHERE
-                            dev_id = :dev_id ;"""
-
-        self.executeSql(sqlString, {"dev_id": device.id})
-        print("Deleting device icon", device.mac, filename)
+        for field, value in updates.items():
+            if value is not None:
+                if value == "NULL":
+                    fields.append(f"{field} = NULL")
+                else:
+                    fields.append(f"{field} = ?")
+                    values.append(value)
+            
+        # Ensure there is something to update
+        if not fields:
+            return
+        
+        query = f"""
+            UPDATE devices
+            SET {', '.join(fields)}
+            WHERE device_id = ?;
+        """
+        values.append(device_id)
+        self.executeSql(query, tuple(values))
 
     # read device info from its id
     def get_device_info(self, device_id):
@@ -195,50 +147,38 @@ class Devices(DatabaseConnection):
         self.dictionaryCursor(True)
         query = """
             SELECT *
-            FROM devices
+            FROM devices d
+            LEFT JOIN device_types dt
+            ON d.dev_type = dt.dev_type_id
             WHERE dev_id = ?
         """
         self.executeSql(query, (device_id,))
         device_info = self.cur.fetchone()
-        
+    
         if device_info:
-            return dict(device_info)
+            dev_obj = dict(device_info)
+            dev_obj = configure_device_attributes(dev_obj)
+            return dev_obj
         else:
             return None
-
-
-class Device(DictObj):
-
-    def __init__(self, dictionary):
-        DictObj.__init__(self, dictionary)
-        self.connected = False
-        self.activated = True
-        self.configureAttributes()
-
-
-    def configureAttributes(self):
-        if not self.dev_type:
-            self.dev_type = 'unknown'
-        if not self.vendor:
-            if not self.mac_vendor:
-                self.vendor = 'unknown'
-            else:
-                self.vendor = self.mac_vendor
-
-
-    def setIcon(self, iconDir):
-        if self.custom_icon_path:
-            self.icon = self.custom_icon_path
-        else:
-            self.icon = iconDir + "/" + self.icon_name
-
+        
+  
+            
 
 if __name__ == "__main__":
-    d = Devices()
-    d = d.loadDevices()
+    config = configparser.ConfigParser()
+    config.read(config_file)
+    db_file = config['DB']['DBFile']
+    
+    
+    dbd = DBDevices()
+    dbd.connectDB(db_file)
+    """
+    d = dbd.loadDevices()
     devs = d.get()
     for d in devs:
         print(d)
+    """
     #d.getConnected()
     """
     d = Devices(defaultIconDir='tests/', shell=Shell(active=False))
@@ -268,4 +208,5 @@ if __name__ == "__main__":
     d.disconnectDB()
     """
     
-    
+    print(dbd.get_device_list())
+    get_all_connected()

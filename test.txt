@@ -1,0 +1,1 @@
+{'instance_id': 6, 'device_id': 1, 'test_type': 'local_connectivity', 'start_time': '2025-04-06 12:06:06', 'end_time': None, 'status': 'pending', 'step_number': 0, 'input_data': '{}', 'output_data': None}
