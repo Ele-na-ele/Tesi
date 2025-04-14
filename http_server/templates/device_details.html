@@ -7,8 +7,7 @@
         <link type="text/css" href="/static/css/table.css" rel="stylesheet" />
         <div class="modal-content" style="margin: 50px auto; max-width: 800px;">
             <div class="outline">
-                <h2 style="padding: 0px;"><strong>Name:</strong> {{ dev_info.custom_name }}</p>
-                </h2>
+                <h2 style="padding: 0px;"><strong>Name:</strong> {{ dev_info.custom_name }}</h2>
                 <br>
 
                 <div style="display: flex; align-items: center; gap: 20px;">
@@ -24,69 +23,84 @@
 
                 {% if active_test %}
                 <div class="table scroll">
-
-                    <table id="running_device" t>
+                    <table id="running_device">
                         <caption>Running tests</caption>
                         <tr>
                             <th width="20%">Test Name</th>
                             <th width="20%">Description</th>
-                            <th width="20%">Action needed</th>
+                            <th width="20%">Start Time</th>
+                            <th width="20%">Status</th>
                             <th width="10%"></th>
                         </tr>
 
                         {% for test in active_test %}
                         <tr>
-                            <td width="20%">{{ test.test_type }}</td>
+                            <td width="20%">{{ test.type_name }}</td>
+                            <td width="20%">non so come prendere la descrizione del test!</td>
                             <td width="20%">{{ test.start_time }}</td>
+                            <th width="20%">step:{{test.stepnumber}}</th>
                             <td width="20%">
                                 <button class="btn" onclick="checkStatus('{{ dev_info.dev_id }}')">Check</button>
                             </td>
                         </tr>
                         {% endfor %}
                     </table>
-                    {% else %}
-                    <div class="warning">
-                        <h2>No running tests at the moment.</h2>
-                        {% endif %}
-                    </div>
-                    <br><br>
-
-                    {% if available_tests %}
-                    <div class="table scroll">
-                        <table id="tests">
-                            <tr>
-                                <th width="250">Test Name</th>
-                                <th width="100" style="border-radius: 0px 5px 0px 0px;">Actions</th>
-                            </tr>
-
-
-                            <table id="tests">
-                                {% for test in available_tests %}
-                                <tr>
-                                    <td width="250">{{ test.type_name }}</td>
-                                    <td width="100">
-                                        <button class="btn"
-                                            onclick="viewResult('{{ dev_info.id }}', '{{ test.type }}')">View</button>
-                                        </form>
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                            </table>
-                            {% else %}
-                            <p>No other tests at the moment.</p>
-                            {% endif %}
-                            <br><br>
-                    </div>
                 </div>
+                {% else %}
+                <div class="warning">
+                    <h2>No running tests at the moment.</h2>
+                </div>
+                {% endif %}
+
+                <br><br>
+
+                {% if available_tests %}
+                <div class="table scroll">
+                    <table id="available_tests">
+                        <caption>Available tests</caption>
+                        <tr>
+                            <th width="20%">Test Name</th>
+                            <th width="20%">Description</th>
+                            <th width="20%">Last Run</th>
+                            <th width="20%">Result</th>
+                            <th width="10%"></th>
+                        </tr>
+
+                        {% for test in available_tests %}
+
+                        <tr>
+                            {% if test not in active_test %}
+                            <td width="20%">{{ test.type_name }}</td>
+                            <td width="20%">{{ test.description }}</td>
+                            <td width="20%"> come prendo end_time?{{ test.end_time }}</td>
+                            <td width="20%">
+                                non riesco a prendere i risultati dei test
+                                {% if test.result == "passed" %}
+                                <img class="icon_result" src="static/svg/positive.svg" />
+                                {% elif test.result == "fail" %}
+                                <img class="icon_result" src="static/svg/negative.svg" />
+                                {% else %}
+                                <img class="icon_result" src="static/svg/unknown.svg" />
+                                {% endif %}
+                            </td>
+                            <td width="10%">
+                                <button class="btn"
+                                    onclick="viewResult('{{ dev_info.id }}', '{{ test.type }}')">View</button>
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+                {% endif %}
             </div>
         </div>
     </div>
 </div>
 
-</body>
+<script type="text/javascript" src="static/js/table.js"></script>
 {% include 'footer.html' %}
 
+</body>
+
 </html>
-
-
-<script type="text/javascript" src="static/js/table.js"></script>

@@ -91,3 +91,17 @@ table.scroll p {
     text-align: center;
     font-weight: bold;
 }
+
+/* Effetto hover */
+.table-image a:hover .config {
+    transform: scale(1.2);
+    opacity: 1;
+    filter:
+        drop-shadow(0 4px 6px rgba(0, 0, 0, 1)) brightness(-1);
+}
+
+/* Effetto al click (opzionale) */
+.table-image a:active .config {
+    transform: scale(1.1);
+    transition: transform 0.1s;
+}
