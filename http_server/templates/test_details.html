@@ -1,0 +1,63 @@
+<link type="text/css" href="/static/css/table.css" rel="stylesheet" />
+
+{% include 'navbar.html' %}
+<div class="background">
+    <div class="centered">
+
+<div class="outline">
+    {% if active_test %}
+    <h2>{{ active_test.type_name }}</h2>
+    <p style="font-size: 16px; color: #444;">{{ active_test.description }}</p>
+
+{% elif complete_tests and complete_tests|length > 0 %}
+    <h2>{{ complete_tests[0].type_name }}</h2>
+    <p style="font-size: 16px; color: #444;">{{ complete_tests[0].description }}</p>
+
+{% else %}
+<div style="text-align: center; padding: 30px;">
+    <p style="font-size: 18px; color: #666;">There is nothing to show for this test.<br>Please start it from the previous page.</p>
+</div>
+    {% endif %}
+
+    <!--TO DISCUSS WITH FABIO AND VINCENZO-->
+
+   <!-- {% if  active_test %}
+        -- Progress Bar --
+        <div style="margin-top: 20px;">
+            <label style="font-weight: bold;">Progress:</label>
+            <div style="background-color: #eee; border-radius: 8px; height: 24px; width: 100%; margin-top: 5px;">
+                <div style="
+                    height: 100%;
+                    width: {{ (active_test.current_step / active_test.total_steps) * 100 }}%;
+                    background-color: #4CAF50;
+                    border-radius: 8px;
+                    text-align: center;
+                    color: white;
+                    line-height: 24px;
+                ">
+                    Step {{ active_test.current_step }} of {{ active_test.total_steps }}
+                </div>
+            </div>
+        </div>
+
+        -- Include dynamic content based on step type --
+        {% if test.step_type == "interactive" %}
+            {% include "interactive.html" %}
+        {% elif test.step_type == "not_interactive" %}
+            {% include "not_interactive.html" %}
+        {% endif %}
+    {% endif %}
+</div>
+        </div>
+    </div>
+-->
+
+<!-- TO INSERT VIEW OF THE RESULTS -->
+<!--TO INSERT THE TABLE OF PREVIOUS INSTANCES--> <!--NEXT ONE TO IMPLEMENT...-->
+
+</body>
+{% include 'footer.html' %}
+</html>
+
+
+<script type="text/javascript" src="static/js/table.js"></script>
