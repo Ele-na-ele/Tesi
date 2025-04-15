@@ -1,1 +1,4 @@
 instance_id,device_id,test_type,start_time,end_time,status,step_number,input_data,output_data
+1,1,unit_test,2023-10-01 12:00:00,2023-10-01 12:05:00,passed,1,"{""test_name"":""Test 1"",""test_description"":""This is a test description.""}","{""result"":""success"",""details"":""Test passed successfully.""}"
+2,2,unit_test,2023-10-01 12:05:00,2023-10-01 12:10:00,failed,1,"{""test_name"":""Test 2"",""test_description"":""This is another test description.""}","{""result"":""failure"",""details"":""Test failed due to timeout.""}"
+3,3,unit_test,2023-10-01 12:10:00,2023-10-01 12:15:00,passed,1,"{""test_name"":""Test 3"",""test_description"":""This is yet another test description.""}","{""result"":""success"",""details"":""Test passed successfully.""}"

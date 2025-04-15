@@ -37,7 +37,7 @@ class DBTests(DatabaseConnection):
     # Get instanced tests. Only the most recent is returned per test_type
     def get_instanced_tests(self, device_id):
         query = """
-            SELECT it.* tt.*
+            SELECT it.*, tt.*
             FROM instanced_tests it
             JOIN test_types tt ON it.test_type = tt.test_type_id
             WHERE it.device_id = ?
@@ -45,8 +45,8 @@ class DBTests(DatabaseConnection):
                 SELECT MAX(it2.start_time)
                 FROM instanced_tests it2
                 WHERE it2.device_id = it.device_id
-                AND it2.test_type = it.test_type;
-            )
+                AND it2.test_type = it.test_type
+            );
         """
         self.dictionaryCursor(True)
         res = self.executeSql(query, (device_id,))
@@ -100,7 +100,7 @@ class DBTests(DatabaseConnection):
         return available_inactive_tests
         
 
-    def get_active_by_type(self, device_id, test_type):
+    def get_active_test_by_type(self, device_id, test_type):
         # Get active tests of a specific type for the device
         query = """
             SELECT *

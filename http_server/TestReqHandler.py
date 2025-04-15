@@ -18,13 +18,11 @@ class TestReqHandler():
         self.dbd.connectDB(self.db_file)
         device_info = self.dbd.get_device_info(device_id)
         self.dbd.disconnectDB()
+        
         if device_info is None:
-            self.dbt.disconnectDB()
             return False, "Device for the test not found"
         
-        
-        if not device_info.get("connected",false):
-            self.dbt.disconnectDB()
+        if not device_info.get("connected",False):
             return False, "Device not connected"
         
     
@@ -37,6 +35,7 @@ class TestReqHandler():
         # Then check in the db that the test is not already running (if completed maybe you want to run it again)
         test_info = self.dbt.get_test_info(device_id = device_id, test_type = test_type)
         if test_info is not None and test_info["status"] != "completed":
+            self.dbt.disconnectDB()
             return False, "Test already running"
 
         input_data = {}
@@ -47,7 +46,7 @@ class TestReqHandler():
         # If the test is available and not already running, insert it into the instanced_tests table
         # At the moment the test is added with status 'running' and step_number 1
         self.dbt.insert_new_test(device_id, test_type, status='pending',input_data = json.dumps(input_data))
-        
+        self.dbt.disconnectDB()
         return True,"Test Scheduled"
 
     # handle an exec request (on existing tests)
@@ -68,10 +67,11 @@ class TestReqHandler():
         device_info = self.dbd.get_device_info(device_id)
         self.dbd.disconnectDB()
         if device_info is None:
+            self.dbt.disconnectDB()
             return False, "Device for the test not found"
 
         # check that the device is connected
-        if not device_info.get("connected",false):
+        if not device_info.get("connected",False):
             self.dbt.disconnectDB()
             return False, "Device not connected"
         
@@ -88,7 +88,7 @@ class TestReqHandler():
         
         # extend the input_data dict with a field for user_data
         input_data = json.loads(test_info.get("input_data",{}))
-        print(input_data,type(input_data))
+        #print(input_data,type(input_data))
         input_data["user_data"] = input_data.get("user_data",{}).update(user_data)
 
 
