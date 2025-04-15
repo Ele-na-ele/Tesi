@@ -6,7 +6,7 @@
         </p>
     </div>
 
-    <form action="/device/update_test_status" method="POST">
+    <form action="/device/update_test_status" method="POST"> <!--FIX THE ENDPOINT-->
         <input type="hidden" name="device_id" value="{{ device_id }}">
         <input type="hidden" name="test_id" value="{{ test_id }}">
         <button class="continue-btn" type="submit">Continue</button>
