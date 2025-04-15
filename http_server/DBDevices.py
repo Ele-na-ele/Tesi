@@ -23,7 +23,7 @@ def get_all_connected():
 def get_connected_devices_from_iface(iface):
     cmd = f"iw dev {iface} station dump | grep Station | awk '{{print $2}}'"
     conn_devs = subprocess.check_output(cmd, shell=True, text=True).splitlines()
-    print(conn_devs)
+    #print(conn_devs)
     return conn_devs
       
 # set the device icon
@@ -41,6 +41,7 @@ def configure_device_attributes(device_obj,connected_macs=None):
         connected_macs = get_connected_devices_from_iface(device_obj.get("interface"))
     #set connected
     device_obj["connected"] = device_obj.get("mac") in connected_macs
+    device_obj["connected"] = True #COMMENT ON REAL TEST.
     
     #set icon
     device_obj = set_device_icon(device_obj)
