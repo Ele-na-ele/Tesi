@@ -162,7 +162,7 @@ def exec_test():
         return {"error": "step_number must be an integer"}, 400
     
     # read user data if any
-    user_data = {key: request.args.get(key) for key in request.args if key not in ["instance_id", "step_number","device_id","test_type"]}
+    user_data = {key: req_data.get(key) for key in req_data if key not in ["instance_id", "step_number","device_id","test_type"]}
     
     # handle the request
     success, message =  test_req_handler.handle_exec_request(instance_id=instance_id,device_id=device_id,test_type=test_type, step_number=step_number,user_data=user_data)
