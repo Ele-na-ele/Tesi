@@ -41,16 +41,6 @@
             </div>
         </div>
 
-        <!-- Include dynamic content based on step type -->
-
-       <!--
-        {# if test.step_type == "interactive" #}
-            {# include "interactive.html" #}
-        {# elif test.step_type == "not_interactive" #}
-            {# include "not_interactive.html" #}
-        {# endif #}-->
-
-        <!--For demo purpose-->
 
         <div id="stepContent">
             <div id="notInteractive" style="display: none;">
@@ -73,40 +63,38 @@
             // Start the first polling
             document.addEventListener("DOMContentLoaded", function () {
                 let stepNumber = {{ active_test.step_number }};
+                let testStatus = "{{ active_test.status }}";
+                let instanceId = {{ active_test.instance_id }};
                 stepNumber = 2; //FOR DEBUG PURPOSE TRY 1-not interactive or 2-interactive
-                var interactive = showStepContent(stepNumber);
+                var interactive = showStepContent(stepNumber,testStatus, instanceId);
                 if(interactive === false){
                     setTimeout(pollTestStatus, 10000); //after 10 seconds
                 }
             });
 
-            function showStepContent(stepNumber, messageFromServer = "") {
+            function showStepContent(stepNumber, status, instanceId, messageFromServer = "") {
                 document.getElementById("notInteractive").style.display = "none";
                 document.getElementById("interactive").style.display = "none";
                 let interactive = false;
-
-                if (stepNumber === 1) {
-                    document.getElementById("notInteractive").style.display = "block";
-                } else if (stepNumber === 2) {
+                if(stepNumber===1 && status==="waiting"){
                     interactive = true
                     messageFromServer="Connect your phone to the same network as the IoT device" //For demo purpose
                     document.getElementById("interactive").style.display = "block";
-                    document.getElementById("interactiveMessage").innerText = messageFromServer;
-                } else if (stepNumber === 3) {
+                    document.getElementById("interactiveMessage").innerText = messageFromServer; 
+                    document.getElementById("formInstanceId").value = instanceId;
+                    document.getElementById("formStepNumber").value = stepNumber;
+                }
+                else if(stepNumber===2 && status==="waiting"){
                     interactive = true
                     messageFromServer="Open the application of your IoT device and trigger some commands" //For demo purpose
                     document.getElementById("interactive").style.display = "block";
                     document.getElementById("interactiveMessage").innerText = messageFromServer;
-                } else if (stepNumber === 4) {
-                    document.getElementById("notInteractive").style.display = "block";
-                } else if (stepNumber === 5) {
-                    document.getElementById("notInteractive").style.display = "block";
-                    //SHOW RESULT?? OR STILL RUNNING?? IF NOT RUNNING I CAN SHOW THE RESULTS OF THE TEST
+                    document.getElementById("formInstanceId").value = instanceId;
+                    document.getElementById("formStepNumber").value = stepNumber;
                 }
-                else {
-                    console.warn("Unknown step:", stepNumber);
+                else{
+                    document.getElementById("notInteractive").style.display = "block";
                 }
-                return interactive
             }
 
         </script>
