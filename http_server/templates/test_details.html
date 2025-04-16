@@ -61,12 +61,13 @@
             }
 
             // Start the first polling
-            document.addEventListener("DOMContentLoaded", function () {
+            window.addEventListener("load", function () {
                 let stepNumber = {{ active_test.step_number }};
                 let testStatus = "{{ active_test.status }}";
                 let instanceId = {{ active_test.instance_id }};
                 //stepNumber = 3; //FOR DEBUG PURPOSE TRY 1-not interactive or 2-interactive
                 var interactive = showStepContent(stepNumber,testStatus, instanceId);
+                console.log(interactive);
                 if(interactive === false){
                     setTimeout(pollTestStatus, 5000); //after 10 seconds
                 }
@@ -77,7 +78,7 @@
                 document.getElementById("interactive").style.display = "none";
                 let interactive = false;
                 if(stepNumber===1 && status==="waiting"){
-                    interactive = true
+                    interactive = true;
                     messageFromServer="Connect your phone to the same network as the IoT device" //For demo purpose
                     document.getElementById("interactive").style.display = "block";
                     document.getElementById("interactiveMessage").innerText = messageFromServer; 
@@ -85,7 +86,7 @@
                     document.getElementById("formStepNumber").value = stepNumber;
                 }
                 else if(stepNumber===2 && status==="waiting"){
-                    interactive = true
+                    interactive = true;
                     messageFromServer="Open the application of your IoT device and trigger some commands" //For demo purpose
                     document.getElementById("interactive").style.display = "block";
                     document.getElementById("interactiveMessage").innerText = messageFromServer;
@@ -95,6 +96,7 @@
                 else{
                     document.getElementById("notInteractive").style.display = "block";
                 }
+                return interactive;
             }
 
         </script>
