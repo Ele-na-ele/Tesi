@@ -69,7 +69,7 @@
                 var interactive = showStepContent(stepNumber,testStatus, instanceId);
                 console.log(interactive);
                 if(interactive === false){
-                    setTimeout(pollTestStatus, 5000); //after 10 seconds
+                    setTimeout(pollTestStatus, 3000); //after 10 seconds
                 }
             });
 
@@ -99,7 +99,41 @@
                 return interactive;
             }
 
-        </script>
+    document.getElementById("interactiveForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+        let deviceID = {{ active_test.device_id }};
+        let testTypeID = "{{ active_test.test_type }}";
+        const instance_Id = document.getElementById("formInstanceId").value;
+        const step_Number = document.getElementById("formStepNumber").value;
+    
+        const payload = {
+            instance_id: instance_Id,
+            step_number: step_Number
+        };
+    
+        fetch("/exec_test", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        })
+        .then(async (response) => {
+            if (response.ok) {
+                console.log(`/manage_test?device_id=${deviceID}&test_type=${testTypeID}`);
+                window.location.href = `/manage_test?device_id=${deviceID}&test_type=${testTypeID}`;
+            } else {
+                const err = await response.json();
+                console.error("Server error:", err.message || "Unknown error");
+                // TODO: Show error message to user
+            }
+        })
+        .catch(error => {
+            console.error("Fetch error:", error);
+            // TODO: Handle connection or server failure
+        });
+    });
+    </script>
 
    <!--TO DISCUSS-->
    <script>
