@@ -1,0 +1,201 @@
+<link type="text/css" href="/static/css/table.css" rel="stylesheet" />
+
+{% include 'navbar.html' %}
+<div class="background">
+    <div class="centered">
+
+<div class="outline">
+    {% if active_test %}
+    <h2>{{ active_test.type_name }}</h2>
+    <p style="font-size: 16px; color: #444;">{{ active_test.description }}</p>
+
+{% elif complete_tests and complete_tests|length > 0 %}
+    <h2>{{ complete_tests[0].type_name }}</h2>
+    <p style="font-size: 16px; color: #444;">{{ complete_tests[0].description }}</p>
+
+{% else %}
+<div style="text-align: center; padding: 30px;"> <!--TODO: TO DEFINE A BETTER INTERFACE FOR THIS ERROR-->
+    <p style="font-size: 18px; color: #666;">There is nothing to show for this test.<br>Please start it from the previous page.</p>
+</div>
+    {% endif %}
+
+    <!--TO DISCUSS WITH FABIO AND VINCENZO... this is just for demo purpose-->
+
+   {% if  active_test %}
+   {% set total_steps = 5 %} <!--Just for demo purpose-->
+        <!-- Progress Bar -->
+        <div style="margin-top: 20px;">
+            <label style="font-weight: bold;">Progress:</label>
+            <div style="background-color: #eee; border-radius: 8px; height: 24px; width: 100%; margin-top: 5px;">
+                <div style="
+                    height: 100%;
+                    width: {{ (active_test.step_number / total_steps) * 100 }}%;
+                    background-color: #4CAF50;
+                    border-radius: 8px;
+                    text-align: center;
+                    color: white;
+                    line-height: 24px;">
+
+                    Step {{ active_test.step_number }} of {{ total_steps }}
+                </div>
+            </div>
+        </div>
+
+
+        <div id="stepContent">
+            <div id="notInteractive" style="display: none;">
+                {% include 'not_interactive.html' %}
+            </div>
+            <div id="interactive" style="display: none;">
+                {% include 'interactive.html' %}
+            </div>
+        </div>
+
+
+        <script>
+            function pollTestStatus() {
+                let deviceId = {{ active_test.device_id }};
+                let testTypeId = "{{ active_test.test_type }}";
+                const url = `/manage_test?device_id=${deviceId}&test_type=${testTypeId}`;
+                window.location.href = url;
+            }
+
+            // Start the first polling
+            document.addEventListener("DOMContentLoaded", function () {
+                let stepNumber = {{ active_test.step_number }};
+                let testStatus = "{{ active_test.status }}";
+                let instanceId = {{ active_test.instance_id }};
+                stepNumber = 2; //FOR DEBUG PURPOSE TRY 1-not interactive or 2-interactive
+                var interactive = showStepContent(stepNumber,testStatus, instanceId);
+                if(interactive === false){
+                    setTimeout(pollTestStatus, 10000); //after 10 seconds
+                }
+            });
+
+            function showStepContent(stepNumber, status, instanceId, messageFromServer = "") {
+                document.getElementById("notInteractive").style.display = "none";
+                document.getElementById("interactive").style.display = "none";
+                let interactive = false;
+                if(stepNumber===1 && status==="waiting"){
+                    interactive = true
+                    messageFromServer="Connect your phone to the same network as the IoT device" //For demo purpose
+                    document.getElementById("interactive").style.display = "block";
+                    document.getElementById("interactiveMessage").innerText = messageFromServer; 
+                    document.getElementById("formInstanceId").value = instanceId;
+                    document.getElementById("formStepNumber").value = stepNumber;
+                }
+                else if(stepNumber===2 && status==="waiting"){
+                    interactive = true
+                    messageFromServer="Open the application of your IoT device and trigger some commands" //For demo purpose
+                    document.getElementById("interactive").style.display = "block";
+                    document.getElementById("interactiveMessage").innerText = messageFromServer;
+                    document.getElementById("formInstanceId").value = instanceId;
+                    document.getElementById("formStepNumber").value = stepNumber;
+                }
+                else{
+                    document.getElementById("notInteractive").style.display = "block";
+                }
+            }
+
+        </script>
+
+   <!--TO DISCUSS-->
+   <script>
+    /*//let deviceID = {{ active_test.device_id }}
+    let currentStep = {{ active_test.step_number }};
+    const instanceId = "{{ active_test.instance_id }}";
+
+    function pollTestStatus() {
+        fetch("/check_test_status", { // TODO: FOR NOW...DEFINE  ENDPOINT
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                instance_id: instanceId,
+                step_number: currentStep
+            })
+        })
+        .then(response => {
+            if (!response.ok) {
+                // TODO: HANDLE ANY ERROR
+                console.error("Server returned an error during polling.");
+                return null;
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (!data) return;
+
+            if (data.step_number !== currentStep) {
+                currentStep = data.step_number;
+
+                // TODO: decide here which action to execute
+                console.log("New step number received:", currentStep);
+                showStepContent(currentStep)
+            }
+
+            // Execute polling after 3 seconds 
+            setTimeout(pollTestStatus, 3000);
+        })
+        .catch(error => {
+            console.error("Polling failed:", error);
+            // TODO: DO A RETRY WITH BACKOFF? OR ERROR?
+        });
+    }
+
+    // Start the first polling
+    document.addEventListener("DOMContentLoaded", function () {
+        setTimeout(pollTestStatus, 10000); //after 10 seconds
+        pollTestStatus();
+    });
+
+
+    function showStepContent(stepNumber, messageFromServer = "") {
+        document.getElementById("notInteractive").style.display = "none";
+        document.getElementById("interactive").style.display = "none";
+
+        if (stepNumber === 1) {
+            document.getElementById("notInteractive").style.display = "block";
+        } else if (stepNumber === 2) {
+            messageFromServer="Connect your phone to the same network as the IoT device" //For demo purpose
+            document.getElementById("interactive").style.display = "block";
+            document.getElementById("interactiveMessage").innerText = messageFromServer;
+        } else if (stepNumber === 3) {
+            messageFromServer="Open the application of your IoT device and trigger some commands" //For demo purpose
+            document.getElementById("interactive").style.display = "block";
+            document.getElementById("interactiveMessage").innerText = messageFromServer;
+        } else if (stepNumber === 4) {
+            document.getElementById("notInteractive").style.display = "block";
+        } else if (stepNumber === 5) {
+            document.getElementById("notInteractive").style.display = "block";
+        }
+        else {
+            console.warn("Unknown step:", stepNumber);
+        }
+    }
+    */
+</script>
+     
+
+    {% endif %}
+</div>
+        </div>
+    </div>
+
+<div>
+ <p>LAST RESULTS... TODO</p>   
+</div>
+
+<div>
+    <p>PREVIOUS INSTANCES... TODO</p>   
+</div>
+
+<!-- TO INSERT VIEW OF THE RESULTS -->
+<!--TO INSERT THE TABLE OF PREVIOUS INSTANCES--> <!--NEXT ONE TO IMPLEMENT...-->
+
+</body>
+{% include 'footer.html' %}
+</html>
+
+<script type="text/javascript" src="static/js/table.js"></script>

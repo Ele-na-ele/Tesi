@@ -1,3 +1,4 @@
+<!--TAKE THIS PAGE FROM ELENA... this is just for test-->
 
 {% include 'navbar.html' %}
 
@@ -23,7 +24,7 @@
         <br><br>
 
         <h2 style="padding: 0px;">Running Tests</h2>
-        {% if instanced_tests %}
+        {% if active_tests %}
         <div class="table">
     <table id="tests">
         <tr>
@@ -34,18 +35,68 @@
 </div>
             <div class="table scroll">
     <table id="tests">
-                {% for test in instanced_tests %}
+                {% for test in active_tests %}
                     <tr>
             <td width="250">{{ test.test_type }}</td>
             <td width="200">{{ test.start_time }}</td>
             <td width="100">
-                    <button class="btn" onclick="checkStatus('{{ dev_info.dev_id }}')">Check</button>
+                <form action="/manage_test" method="GET" style="display:inline;">
+                    <input type="hidden" name="device_id" value="{{ dev_info.dev_id }}">
+                    <input type="hidden" name="test_type" value="{{ test.test_type }}">
+                    <button type="submit">
+                        Check
+                    </button>
+                </form>
             </td>
         </tr>
         {% endfor %}
     </table>
         {% else %}
             <p>No running tests at the moment.</p>
+        {% endif %}
+
+        <br><br>
+
+
+        <h2 style="padding: 0px;">Completed Tests</h2>
+        {% if complete_tests %}
+        <div class="table">
+    <table id="tests">
+        <tr>
+            <th width="250">Test Name</th>
+            <th width="100" style="border-radius: 0px 5px 0px 0px;">Actions</th>
+        </tr>
+    </table>
+</div>
+            <div class="table scroll">
+    <table id="tests">
+                {% for test in complete_tests %}
+                    <tr>
+            <td width="250">{{ test.test_type }}</td>
+            <td width="200">{{ test.start_time }}</td>
+            <td width="100">
+                <form action="/manage_test" method="GET" style="display:inline;">
+                    <input type="hidden" name="device_id" value="{{ dev_info.dev_id }}">
+                    <input type="hidden" name="test_type" value="{{ test.test_type }}">
+                    <button type="submit">
+                        View
+                    </button>
+                </form>
+            </td>
+            <td width="100">
+                <button 
+                type="button" 
+                onclick="submitStartTest(this)" 
+                data-device-id="{{ dev_info.dev_id }}" 
+                data-test-type="{{ test.test_type_id }}">
+                Start
+                </button>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+        {% else %}
+            <p>No completed tests at the moment.</p>
         {% endif %}
 
         <br><br>
@@ -67,8 +118,13 @@
                     <tr>
             <td width="250">{{ test.type_name }}</td>
             <td width="100">
-               <button class="btn" onclick="viewResult('{{ dev_info.id }}', '{{ test.type }}')">View</button>
-</form>
+                <button 
+                type="button" 
+                onclick="submitStartTest(this)" 
+                data-device-id="{{ dev_info.dev_id }}" 
+                data-test-type="{{ test.test_type_id }}">
+                Start
+                </button>
             </td>
         </tr>
         {% endfor %}
@@ -90,3 +146,38 @@
 
 
 <script type="text/javascript" src="static/js/table.js"></script>
+
+
+<script>
+    function submitStartTest(button) {
+    const deviceId = button.getAttribute('data-device-id');
+    const testType = button.getAttribute('data-test-type');
+
+    fetch('/start_new_test', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            device_id: deviceId,
+            test_type: testType
+        })
+    })
+    .then(async response => {
+        if (response.ok) {
+            window.location.href = `/manage_test?device_id=${deviceId}&test_type=${testType}`;
+        } else {
+            // TO HANDLE
+            const data = await response.json();
+            const errorMsg = data.error || "An unexpected error occurred.";
+            alert(errorMsg); // CAN WE SHOW THIS IN A DIV?
+        }
+    })
+    .catch(error => {
+        console.error("Network error:", error);
+        alert("Network error while trying to start the test.");
+    });
+}
+</script>
+
+
