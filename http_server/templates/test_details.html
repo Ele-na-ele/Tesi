@@ -65,10 +65,10 @@
                 let stepNumber = {{ active_test.step_number }};
                 let testStatus = "{{ active_test.status }}";
                 let instanceId = {{ active_test.instance_id }};
-                stepNumber = 2; //FOR DEBUG PURPOSE TRY 1-not interactive or 2-interactive
+                //stepNumber = 3; //FOR DEBUG PURPOSE TRY 1-not interactive or 2-interactive
                 var interactive = showStepContent(stepNumber,testStatus, instanceId);
                 if(interactive === false){
-                    setTimeout(pollTestStatus, 10000); //after 10 seconds
+                    setTimeout(pollTestStatus, 5000); //after 10 seconds
                 }
             });
 
