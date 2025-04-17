@@ -53,7 +53,7 @@ def identify_device(dev_mac):
 
     # collect traffic for some time and take all info...
     # then choose the type
-    device_type = "unknown"
+    device_type = "unknown_device"
     return device_type
     
 # Function to check if the MAC address is valid
