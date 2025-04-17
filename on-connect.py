@@ -137,7 +137,7 @@ def main(dev_mac, dev_ip, dev_name, interface):
         cursor.execute("""
             SELECT dt.type_name, COUNT(d.mac) 
             FROM device_types dt 
-            LEFT JOIN devices d ON dt.type_id = d.dev_type 
+            LEFT JOIN devices d ON dt.dev_type_id = d.dev_type 
             WHERE dt.dev_type_id = ?
         """, (dev_type,))
         dev_type_name, count = cursor.fetchone()
