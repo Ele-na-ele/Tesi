@@ -372,6 +372,33 @@ input:checked+.slider:before {
   margin-right: 10px;
 }
 
+.noRunTResponse {
+  margin: auto;
+  position: relative;
+  font-weight: bold;
+  ;
+  /* top/right/bottom/left: 0 */
+  font-size: 1.5rem;
+  display: inline-flex;
+  /* Adatta alla larghezza del contenuto */
+  align-items: center;
+  /* Allineamento verticale */
+  gap: -0.5rem;
+  ;
+  /* Spaziatura controllata */
+  line-height: 1;
+  /* Elimina spaziature indesiderate */
+}
+
+.icon_noRunningTests {
+  width: 4em;
+  /* Dimensione relativa al testo */
+  height: 4em;
+  /* Mantiene proporzioni quadrate */
+  flex-shrink: 1;
+  /* Previene rimpicciolimento */
+}
+
 .navbar {
   width: 100%;
   border-radius: 10px 10px 0px 0px;

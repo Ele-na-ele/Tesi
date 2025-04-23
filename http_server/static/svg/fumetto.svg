@@ -1,0 +1,8 @@
+<svg width="300" height="200" viewBox="0 0 300 200">
+  <path d="M60,60 Q40,40 60,30 Q80,20 90,40 Q110,30 130,40 Q150,30 170,50 Q190,40 200,60 Q220,50 230,70 Q240,90 220,110 Q200,130 170,120 Q150,140 120,130 Q90,150 70,120 Q50,100 60,60 Z" 
+        fill="white" 
+        stroke="black" 
+        stroke-width="2" 
+        stroke-dasharray="5,3"/>
+  <text x="150" y="90" font-family="'Arial Rounded MT Bold'" font-size="36" text-anchor="middle">CIAO</text>
+</svg>
