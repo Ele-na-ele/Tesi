@@ -1,7 +1,9 @@
 :root {
-  --accent-color:#413f3f;
-  --secondary-color:#f5f5f5;
+  --accent-color: #413f3f;
+  --secondary-color: #f5f5f5;
+  --clearmode-text-color: #black;
 }
+
 /* do not alter the format of the code above */
 
 /* colour pallette: E30073 ff1f8f ff8ac4 FF99FF ffbdde */
@@ -13,8 +15,8 @@
 }
 
 body {
-    margin: 0px;
-    background-color: var(--accent-color);
+  margin: 0px;
+  background-color: var(--accent-color);
 }
 
 .title {
@@ -25,7 +27,8 @@ body {
   max-width: 1000px;
 }
 
-.title h1, .title h3 {
+.title h1,
+.title h3 {
   color: white;
   position: absolute;
   top: 40%;
@@ -54,20 +57,7 @@ body {
   width: 1000px;
 }
 
-.navbar {
-  width: 100%;
-  border-radius: 10px 10px 0px 0px;
-  display: flex;
-  background-color: white;
-  justify-content: center;
-  align-items: center;
-  position: -webkit-sticky;
-  /* Safari */
-  position: sticky;
-  top: 0;
-  z-index: 3;
-  list-style-type: none;
-}
+
 
 .navbar ul {
   width: 920px;
@@ -75,29 +65,30 @@ body {
 }
 
 .navbar li {
-  display:block;
-  width:25%;
-  float:left;
-  text-align:center;   
+  display: block;
+  width: 25%;
+  float: left;
+  text-align: center;
 }
 
 .navbar li a {
-  display:inline-block;
+  display: inline-block;
   color: black;
   text-align: center;
   padding: 14px 50px;
   text-decoration: none;
   font-size: 17px;
   font-family: Arial, Helvetica, sans-serif;
-  font-weight:550
+  font-weight: 550
 }
-.nav-item .active{
-  color: var(--secondary-color)
-  text-align: center;
+
+.nav-item .active {
+  color: var(--secondary-color) text-align: center;
   background-color: var(--accent-color);
 }
+
 .navbar .active {
-  text-decoration: underline; 
+  text-decoration: underline;
   text-size-adjust: 10%;
   text-decoration-color: var(--secondary-color);
   color: var(--secondary-color);
@@ -110,22 +101,22 @@ body {
 
 .background {
   min-height: 100vh;
-  background: linear-gradient(180deg, var(--accent-color) -30%, rgba(255,255,255,1) 4%);
+  background: linear-gradient(180deg, var(--accent-color) -30%, rgba(255, 255, 255, 1) 4%);
 }
 
 /* Input Button */
 .btn {
-    background-color: var(--accent-color);
-    border-radius: 4px;
-    margin-left: 40px;
-    border: none;
-    color: white;
-    padding: 10px 20px;
-    text-align: center;
-    text-decoration: none;
-    font-size: 16px;
-    cursor: pointer;
-  }
+  background-color: var(--accent-color);
+  border-radius: 4px;
+  margin-left: 40px;
+  border: none;
+  color: white;
+  padding: 10px 20px;
+  text-align: center;
+  text-decoration: none;
+  font-size: 16px;
+  cursor: pointer;
+}
 
 /* text input */
 
@@ -134,45 +125,45 @@ input[type=text],
 input[type=number],
 input[type=file],
 select {
-    width: 100%;
-    padding: 5px 5px;
-    display: inline-block;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    box-sizing: border-box;
-  }
+  width: 100%;
+  padding: 5px 5px;
+  display: inline-block;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
 
 .uploadLabel {
-    text-align: center;
-    display: inline-block;
-    padding: 7px 15px;
-    margin: 0px;
-    cursor: pointer;
-    background-color: #c9c9c9;
-    opacity: 0.5;
-    height: auto;
-  }
-
-  
-.uploadLabel:hover {
-    background-color: #969696;
+  text-align: center;
+  display: inline-block;
+  padding: 7px 15px;
+  margin: 0px;
+  cursor: pointer;
+  background-color: #c9c9c9;
+  opacity: 0.5;
+  height: auto;
 }
-    
+
+
+.uploadLabel:hover {
+  background-color: #969696;
+}
+
 .uploadLabel:visited {
-    background-color: #616161;  
+  background-color: #616161;
 }
 
 .icon {
-    width: 90px;
-    height: 90px;
-    object-fit:contain;
+  width: 90px;
+  height: 90px;
+  object-fit: contain;
 }
 
 .connected {
-    position: absolute;
-    width: 20px;
-    right: 30px;
-    top: 20px;
+  position: absolute;
+  width: 20px;
+  right: 30px;
+  top: 20px;
 }
 
 
@@ -180,9 +171,9 @@ select {
 /* text */
 h1,
 h2 {
-    font-family: Arial, Helvetica, sans-serif;
-    padding-left: 40px;
-    margin: 0px;
+  font-family: Arial, Helvetica, sans-serif;
+  padding-left: 40px;
+  margin: 0px;
 }
 
 h2 {
@@ -191,12 +182,16 @@ h2 {
 }
 
 h3 {
-    font-family: Arial, Helvetica, sans-serif;
-    padding-bottom: 50px;
+  font-family: Arial, Helvetica, sans-serif;
+  padding-bottom: 50px;
 }
 
-li, p, a, label, span {
-    font-family: Arial, Helvetica, sans-serif;
+li,
+p,
+a,
+label,
+span {
+  font-family: Arial, Helvetica, sans-serif;
 }
 
 label {
@@ -211,85 +206,85 @@ label {
 
 
 #earth_div {
-    width: 70%;
-    height: 600px;
-    float: right;
+  width: 70%;
+  height: 600px;
+  float: right;
 }
 
 
 /* The container */
 .container {
-    display: block;
-    position: relative;
-    padding-left: 60px;
-    margin-bottom: 12px;
-    cursor: pointer;
-    font-size: 18px;
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-    user-select: none;
-  }
-  
-  /* Hide the browser's default checkbox */
-  .container input {
-    position: absolute;
-    opacity: 0;
-    cursor: pointer;
-    height: 0;
-    width: 0;
-  }
+  display: block;
+  position: relative;
+  padding-left: 60px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  font-size: 18px;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
 
-  .container p {
-    padding: 5px 0px 5px 30px;
-    margin: 0px;
-    font-size: 14px;
-  }
-  
-  /* Create a custom checkbox */
-  .checkmark {
-    position: absolute;
-    top: 0;
-    left: 0;
-    height: 25px;
-    width: 25px;
-    background-color: #eee;
-  }
-  
-  /* On mouse-over, add a grey background color */
-  .container:hover input ~ .checkmark {
-    background-color: #ccc;
-  }
-  
-  /* When the checkbox is checked, add a blue background */
-  .container input:checked ~ .checkmark {
-    background-color: var(--accent-color);
-  }
-  
-  /* Create the checkmark/indicator (hidden when not checked) */
-  .checkmark:after {
-    content: "";
-    position: absolute;
-    display: none;
-  }
-  
-  /* Show the checkmark when checked */
-  .container input:checked ~ .checkmark:after {
-    display: block;
-  }
-  
-  /* Style the checkmark/indicator */
-  .container .checkmark:after {
-    left: 9px;
-    top: 5px;
-    width: 5px;
-    height: 10px;
-    border: solid white;
-    border-width: 0 3px 3px 0;
-    -webkit-transform: rotate(45deg);
-    -ms-transform: rotate(45deg);
-    transform: rotate(45deg);
-  }
+/* Hide the browser's default checkbox */
+.container input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+
+.container p {
+  padding: 5px 0px 5px 30px;
+  margin: 0px;
+  font-size: 14px;
+}
+
+/* Create a custom checkbox */
+.checkmark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 25px;
+  width: 25px;
+  background-color: #eee;
+}
+
+/* On mouse-over, add a grey background color */
+.container:hover input~.checkmark {
+  background-color: #ccc;
+}
+
+/* When the checkbox is checked, add a blue background */
+.container input:checked~.checkmark {
+  background-color: var(--accent-color);
+}
+
+/* Create the checkmark/indicator (hidden when not checked) */
+.checkmark:after {
+  content: "";
+  position: absolute;
+  display: none;
+}
+
+/* Show the checkmark when checked */
+.container input:checked~.checkmark:after {
+  display: block;
+}
+
+/* Style the checkmark/indicator */
+.container .checkmark:after {
+  left: 9px;
+  top: 5px;
+  width: 5px;
+  height: 10px;
+  border: solid white;
+  border-width: 0 3px 3px 0;
+  -webkit-transform: rotate(45deg);
+  -ms-transform: rotate(45deg);
+  transform: rotate(45deg);
+}
 
 
 /* The switch - the box around the slider */
@@ -330,15 +325,15 @@ label {
   transition: .4s;
 }
 
-input:checked + .slider {
+input:checked+.slider {
   background-color: var(--accent-color);
 }
 
-input:focus + .slider {
+input:focus+.slider {
   box-shadow: 0 0 1px #e30073;
 }
 
-input:checked + .slider:before {
+input:checked+.slider:before {
   -webkit-transform: translateX(26px);
   -ms-transform: translateX(26px);
   transform: translateX(26px);
@@ -360,7 +355,7 @@ input:checked + .slider:before {
 
 .slider.round:before {
   border-radius: 50%;
-} 
+}
 
 .outline {
   margin: 10px 40px;
@@ -368,4 +363,135 @@ input:checked + .slider:before {
   border: solid lightgray;
   border-width: 4px;
   border-radius: 8px 35px 35px 35px;
+}
+
+.icon_result {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+  margin-right: 10px;
+}
+
+.noRunTResponse {
+  margin: auto;
+  position: relative;
+  font-weight: bold;
+  ;
+  /* top/right/bottom/left: 0 */
+  font-size: 1.5rem;
+  display: inline-flex;
+  /* Adatta alla larghezza del contenuto */
+  align-items: center;
+  /* Allineamento verticale */
+  gap: -0.5rem;
+  ;
+  /* Spaziatura controllata */
+  line-height: 1;
+  /* Elimina spaziature indesiderate */
+}
+
+.icon_noRunningTests {
+  width: 4em;
+  /* Dimensione relativa al testo */
+  height: 4em;
+  /* Mantiene proporzioni quadrate */
+  flex-shrink: 1;
+  /* Previene rimpicciolimento */
+}
+
+.navbar {
+  width: 100%;
+  border-radius: 10px 10px 0px 0px;
+  display: flex;
+  background-color: var(--accent-color);
+  justify-content: center;
+  align-items: center;
+  position: -webkit-sticky;
+  /* Safari */
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  list-style-type: none;
+}
+
+.navbar li a {
+  background-color: var(--accent-color);
+  display: inline-block;
+  color: var(--secondary-color);
+  text-align: center;
+  padding: 14px 50px;
+  text-decoration: none;
+  font-size: 17px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 550
+}
+
+.nav-item .active {
+  color: var(--secondary-color) text-align: center;
+  background-color: var(--accent-color);
+}
+
+.navbar .active {
+  text-decoration: underline;
+  text-size-adjust: 10%;
+  text-decoration-color: var(--secondary-color);
+  color: var(--secondary-color);
+  background-color: var(--accent-color);
+}
+
+.navbar li:hover {
+  background-color: rgb(224, 224, 224);
+}
+
+.navbar ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background-color: #fff;
+  /* Sfondo bianco per tutta la navbar */
+}
+
+.navbar li a {
+  position: relative;
+  display: block;
+  padding: 12px 24px;
+  color: var(--secondary-color);
+  /* Colore testo normale */
+  text-decoration: none;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  /* Animazione fluida */
+}
+
+.navbar li a::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  /* Spessore della linea */
+  background-color: transparent;
+  transition: background-color 0.2s ease;
+}
+
+.navbar li a:hover::before {
+  background-color: rgba(128, 128, 128, 0.2);
+  /* Grigio leggermente più visibile */
+}
+
+.navbar li a.active {
+
+  text-decoration: underline;
+  text-size-adjust: 10%;
+  text-decoration-color: var(--accent-color);
+  color: var(--accent-color);
+  background-color: var(--secondary-color);
+  border-top-left-radius: 15px;
+  /* Smusso in basso a sinistra */
+  border-top-right-radius: 15px;
+  /* Smusso in basso a destra */
+  box-shadow: 0 0 0 100px var(--accent-color);
+  clip-path: inset(0 -0px 0px -0px);
+  z-index: 1;
+
 }
