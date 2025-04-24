@@ -53,16 +53,7 @@ def identify_device(dev_mac):
 
     # collect traffic for some time and take all info...
     # then choose the type
-    device_type = "google_pixel4"
-    # Fetch a random device type from the device_type table
-    import sqlite3
-    conn = sqlite3.connect(db_file)
-    cursor = conn.cursor()
-    
-    cursor.execute("SELECT type_id FROM device_types ORDER BY RANDOM() LIMIT 1")
-    device_type = cursor.fetchone()[0]
-    
-    
+    device_type = "unknown_device"
     return device_type
     
 # Function to check if the MAC address is valid
@@ -146,7 +137,7 @@ def main(dev_mac, dev_ip, dev_name, interface):
         cursor.execute("""
             SELECT dt.type_name, COUNT(d.mac) 
             FROM device_types dt 
-            LEFT JOIN devices d ON dt.type_id = d.dev_type 
+            LEFT JOIN devices d ON dt.dev_type_id = d.dev_type 
             WHERE dt.dev_type_id = ?
         """, (dev_type,))
         dev_type_name, count = cursor.fetchone()
