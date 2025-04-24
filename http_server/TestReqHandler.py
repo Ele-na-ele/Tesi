@@ -88,7 +88,7 @@ class TestReqHandler():
         
         # extend the input_data dict with a field for user_data
         input_data = json.loads(test_info.get("input_data",{}))
-        print(input_data,type(input_data))
+        #print(input_data,type(input_data))
         input_data["user_data"] = input_data.get("user_data",{}).update(user_data)
 
 

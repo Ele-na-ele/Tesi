@@ -11,30 +11,33 @@
             <th width="70" style="border-radius: 0px 5px 0px 0px;">Config</th>
 
         </tr>
-    
+
 </div>
 <div class="table scroll">
-    
+
     {% for d in devices %}
-        <tr>
-            <td width="70">
-                <div style="display: flex; justify-content: center;">
-                    <img class="icon" style="width: 45px; height: 45px;" src="{% if d.connected %} static/positive.png {% else %} static/negative.png {% endif %}" />
-                </div></td>
-            <td width="170" class="table-image">
-                <img class="icon" src="{{ d.icon }}" />
-            </td>
-            <td width="170">{{ d.name }}</td>
-            <td width="150">{{ d.type_name }}</td>
-            <td width="170"> {% if d.vendor!="Unknown"%} {{ d.vendor }} {% elif d.mac_vendor != None %} {{ d.mac_vendor }} {% else %} Unknown {% endif %}</td>
-            <td width="60" class="table-image">
-                <a href="/manage_device?device_id={{ d.dev_id }}">
-                    <img src="static/config.png" class="config" alt="Config">
-                </a>
-            </td>
-        </tr>
-        {% endfor %}
+    <tr>
+        <td width="70">
+            <div style="display: flex; justify-content: center;">
+                <img class="icon" style="width: 45px; height: 45px;"
+                    src="{% if d.connected %} static/positive.png {% else %} static/negative.png {% endif %}" />
+            </div>
+        </td>
+        <td width="170" class="table-image">
+            <img class="icon" src="{{ d.icon }}" />
+        </td>
+        <td width="170">{{ d.name }}</td>
+        <td width="150">{{ d.type_name }}</td>
+        <td width="170"> {% if d.vendor!="Unknown"%} {{ d.vendor }} {% elif d.mac_vendor != None %} {{ d.mac_vendor }}
+            {% else %} Unknown {% endif %}</td>
+        <td width="60" class="table-image">
+            <a href="/manage_device?device_id={{ d.dev_id }}">
+                <img src="static/config.png" class="config" alt="Config">
+            </a>
+        </td>
+    </tr>
+    {% endfor %}
+
     </table>
 </div>
 <div class="fadeout"></div>
-
