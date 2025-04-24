@@ -280,12 +280,29 @@ def stop_and_analyze(test_info):
         pcap_name = input_data["pcap_name"]
         tshark_pid = input_data["tshark_pid"]
 
-        # Stop tshark
-        #if is_tshark_process(tshark_pid):
-        #subprocess.run(f"kill {tshark_pid}", shell=True)
-        proc = psutil.Process(tshark_pid)
-        proc.terminate()  # o proc.kill() se serve
-        proc.wait(timeout=5)
+        if is_tshark_process(tshark_pid):  # Assicurati che tshark_pid sia definito
+            try:
+                proc = psutil.Process(tshark_pid)
+                if proc.is_running():
+                    proc.terminate()  # Tenta di terminare il processo
+                    try:
+                        proc.wait(timeout=10)  # Aspetta che il processo termini
+                    except psutil.TimeoutExpired:
+                        print(f"Timeout: Process {tshark_pid} did not terminate in time.")
+                else:
+                    print(f"Process {tshark_pid} is not running.")
+            except psutil.NoSuchProcess:
+                print(f"Process {tshark_pid} does not exist anymore.")
+            except Exception as e:
+                print(f"Unexpected error while handling process {tshark_pid}: {e}")
+        else:
+            print(f"Process with PID {tshark_pid} is not 'tshark'.")
+
+        try:
+            os.waitpid(tshark_pid, 0)  # Rimuove il processo zombie
+            print(f"Zombie process {tshark_pid} cleaned up.")
+        except ChildProcessError:
+            print(f"No zombie process to clean up for PID {tshark_pid}.")
 
         # Remove firewall rules
         ip_tables_cmd1 = f"sudo iptables -D FORWARD -i {device_interface} -o {wan_interface} -m mac --mac-source {device_mac} -j DROP"
