@@ -21,7 +21,7 @@
 
                 <br><br>
 
-                {% if active_test %}
+                {% if active_tests %}
                 <div class="table scroll">
                     <table id="running_device">
                         <caption>Running tests</caption>
@@ -33,7 +33,7 @@
                             <th width="10%"></th>
                         </tr>
 
-                        {% for test in active_test %}
+                        {% for test in active_tests %}
                         <tr>
                             <td width="20%">{{ test.type_name }}</td>
                             <td width="20%">{{ test.description }}</td>
