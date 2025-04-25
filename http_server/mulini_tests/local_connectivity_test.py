@@ -143,46 +143,55 @@ def check_smartphone_connectivity(test_info):
     """
     Ask user for connecting the smartphone to the same network
     """
-
     print("Step 0 of Local Connectivity: Started")
-    step_number = test_info["step_number"]
-    instance_id = test_info["instance_id"]
-    status = test_info["status"]
+    try:    
+        dbt = DBTests()
+        dbt.connectDB(db_file)
 
-    next_step_number = step_number + 1
-    next_status = "waiting"
-    next_input_data = {}
+        step_number = test_info["step_number"]
+        instance_id = test_info["instance_id"]
+        status = test_info["status"]
 
-    # get the device interface and ip address
-    dev_id = test_info["device_id"]
-    dbd = DBDevices()
-    dbd.connectDB(db_file)
-    dev_info = dbd.get_device_info(device_id=dev_id)
-    dbd.disconnectDB()
+        next_step_number = step_number + 1
+        next_status = "waiting"
+        next_input_data = {}
 
-    device_interface = dev_info['interface']
+        # get the device interface and ip address
+        dev_id = test_info["device_id"]
+        dbd = DBDevices()
+        dbd.connectDB(db_file)
+        dev_info = dbd.get_device_info(device_id=dev_id)
+        dbd.disconnectDB()
 
-    next_output_data = {"return_code": "success", "step_number": next_step_number, "step_results": {},
-                        "output_for_user": {"step_type": "interactive",
+        device_interface = dev_info['interface']
+
+        next_output_data = {"return_code": "success", "step_number": next_step_number, "step_results": {},
+                            "output_for_user": {"step_type": "interactive",
                                             "msg": "Connect the smartphone to the network:" + device_interface}}
 
-    dbt = DBTests()
-    dbt.connectDB(db_file)
-    dbt.update_test_info(instance_id=instance_id, status=next_status, step_number=next_step_number,
+
+        dbt.update_test_info(instance_id=instance_id, status=next_status, step_number=next_step_number,
                          input_data=next_input_data, output_data=next_output_data)
-    dbt.disconnectDB()
+        dbt.disconnectDB()
 
+    except Exception as e:
+        dbt.update_test_info(instance_id=instance_id, status="failed", step_number=-1,
+                         input_data="", output_data="")
+        dbt.disconnectDB()
+        print("Generic error in Step 0 of Local Connectivity Test:")
+        traceback.print_exc()
     print("Step 0 of Local Connectivity: Finished")
-
     return
 
 
 def start_capture(test_info):
-    print("Step 1 of Local Connectivity: Started")
     """
     Starts the local connectivity test by setting firewall rules, running tshark, and capturing network traffic.
     """
+    print("Step 1 of Local Connectivity: Started")
     try:
+        dbt = DBTests()
+        dbt.connectDB(db_file)
         step_number = test_info["step_number"]
         instance_id = test_info["instance_id"]
         status = test_info["status"]
@@ -216,8 +225,6 @@ def start_capture(test_info):
         # Start tshark capture
         tshark_filter = f"(ether src  {device_mac} and ether dst {smartphone_mac}) or (ether dst {device_mac} and ether src {smartphone_mac})"
 
-        #tshark_cmd = f"tshark -i {device_interface} -f {tshark_filter} -w {pcap_name}"
-
         tshark_cmd = [
             "tshark",
             "-i", device_interface,
@@ -227,7 +234,7 @@ def start_capture(test_info):
         #tshark_proc = subprocess.Popen(tshark_cmd)
         tshark_proc = subprocess.Popen(tshark_cmd, stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
         tshark_pid = tshark_proc.pid
-
+        
         next_status = "waiting"
         next_input_data = {
             "tshark_pid": tshark_pid,
@@ -238,12 +245,14 @@ def start_capture(test_info):
                             "output_for_user": {"step_type": "interactive", "msg": "Open the app and triggers traffic"}}
 
         # update the test status in the database
-        dbt = DBTests()
-        dbt.connectDB(db_file)
         dbt.update_test_info(instance_id=instance_id, status=next_status, step_number=next_step_number,
                              input_data=next_input_data, output_data=next_output_data)
         dbt.disconnectDB()
     except Exception as e:
+        dbt.update_test_info(instance_id=instance_id, status="failed", step_number=-1,
+                         input_data="", output_data="")
+        dbt.disconnectDB()
+        print("Generic error in Step 1 of Local Connectivity Test:")
         traceback.print_exc()
     print("Step 1 of Local Connectivity: Finished")
     return
@@ -255,6 +264,8 @@ def stop_and_analyze(test_info):
     """
     print("Step 2 of Local Connectivity: Started")
     try:
+        dbt = DBTests()
+        dbt.connectDB(db_file)
         step_number = test_info["step_number"]
         instance_id = test_info["instance_id"]
         status = test_info["status"]
@@ -286,9 +297,11 @@ def stop_and_analyze(test_info):
                 if proc.is_running():
                     proc.terminate()  # Tenta di terminare il processo
                     try:
-                        proc.wait(timeout=10)  # Aspetta che il processo termini
+                        proc.wait(timeout=20)  # Aspetta che il processo termini
                     except psutil.TimeoutExpired:
                         print(f"Timeout: Process {tshark_pid} did not terminate in time.")
+                        proc.kill()
+                        proc.wait(timeout=5)
                 else:
                     print(f"Process {tshark_pid} is not running.")
             except psutil.NoSuchProcess:
@@ -317,17 +330,16 @@ def stop_and_analyze(test_info):
         next_output_data = {"return_code": "success", "step_number": next_step_number, "step_results": test_result,
                             "output_for_user": {"step_type": "interactive", "msg": {}}}
 
-
         # update the test status in the database
-        dbt = DBTests()
-        dbt.connectDB(db_file)
         dbt.update_test_info(instance_id=instance_id, status=next_status, step_number=next_step_number,
                              input_data=next_input_data, output_data=next_output_data)
         dbt.disconnectDB()
-        print("Step 2 of Local Connectivity: Finished")
-        return
     except Exception as e:
+        dbt.update_test_info(instance_id=instance_id, status="failed", step_number=-1,
+                         input_data="", output_data="")
+        dbt.disconnectDB()
+        print("Generic error in Step 2 of Local Connectivity Test:")
         traceback.print_exc()
+    print("Step 2 of Local Connectivity: Finished")
+    return
 
-
-###TOD...RISOLVERE CHE CHECKFIREWALL RULES E TSHARK PID NOT EXISTING
