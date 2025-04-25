@@ -166,8 +166,7 @@ def check_smartphone_connectivity(test_info):
         device_interface = dev_info['interface']
 
         next_output_data = {"return_code": "success", "step_number": next_step_number, "step_results": {},
-                            "output_for_user": {"step_type": "interactive",
-                                            "msg": "Connect the smartphone to the network:" + device_interface}}
+                            "output_for_user": {}}
 
 
         dbt.update_test_info(instance_id=instance_id, status=next_status, step_number=next_step_number,
@@ -175,7 +174,7 @@ def check_smartphone_connectivity(test_info):
         dbt.disconnectDB()
 
     except Exception as e:
-        dbt.update_test_info(instance_id=instance_id, status="failed", step_number=-1,
+        dbt.update_test_info(instance_id=instance_id, status="failed", step_number=next_step_number-1,
                          input_data="", output_data="")
         dbt.disconnectDB()
         print("Generic error in Step 0 of Local Connectivity Test:")
@@ -242,14 +241,14 @@ def start_capture(test_info):
         }
         next_step_number = next_step_number + 1
         next_output_data = {"return_code": "success", "step_number": next_step_number, "step_results": {},
-                            "output_for_user": {"step_type": "interactive", "msg": "Open the app and triggers traffic"}}
+                            "output_for_user": {}}
 
         # update the test status in the database
         dbt.update_test_info(instance_id=instance_id, status=next_status, step_number=next_step_number,
                              input_data=next_input_data, output_data=next_output_data)
         dbt.disconnectDB()
     except Exception as e:
-        dbt.update_test_info(instance_id=instance_id, status="failed", step_number=-1,
+        dbt.update_test_info(instance_id=instance_id, status="failed", step_number=next_step_number-1,
                          input_data="", output_data="")
         dbt.disconnectDB()
         print("Generic error in Step 1 of Local Connectivity Test:")
@@ -327,15 +326,15 @@ def stop_and_analyze(test_info):
 
         next_status = "complete"
         next_step_number = next_step_number + 1;
-        next_output_data = {"return_code": "success", "step_number": next_step_number, "step_results": test_result,
-                            "output_for_user": {"step_type": "interactive", "msg": {}}}
+        next_output_data = dict()
+        next_output_data["res"]=test_result
 
         # update the test status in the database
         dbt.update_test_info(instance_id=instance_id, status=next_status, step_number=next_step_number,
                              input_data=next_input_data, output_data=next_output_data)
         dbt.disconnectDB()
     except Exception as e:
-        dbt.update_test_info(instance_id=instance_id, status="failed", step_number=-1,
+        dbt.update_test_info(instance_id=instance_id, status="failed", step_number=next_step_number-1,
                          input_data="", output_data="")
         dbt.disconnectDB()
         print("Generic error in Step 2 of Local Connectivity Test:")
