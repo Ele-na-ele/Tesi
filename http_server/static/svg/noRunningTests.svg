@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <!-- Busto (solo parte superiore visibile) -->
+  <rect x="60.5" y="97" width="80" height="20" rx="4" fill="#a0a0a0"/>
+  
+  <!-- Testa orizzontale -->
+  <rect x="75" y="60" width="55" height="30" rx="6" fill="#a0a0a0"/>
+  
+  <!-- Schermo rettangolare (al posto del viso) -->
+  <rect x="85" y="67.5" width="35" height="15" rx="3" fill="#606060"/>
+  
+  <!-- Antenna -->
+  <line x1="115" y1="60" x2="125" y2="45" stroke="#606060" stroke-width="2"/>
+  <circle cx="125" cy="45" r="4" fill="#ff5555"/>
+
+   <!-- Antenna SINISTRA (speculare) -->
+  <line x1="90" y1="60" x2="80" y2="45" stroke="#606060" stroke-width="2"/>
+  <circle cx="80" cy="45" r="4" fill="#ff5555"/>
+
+
+</svg>

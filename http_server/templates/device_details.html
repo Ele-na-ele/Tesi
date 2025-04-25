@@ -1,149 +1,151 @@
-<!--TAKE THIS PAGE FROM ELENA... this is just for test-->
-
 {% include 'navbar.html' %}
 
 <div class="background">
     <div class="centered">
         <h2>Device Overview</h2>
 
-<link type="text/css" href="/static/css/table.css" rel="stylesheet" />
-<div class="modal-content" style="margin: 50px auto; max-width: 800px;">
-    <div class="outline">
-        <h2 style="padding: 0px;"><strong>Name:</strong> {{ dev_info.custom_name }}</p></h2>
-        <br>
+        <link type="text/css" href="/static/css/table.css" rel="stylesheet" />
+        <div class="modal-content" style="margin: 50px auto; max-width: 800px;">
+            <div class="outline">
+                <h2 style="padding: 0px;"><strong>Name:</strong> {{ dev_info.custom_name }}</h2>
+                <br>
 
-        <div style="display: flex; align-items: center; gap: 20px;">
-            <img class="icon" src="{{ dev_info.icon }}" />
-            <div>
-                <p><strong>Type:</strong> {{ dev_info.type_name }}</p>
-                <p><strong>Vendor:</strong> {{ dev_info.vendor }}</p>
-                <p><strong>Connected:</strong> {{ 'Yes' if dev_info.connected else 'No' }}</p>
-            </div>
-        </div>
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <img class="icon" src="{{ dev_info.icon }}" />
+                    <div>
+                        <p><strong>Type:</strong> {{ dev_info.type_name }}</p>
+                        <p><strong>Vendor:</strong> {{ dev_info.vendor }}</p>
+                        <p><strong>Connected:</strong> {{ 'Yes' if dev_info.connected else 'No' }}</p>
+                    </div>
+                </div>
 
-        <br><br>
-
-        <h2 style="padding: 0px;">Running Tests</h2>
-        {% if active_tests %}
-        <div class="table">
-    <table id="tests">
-        <tr>
-            <th width="250">Test Name</th>
-            <th width="100" style="border-radius: 0px 5px 0px 0px;">Actions</th>
-        </tr>
-    </table>
-</div>
-            <div class="table scroll">
-    <table id="tests">
-                {% for test in active_tests %}
-                    <tr>
-            <td width="250">{{ test.test_type }}</td>
-            <td width="200">{{ test.start_time }}</td>
-            <td width="100">
-                <form action="/manage_test" method="GET" style="display:inline;">
-                    <input type="hidden" name="device_id" value="{{ dev_info.dev_id }}">
-                    <input type="hidden" name="test_type" value="{{ test.test_type }}">
-                    <button type="submit">
-                        Check
-                    </button>
-                </form>
-            </td>
-        </tr>
-        {% endfor %}
-    </table>
-        {% else %}
-            <p>No running tests at the moment.</p>
-        {% endif %}
-
-        <br><br>
-
-
-        <h2 style="padding: 0px;">Completed Tests</h2>
-        {% if complete_tests %}
-        <div class="table">
-    <table id="tests">
-        <tr>
-            <th width="250">Test Name</th>
-            <th width="100" style="border-radius: 0px 5px 0px 0px;">Actions</th>
-        </tr>
-    </table>
-</div>
-            <div class="table scroll">
-    <table id="tests">
-                {% for test in complete_tests %}
-                    <tr>
-            <td width="250">{{ test.test_type }}</td>
-            <td width="200">{{ test.start_time }}</td>
-            <td width="100">
-                <form action="/manage_test" method="GET" style="display:inline;">
-                    <input type="hidden" name="device_id" value="{{ dev_info.dev_id }}">
-                    <input type="hidden" name="test_type" value="{{ test.test_type }}">
-                    <button type="submit">
-                        View
-                    </button>
-                </form>
-            </td>
-            <td width="100">
-                <button 
-                type="button" 
-                onclick="submitStartTest(this)" 
-                data-device-id="{{ dev_info.dev_id }}" 
-                data-test-type="{{ test.test_type_id }}">
-                Start
-                </button>
-            </td>
-        </tr>
-        {% endfor %}
-    </table>
-        {% else %}
-            <p>No completed tests at the moment.</p>
-        {% endif %}
-
-        <br><br>
-
-
-           <h2 style="padding: 0px;">Other Tests</h2>
-        {% if available_tests %}
-        <div class="table">
-    <table id="tests">
-        <tr>
-            <th width="250">Test Name</th>
-            <th width="100" style="border-radius: 0px 5px 0px 0px;">Actions</th>
-        </tr>
-    </table>
-</div>
-            <div class="table scroll">
-    <table id="tests">
-                {% for test in available_tests %}
-                    <tr>
-            <td width="250">{{ test.type_name }}</td>
-            <td width="100">
-                <button 
-                type="button" 
-                onclick="submitStartTest(this)" 
-                data-device-id="{{ dev_info.dev_id }}" 
-                data-test-type="{{ test.test_type_id }}">
-                Start
-                </button>
-            </td>
-        </tr>
-        {% endfor %}
-    </table>
-        {% else %}
-            <p>No other tests at the moment.</p>
-        {% endif %}
                 <br><br>
-    </div>
-</div>
+
+                {% if active_test %}
+                <div class="table scroll">
+                    <table id="running_device">
+                        <caption>Running tests</caption>
+                        <tr>
+                            <th width="20%">Test Name</th>
+                            <th width="20%">Description</th>
+                            <th width="20%">Start Time</th>
+                            <th width="20%">Status</th>
+                            <th width="10%"></th>
+                        </tr>
+
+                        {% for test in active_test %}
+                        <tr>
+                            <td width="20%">{{ test.type_name }}</td>
+                            <td width="20%">{{ test.description }}</td>
+                            <td width="20%">{{ test.start_time }}</td>
+                            <th width="20%">step:{{test.stepnumber}}</th>
+                            <td width="20%">
+                                <form action="/manage_test" method="GET">
+                                    <input type="hidden" name="device_id" value="{{ dev_info.dev_id }}">
+                                    <input type="hidden" name="test_type" value="{{ test.test_type }}">
+                                <button class="btn" onclick="checkStatus('{{ dev_info.dev_id }}')">Check</button>
+                            </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+                {% else %}
+                <div class="noRunTResponse">
+                    <img class="icon_noRunningTests" src="static/svg/noRunningTests.svg" />
+                    <span>No running tests at the moment.</span>
+                </div>
+                {% endif %}
+
+                <br><br>
+
+                {% if complete_tests %}
+                <div class="table scroll">
+                    <table id="available_tests">
+                        <caption>Completed tests</caption>
+                        <tr>
+                            <th width="20%">Test Name</th>
+                            <th width="20%">Description</th>
+                            <th width="20%">Last Run</th>
+                            <th width="20%">Result</th>
+                            <th width="10%"></th>
+                        </tr>
+
+                        {% for test in complete_tests %}
+
+                        <tr>
+                            <td width="20%">{{ test.type_name }}</td>
+                            <td width="20%">{{ test.description }}</td>
+                            <td width="20%"> {{ test.end_time }}</td>
+                            <td width="20%">
+                                non riesco a prendere i risultati dei test
+                                {% if test.result == "passed" %}
+                                <img class="icon_result" src="static/svg/positive.svg" />
+                                {% elif test.result == "fail" %}
+                                <img class="icon_result" src="static/svg/negative.svg" />
+                                {% else %}
+                                <img class="icon_result" src="static/svg/unknown.svg" />
+                                {% endif %}
+                            </td>
+                            <td width="10%">
+                                <form action="/manage_test" method="GET">
+                                    <input type="hidden" name="device_id" value="{{ dev_info.dev_id }}">
+                                    <input type="hidden" name="test_type" value="{{ test.test_type }}">
+                                <button class="btn"
+                                    onclick="viewResult('{{ dev_info.id }}', '{{ test.type }}')">View</button>
+                                </form>
+
+                                <button 
+                                type="button" class="btn" 
+                                onclick="submitStartTest(this)" 
+                                data-device-id="{{ dev_info.dev_id }}" 
+                                data-test-type="{{ test.test_type_id }}">
+                                Start
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+                {% endif %}
+
+                <br><br>
+
+                {% if available_tests %}
+                <div class="table scroll">
+                    <table id="available_tests">
+                        <caption>Other Tests</caption>
+                        <tr>
+                            <th width="20%">Test Name</th>
+                            <th width="20%">Description</th>
+                            <th width="20%">Last Run</th>
+                            <th width="20%">Result</th>
+                            <th width="10%"></th>
+                        </tr>
+
+                        {% for test in available_tests %}
+
+                        <tr>
+                            <td width="20%">{{ test.type_name }}</td>
+                            <td width="20%">{{ test.description }}</td>
+                            <td width="20%"> --- </td>
+                            <td width="20%">
+                                ---
+                            </td>
+                            <td width="10%">
+                                <button type="button" class="btn" onclick="submitStartTest(this)" data-device-id="{{ dev_info.dev_id }}" 
+                                data-test-type="{{ test.test_type_id }}"> Start </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+                {% endif %}
+
             </div>
-</div>
         </div>
     </div>
-
-</body>
-{% include 'footer.html' %}
-</html>
-
+</div>
 
 <script type="text/javascript" src="static/js/table.js"></script>
 
@@ -181,3 +183,8 @@
 </script>
 
 
+{% include 'footer.html' %}
+
+</body>
+
+</html>
