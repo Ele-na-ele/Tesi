@@ -225,7 +225,7 @@ def start_capture(test_info):
             "-w", pcap_name
         ]
         #tshark_proc = subprocess.Popen(tshark_cmd)
-        tshark_proc = subprocess.Popen(tshark_cmd, stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,preexec_fn=os.setsid())
+        tshark_proc = subprocess.Popen(tshark_cmd, stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
         tshark_pid = tshark_proc.pid
 
         next_status = "waiting"
