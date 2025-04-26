@@ -1,3 +1,4 @@
 id,test_type,dev_type,dev_category
 1,local_connectivity,,unknown
 2,sample_test,,unknown
+3,unused_ports,,unknown

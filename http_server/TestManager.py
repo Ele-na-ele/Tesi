@@ -5,6 +5,7 @@ import json
 from multiprocessing.pool import ThreadPool
 
 from mulini_tests import local_connectivity_test
+from mulini_tests import unused_ports_test
 from mulini_tests import sample_test
 config_file = "/opt/mulini/config.ini"
 
@@ -40,6 +41,8 @@ def exec_test(test_row,db_file):
     
     if test_type == "local_connectivity":
         local_connectivity_test.exec(test_row)
+    elif test_type == "unused_ports":
+        unused_ports_test.exec(test_row)
     
     elif test_type == "sample_test":
         sample_test.exec(test_row)
