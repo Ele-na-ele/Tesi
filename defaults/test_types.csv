@@ -1,4 +1,4 @@
-test_type_id,type_name,description
-local_connectivity,Local Connectivity,Check if device works with local Connectivity or only using the cloud
-sample_test,Sample Test,This is a sample test to start tests
-unused_ports,Unused ports,Check used ports and open ports
+test_type_id,type_name,num_steps,description
+local_connectivity,Local Connectivity,3,Check if device works with local Connectivity or only using the cloud
+sample_test,Sample Test,2,This is a sample test to start tests
+unused_ports,Unused ports,4,Check used ports and open ports

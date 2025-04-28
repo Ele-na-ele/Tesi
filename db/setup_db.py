@@ -54,6 +54,7 @@ table_definitions = {
     "test_types": [
         "test_type_id TEXT PRIMARY KEY NOT NULL",
         "type_name TEXT",
+        "num_steps INTEGER DEFAULT 1",
         "description TEXT"
     ],
     
@@ -63,7 +64,7 @@ table_definitions = {
         "test_type TEXT NOT NULL",
         "start_time DATE",
         "end_time DATE",
-        "status TEXT CHECK(status IN ('pending', 'running', 'complete','waiting','scheduled'))",
+        "status TEXT CHECK(status IN ('pending', 'running', 'complete','waiting','scheduled', 'failed'))",
         "step_number INTEGER",
         "input_data TEXT",
         "output_data TEXT",

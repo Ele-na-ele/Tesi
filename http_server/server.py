@@ -191,6 +191,7 @@ def manage_device():
     dev_info = message["dev_info"]
     active_tests = message["active_tests"]
     available_tests = message["available_tests"]
+    failed_tests = message["failed_tests"]
     complete_tests = message["complete_tests"]
     
     
@@ -198,6 +199,7 @@ def manage_device():
                         dev_info=dev_info,
                         active_tests = active_tests,
                         available_tests=available_tests,
+                        failed_tests=failed_tests,
                         complete_tests=complete_tests,
                         )
 
@@ -221,12 +223,35 @@ def manage_test():
     
     active_test = message["active_test"]
     complete_tests = message["complete_tests"]
-    
+    failed_tests = message["failed_tests"]
     return render_template('test_details.html',
                         active_test = active_test,
-                        complete_tests=complete_tests
+                        complete_tests=complete_tests,
+                        failed_tests=failed_tests,
                         )
+    
+@app.route('/check_instance', methods=['GET'])
+def check_instance():
+    if request.is_json:
+        req_data = request.get_json()
+    else:
+        req_data = request.args
 
+    instance_id = req_data.get('instance_id', None)
+    
+    if instance_id is None or instance_id is None:
+        return {"error":"You need to specify the instanced test"}, 400
+    
+    success, message = test_req_handler.handle_check_instance(instance_id)    
+    
+    if not success:
+        return {"error": message}, 400
+    
+    active_test = message["active_test"]
+    return render_template('test_details.html',
+                        active_test = active_test
+                        )
+    
 
 def init_server():
     pass

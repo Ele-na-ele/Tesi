@@ -92,7 +92,7 @@ class DBTests(DatabaseConnection):
                 OR at.dev_category = dt.category 
                 OR at.dev_category = 'unknown'
             JOIN Test_types tt ON at.test_type = tt.test_type_id
-            WHERE d.dev_id = ? AND NOT EXISTS ( SELECT 1 FROM instanced_tests it WHERE it.device_id = ? AND it.test_type = tt.test_type_id AND it.status != 'complete' );
+            WHERE d.dev_id = ? AND NOT EXISTS ( SELECT 1 FROM instanced_tests it WHERE it.device_id = ? AND it.test_type = tt.test_type_id );
         """
         self.dictionaryCursor(True)
         res = self.executeSql(query, (device_id,device_id,))
@@ -106,7 +106,7 @@ class DBTests(DatabaseConnection):
             SELECT *
             FROM instanced_tests it
             JOIN test_types tt ON it.test_type = tt.test_type_id
-            WHERE it.device_id = ? AND it.test_type = ? AND it.status != 'complete'
+            WHERE it.device_id = ? AND it.test_type = ? AND it.status != 'complete' AND it.status != 'failed'
             LIMIT 1;
         """
         data = (device_id, test_type,)
@@ -133,6 +133,37 @@ class DBTests(DatabaseConnection):
         res = self.executeSql(query, data)
         complete_tests = [dict(d) for d in res]
         return complete_tests
+    
+    # Get failed tests of a specific type for the device, sorted by end_time (most recent first)
+    def get_failed_tests_by_type(self, device_id, test_type):
+        query = """
+            SELECT *
+            FROM instanced_tests it
+            JOIN test_types tt ON it.test_type = tt.test_type_id
+            WHERE it.device_id = ? AND it.test_type = ? AND it.status = 'failed'
+            ORDER BY end_time DESC;
+        """
+        data = (device_id, test_type,)
+        self.dictionaryCursor(True)
+        res = self.executeSql(query, data)
+        failed_tests = [dict(d) for d in res]
+        return failed_tests
+    
+    # Get failed tests for that device, sorted by end_time (most recent first)
+    def get_failed_tests(self, device_id): 
+        query = """
+            SELECT *
+            FROM instanced_tests it
+            JOIN test_types tt ON it.test_type = tt.test_type_id
+            WHERE it.device_id = ? AND it.status == 'failed'
+            ORDER BY end_time DESC;
+        """
+        self.dictionaryCursor(True)
+        res = self.executeSql(query, (device_id,))
+        failed_tests = [dict(d) for d in res]
+        return failed_tests   
+    
+    
     
     # Check if the test is available for the device
     def is_test_available(self, device_id, test_type):
@@ -198,7 +229,8 @@ class DBTests(DatabaseConnection):
             # Get the status of a specific test for a device
             query = """
                 SELECT *
-                FROM instanced_tests
+                FROM instanced_tests 
+                JOIN test_types tt ON instanced_tests.test_type = tt.test_type_id
                 WHERE instance_id = ?;
             """  
             data = (instance_id,)
@@ -206,7 +238,7 @@ class DBTests(DatabaseConnection):
             # Get the status of a specific test for a device
             query = """
                 SELECT *
-                FROM instanced_tests
+                FROM instanced_tests JOIN test_types tt ON instanced_tests.test_type = tt.test_type_id
                 WHERE device_id = ? AND test_type = ?
                 ORDER BY start_time DESC
                 LIMIT 1;

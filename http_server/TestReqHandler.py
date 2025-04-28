@@ -88,9 +88,9 @@ class TestReqHandler():
         
         # extend the input_data dict with a field for user_data
         input_data = json.loads(test_info.get("input_data",{}))
-        #print(input_data,type(input_data))
-        input_data["user_data"] = input_data.get("user_data", {})
+        input_data["user_data"] = input_data.get("user_data", {}) #check if there is user_data or set to empty dict
         input_data["user_data"].update(user_data)
+        
         #check everything then set the req to pending with the new step number and input data
         self.dbt.update_test_info(instance_id, status="pending", step_number=step_number, input_data=json.dumps(input_data))
         self.dbt.disconnectDB()
@@ -144,13 +144,15 @@ class TestReqHandler():
         active_tests = self.dbt.get_active_tests(device_id)
         available_tests = self.dbt.get_available_inactive_tests(device_id)
         complete_tests = self.dbt.get_complete_tests(device_id)
+        failed_tests = self.dbt.get_failed_tests(device_id)
         self.dbt.disconnectDB()
         
         message = {
             "dev_info": dev_info,
             "active_tests": active_tests,
             "available_tests": available_tests,
-            "complete_tests":complete_tests
+            "complete_tests":complete_tests,
+            "failed_tests": failed_tests
         }
         return True, message
 
@@ -174,10 +176,29 @@ class TestReqHandler():
         
         active_test = self.dbt.get_active_test_by_type(device_id, test_type)
         complete_tests = self.dbt.get_complete_tests_by_type(device_id, test_type)
+        failed_tests = self.dbt.get_failed_tests_by_type(device_id, test_type)
         self.dbt.disconnectDB()
         
         message = {
             "active_test": active_test,
-            "complete_tests":complete_tests
+            "complete_tests":complete_tests,
+            "failed_tests": failed_tests
+        }
+        return True, message
+
+    # handle the periodical polling
+    def handle_check_instance(self,instance_id):
+        if instance_id is None:
+            return False, "Instanced test not found"
+        
+        self.dbt.connectDB(self.db_file)
+        active_test = self.dbt.get_test_info(instance_id=instance_id)
+        self.dbt.disconnectDB()
+        
+        if active_test is None:
+            return False, "Instanced test not found"
+        
+        message = {
+            "active_test": active_test
         }
         return True, message
