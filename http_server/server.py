@@ -248,7 +248,7 @@ def check_instance():
         return {"error": message}, 400
     
     active_test = message["active_test"]
-    return render_template('test_details.html',
+    return render_template('instanced_test.html',
                         active_test = active_test
                         )
     
