@@ -1,0 +1,27 @@
+
+{% set interactive = false %}
+{% set message = '' %}
+
+{% if active_test.step_number == 1 and active_test.status == 'waiting' %}
+    {% set interactive = true %}
+    {% set message = "Please connect your phone to the same network as the IoT device." %}
+    {% include 'tests/utils/waiting_user_action.html' %}
+
+{% elif active_test.step_number == 2 and active_test.status == 'waiting' %}
+    {% set interactive = true %}
+    {% set message = "Now open the app of the IoT device and perform some actions." %}
+    {% include 'tests/utils/waiting_user_action.html' %}
+
+{% else %}
+    {% set message = "The device is currently processing the request." %}
+    {% include 'tests/utils/showing_user_message.html' %}
+{% endif %}
+
+
+{% if not interactive %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        setInterval(pollTestStatus, 3000); 
+    });
+</script>
+{% endif %}
