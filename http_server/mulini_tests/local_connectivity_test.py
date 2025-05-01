@@ -4,6 +4,7 @@ import os
 import subprocess
 import traceback
 import signal
+import shutil  # Import necessario per sovrascrivere il file originale
 
 import psutil
 import pyshark
@@ -88,16 +89,38 @@ def set_firewall_rules(device_interface, wan_interface, device_mac, device_ip):
 def analyze_pcap(pcap_file):
     """
     Analyzes the captured pcap file to determine local connectivity.
+    If the file is corrupted, attempts to repair it using editcap.
     """
     try:
+        # Verifica se il file è leggibile con pyshark
         capture_pcap = pyshark.FileCapture(pcap_file)
     except FileNotFoundError:
         raise FileNotFoundError(f"PCAP file '{pcap_file}' not found.")
     except Exception as e:
-        raise ValueError(f"Error opening pcap file: {e}")
-    test_result = {"test_result": "no"}
+        print(f"Error opening pcap file: {e}")
+        print("Attempting to repair the pcap file using editcap...")
+
+        # Prova a riparare il file con editcap
+        repaired_file = f"{pcap_file}.repaired"
+        editcap_cmd = ["editcap", pcap_file, repaired_file]
+        try:
+            subprocess.run(editcap_cmd, check=True)
+            print(f"PCAP file repaired successfully: {repaired_file}")
+
+            # Sovrascrivi il file originale con quello riparato
+            shutil.move(repaired_file, pcap_file)
+            print(f"Original PCAP file replaced with repaired version: {pcap_file}")
+
+            # Riprova ad aprire il file riparato
+            capture_pcap = pyshark.FileCapture(pcap_file)
+        except subprocess.CalledProcessError as e:
+            raise ValueError(f"Failed to repair pcap file: {e}")
+        except Exception as e:
+            raise ValueError(f"Unexpected error during pcap repair: {e}")
+
+    test_result = {"test_result": "no"}  # inizializza la somma totale dei byte
     try:
-        total_payload_length=0
+        total_payload_length = 0
         for packet in capture_pcap:
             try:
                 if packet.transport_layer is None:
@@ -118,10 +141,14 @@ def analyze_pcap(pcap_file):
                     print(f"Decoding error: {e}")
                     continue
 
-                test_result = {"test_result": "yes", "total_bytes": (total_payload_length+len(payload))}
+                total_payload_length += len(payload)  # Somma correttamente i byte del payload
+
             except AttributeError as e:
                 print(f"Packet processing error: {e}")
                 continue
+        if total_payload_length >0:
+            test_result = {"test_result": "yes", "total_bytes": total_payload_length}            
+        
     except Exception as e:
         print(f"Unexpected error during pcap analysis: {e}")
 

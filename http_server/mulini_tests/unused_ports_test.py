@@ -3,6 +3,7 @@ import traceback
 import subprocess
 import re
 import json
+import time
 from DBDevices import DBDevices
 from DBTests import DBTests
 
@@ -16,6 +17,8 @@ data_dir = config["DATA"]["DataDirectory"]
 # Compile regular expressions once
 etc_re = re.compile(r"ETC: .*?\(([\d:]+) remaining\)")
 port_re = re.compile(r"(\d+)/(\w+)\s+(open(?:\|filtered)?)")
+   
+
 
 def parse_remaining_time(line):
     """Extract remaining time from a line and return it in seconds."""
@@ -178,7 +181,7 @@ def port_scanning(test_info):
 def traffic_capture(test_info):
     
     """
-           TODO
+           Capture traffic for a given time
     """
     print("Step 2 of Unused_Ports: Started")
     try:
@@ -204,9 +207,64 @@ def traffic_capture(test_info):
         dbd.disconnectDB()
 
         device_ip = dev_info['ip'] 
+        open_ports=input_data["open_ports"]
+        tshark_time=input_data["user_data"]["user_data"]["tshark_time"]
+        device_interface = dev_info['interface']
+        pcap_name = f"{data_dir}/test_{test_type}_{dev_id}_{instance_id}.pcap"
 
-        print("###################################################")
-        print(input_data)
+       
+        
+        # Tshark filter
+        tshark_filter = f"ip host {device_ip}"
+
+        # Tshark command
+        tshark_cmd = [
+        "tshark",
+        "-i", device_interface,
+        "-f", tshark_filter,
+        "-w", pcap_name,
+        "-a", f"duration:{tshark_time}"  # Stop capture after 'tshark_time' seconds
+]
+
+        # Start tshark process
+        tshark_proc = subprocess.Popen(tshark_cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+        # Track when tshark process finishes or when time limit is reached
+        start_time = time.time()
+        
+        # Run countdown and monitor tshark process simultaneously
+        while time.time() - start_time < tshark_time:
+            # Check if tshark has finished
+            return_code = tshark_proc.poll()
+            if return_code is not None:
+                print("Tshark process has finished or was killed externally.")
+                break
+            time.sleep(10)  # Small sleep to avoid busy waiting, but still responsive
+
+            # Print remaining time
+            remaining_time = tshark_time - (time.time() - start_time)
+            next_output_data["eta"]=remaining_time
+            dbt.update_test_info(instance_id=instance_id, output_data=next_output_data)
+            print(f"Remaining capture time: {int(remaining_time)} seconds")
+        
+        # If tshark hasn't finished yet, kill it after time limit
+        if tshark_proc.poll() is None:
+            print("Time limit reached. Killing tshark...")
+            tshark_proc.terminate()
+            tshark_proc.wait()  # Ensure tshark has terminated properly
+
+        print("Capture completed.")
+        next_input_data["open_ports"]=open_ports  
+        next_input_data["pcap_file"]=pcap_name
+        next_step_number = next_step_number + 1
+        next_output_data = {"return_code": "success", "step_number": next_step_number, "step_results": {},
+                            "output_for_user": {}}
+
+        # update the test status in the database
+        dbt.update_test_info(instance_id=instance_id, status="pending", step_number=next_step_number,
+                             input_data=next_input_data, output_data=next_output_data)
+        dbt.disconnectDB()
+        
         
    
     except Exception as e:
@@ -222,5 +280,7 @@ def analyze_ports(test_info):
     """
            TODO
     """
-   
+    print("ANALYZE:TODO")
+    input_data = json.loads(test_info["input_data"])
+    print(input_data)
     return
