@@ -1,2 +1,5 @@
 
 {% include "tests/" ~ completed.test_type_id ~ "/results_" ~ completed.test_type_id ~ ".html" %}
+<div id="time_info">
+    <p style="margin-top: 20px; font-size: 14px; color: #666;">Test un started at: {{ completed.start_time }} and finished at {{ completed.end_time }}</p>
+</div>

@@ -1,8 +1,7 @@
 <div class="not-interactive-step">
     <h2 class="processing-title">Processing test...</h2>
     
-    <!-- if active_test.output_data.message -->
-    {% if message %} <!--DA RIVEDERE QUI...MA PROBABILMENTE CONTA SOLO IL CAMPO message SCRITTO DA ME IN LOCALE-->
+    {% if message %}
         <p class="processing-message">{{ message }}</p>
     {% else %}
         <p class="processing-message">The test is running some background operations. Please wait...</p>

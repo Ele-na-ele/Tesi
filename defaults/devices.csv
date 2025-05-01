@@ -2,3 +2,4 @@ dev_id,mac,name,custom_name,interface,dev_type,ip,dhcp_name,last_dhcp_date,custo
 1,2a:a9:0e:29:a1:a8,Pixel 3, Pixel 3,wlan0,google_pixel3,13.10.0.30,pixel3,2025-04-05 14:20:00,,Google Inc.
 2,aa:aa:aa:aa:aa:aa,Pixel 4,Pixel 4,wlan0,google_pixel4,192.168.10.44,pixel4,2023-10-01 12:00:00,,Google Inc.
 3,c4:e7:ae:01:2d:2d,Meross SmartPlug MSS3035,Meross SmartPlug MSS3035,wlp2s0,meros_mss3035,10.42.0.227,xxxxxx,2000-01-01 12:00:00,,Meross Inc.
+4,33:e7:ae:01:2d:2d,SARA DEVICE,dev,enp0s3,meros_mss3035,10.42.0.227,xxxxxx,2000-01-01 12:00:00,,Meross Inc.
