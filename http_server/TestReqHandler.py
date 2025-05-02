@@ -187,6 +187,7 @@ class TestReqHandler():
             "complete_tests":complete_tests,
             "failed_tests": failed_tests
         }
+        # questa è una prova
         return True, message
 
     # handle the periodical polling
