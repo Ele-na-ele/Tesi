@@ -1,12 +1,13 @@
 <div class="result-card" style="border: 1px solid #ccc; padding: 20px; border-radius: 10px; width: 100%; max-width: 500px; margin: 0 auto;">
     <h2 style="text-align:center;">Test Results</h2>
 
-    {% if completed.output_data.res.test_result == 'yes' %} <!--TO DO!!! I have to process a json here...--> 
+    {% set output = completed.output_data | fromjson %} 
+    {% if output.res.test_result == 'yes' %} <!--TO DO!!! I have to process a json here...--> 
         <div style="text-align: center; color: green;">
             <p style="font-size: 20px;"><strong>Status:</strong> Compliant ✅</p>
             <p>The device can communicate with the companion app within the local network.</p>
         </div>
-    {% elif completed.output_data.res.test_result == 'no' %}
+    {% elif output.res.test_result == 'no' %}
         <div style="text-align: center; color: red;">
             <p style="font-size: 20px;"><strong>Status:</strong> Not Compliant ❌</p>
             <p>The device could not communicate with the companion app within the local network.</p>

@@ -1,7 +1,5 @@
 
-{% set interactive = false %}
 {% set message = '' %}
-
 {% if active_test.step_number == 1 and active_test.status == 'waiting' %}
     {% set interactive = true %}
     {% set message = "Please connect your phone to the same network as the IoT device." %}
@@ -15,13 +13,4 @@
 {% else %}
     {% set message = "The device is currently processing the request." %}
     {% include 'tests/utils/showing_user_message.html' %}
-{% endif %}
-
-
-{% if not interactive %}
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        setInterval(pollTestStatus, 3000); 
-    });
-</script>
 {% endif %}

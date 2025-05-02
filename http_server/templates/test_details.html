@@ -19,93 +19,71 @@
 </div>
     {% endif %}
 
-    {% set last_res_shown = false %}
+    {% set last_res_shown = false %} <!--NOT WORKING -->
 
    {% if  active_test %}
-   {% if  active_test.status == "waiting" or active_test.status == "pending" or active_test.status == "running" or active_test.status == "scheduled" %}
-    <div id="instanced_test">
+   <div id="instanced_test">
     {% include 'instanced_test.html' %}
     </div>
+    {% endif %}
 
 
-        <script>
-            function pollTestStatus() {
-                const instanceID = {{ active_test.instance_id }};
-                const url = `/check_instance?instance_id=${instanceID}`;
+    <script>
+        function pollTestStatus() {
+            const instanceID = {{ active_test.instance_id }};
+            const url = `/check_instance?instance_id=${instanceID}`;
 
-                fetch(url)
-                    .then(response => {
-                        if (!response.ok) {
-                            throw new Error("Network response was not ok");
-                        }
-                        return response.text(); 
-                    })
-                    .then(html => {
-                        document.getElementById("instanced_test").innerHTML = html;
-                    })
-                    .catch(error => {
-                        console.error("Errore durante il polling:", error);
-                        // TODO: handle error!
-                    });
-            }
-
-            // Start the first polling
-            window.addEventListener("load", function () {
-                pollTestStatus(); 
-            });
+            fetch(url)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error("Network response was not ok");
+                    }
+                    return response.text(); 
+                })
+                .then(html => {
+                    document.getElementById("instanced_test").innerHTML = html;
+                })
+                .catch(error => {
+                    console.error("Errore durante il polling:", error);
+                    // TODO: handle error!
+                });
+        }
 
 
 
 function submitInteractiveStep() {
-    const instance_Id = document.getElementById("formInstanceId").value;
-    const step_Number = document.getElementById("formStepNumber").value;
+const instance_Id = document.getElementById("formInstanceId").value;
+const step_Number = document.getElementById("formStepNumber").value;
 
-    const payload = {
-        instance_id: instance_Id,
-        step_number: step_Number
-    };
+const payload = {
+    instance_id: instance_Id,
+    step_number: step_Number
+};
 
-    fetch("/exec_test", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(payload)
-    })
-    .then(async (response) => {
-        if (response.ok) {
-            const data = await response.json();
-            pollTestStatus(); // TO TEST
-        } else {
-            const err = await response.json();
-            console.error("Server error:", err.message || "Unknown error");
-            // TODO: Show error message to user
-        }
-    })
-    .catch(error => {
-        console.error("Fetch error:", error);
-        // TODO: Show network error to user
-    });
+fetch("/exec_test", {
+    method: "POST",
+    headers: {
+        "Content-Type": "application/json"
+    },
+    body: JSON.stringify(payload)
+})
+.then(async (response) => {
+    if (response.ok) {
+        const data = await response.json();
+        pollTestStatus(); // TO TEST
+    } else {
+        const err = await response.json();
+        console.error("Server error:", err.message || "Unknown error");
+        // TODO: Show error message to user
+    }
+})
+.catch(error => {
+    console.error("Fetch error:", error);
+    // TODO: Show network error to user
+});
 }
-    </script>
-    
-    {% elif active_test.status == "complete" %}
-    {% set last_res_shown = true %}
-    {% set completed = active_test %} 
-    <div id="completed_test">
-        {% include 'completed_test.html' %}
-    </div>
-    {% elif active_test.status == "failed" %}
-    {% set last_res_shown = true %}
-    <div id="failed_test">
-        <p>TODO: ESTABLISH A TEMPLATE FOR THIS TEST </p>
-    </div>
-    {% else %}
-    <div id="error">
-    <p>ERROR: unrecognized state </p>
-    </div>
-    {% endif %}
-    {% endif %}
+</script>
+
 
     {% if complete_tests and complete_tests|length > 0 %}
     {% if last_res_shown == false %}
@@ -125,7 +103,6 @@ function submitInteractiveStep() {
     </div>
 
 
-<!-- TO INSERT VIEW OF THE RESULTS -->
 <!--TO INSERT THE TABLE OF PREVIOUS INSTANCES--> <!--NEXT ONE TO IMPLEMENT...-->
 
 </body>
