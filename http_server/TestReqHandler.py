@@ -179,6 +179,9 @@ class TestReqHandler():
         failed_tests = self.dbt.get_failed_tests_by_type(device_id, test_type)
         self.dbt.disconnectDB()
         
+        if active_test is not None:
+            active_test["output_data"] = json.loads(active_test.get("output_data",{}))
+            active_test["input_data"] = json.loads(active_test.get("input_data",{}))
         message = {
             "active_test": active_test,
             "complete_tests":complete_tests,
@@ -198,6 +201,8 @@ class TestReqHandler():
         if active_test is None:
             return False, "Instanced test not found"
         
+        active_test["output_data"] = json.loads(active_test.get("output_data",{}))
+        active_test["input_data"] = json.loads(active_test.get("input_data",{}))
         message = {
             "active_test": active_test
         }
