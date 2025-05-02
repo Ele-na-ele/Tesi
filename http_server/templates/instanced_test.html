@@ -79,7 +79,6 @@ console.error("Fetch error:", error);
 
 
 
-{{ active_test.status | debug }}
 <script>
     const status = "{{ active_test.status | trim }}";
     if (status !== "waiting") {
