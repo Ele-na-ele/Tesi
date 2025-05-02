@@ -141,22 +141,14 @@ class TestReqHandler():
             return False, "Device not found"
         
         self.dbt.connectDB(self.db_file)
-        active_tests = self.dbt.get_active_tests(device_id)
+        
+        # one active test per type
+        active_tests = self.dbt.get_active_tests_limited(device_id)
+        # all available tests for the device (not running or completed)
         available_tests = self.dbt.get_available_inactive_tests(device_id)
-        complete_tests = self.dbt.get_complete_tests(device_id)
+        # all completed (complete or failed) tests for the device (one per type)
+        complete_tests = self.dbt.get_complete_tests_limited(device_id)
         self.dbt.disconnectDB()
-        
-        for a in active_tests:
-            a["output_data"] = json.loads(a.get("output_data","{}"))
-            a["input_data"] = json.loads(a.get("input_data","{}"))
-        for a in available_tests:
-            a["output_data"] = json.loads(a.get("output_data","{}"))
-            a["input_data"] = json.loads(a.get("input_data","{}"))
-        for c in complete_tests:
-            c["output_data"] = json.loads(c.get("output_data","{}"))
-            c["input_data"] = json.loads(c.get("input_data","{}"))
-        
-        
         message = {
             "dev_info": dev_info,
             "active_tests": active_tests,
@@ -182,19 +174,11 @@ class TestReqHandler():
             self.dbt.disconnectDB()
             return False, "Test type not found"
         
+
         active_test = self.dbt.get_active_test_by_type(device_id, test_type)
         complete_tests = self.dbt.get_complete_tests_by_type(device_id, test_type)
-        
         self.dbt.disconnectDB()
-        if active_test is not None:
-            print(active_test.get("output_data","{}"))
-            active_test["output_data"] = json.loads(active_test.get("output_data","{}"))
-            active_test["input_data"] = json.loads(active_test.get("input_data","{}"))
-            
-        for c in complete_tests:
-            c["output_data"] = json.loads(c.get("output_data","{}"))
-            c["input_data"] = json.loads(c.get("input_data","{}"))
-            
+
         message = {
             "active_test": active_test,
             "complete_tests":complete_tests
@@ -217,7 +201,7 @@ class TestReqHandler():
         
         active_test["output_data"] = json.loads(active_test.get("output_data","{}"))
         active_test["input_data"] = json.loads(active_test.get("input_data","{}"))
-        print(type(active_test["output_data"]))
+
         message = {
             "active_test": active_test
         }

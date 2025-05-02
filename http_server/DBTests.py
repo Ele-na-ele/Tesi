@@ -16,7 +16,7 @@ class DBTests(DatabaseConnection):
         
         self.interfaces = config['DHCP']['Interfaces']
 
-    # get the list of available tests for a specific device (check by category and device type)
+    # get the list of available tests for a specific device (check by category and device type) (Generic, NOT USED)
     def get_available_tests(self, device_id):
         query = """
             SELECT DISTINCT tt.*
@@ -34,7 +34,7 @@ class DBTests(DatabaseConnection):
         available_tests = [dict(d) for d in res]
         return available_tests
 
-    # Get instanced tests. Only the most recent is returned per test_type
+    # Get instanced tests. Only the most recent is returned per test_type (GENERIC, not used)
     def get_instanced_tests(self, device_id):
         query = """
             SELECT it.*, tt.*
@@ -59,29 +59,83 @@ class DBTests(DatabaseConnection):
             SELECT *
             FROM instanced_tests it
             JOIN test_types tt ON it.test_type = tt.test_type_id
-            WHERE it.device_id = ? AND it.status != 'complete'
+            WHERE it.device_id = ? AND it.status != 'complete' AND it.status != 'failed'
             ORDER BY start_time DESC;
         """
         self.dictionaryCursor(True)
         res = self.executeSql(query, (device_id,))
         active_tests = [dict(d) for d in res]
+        for a in active_tests:
+            a["output_data"] = json.loads(a.get("output_data","{}"))
+            a["input_data"] = json.loads(a.get("input_data","{}"))
+        return active_tests
+    
+    # Get active tests, only one test per type (the most recent by start_time)
+    def get_active_tests_limited(self, device_id):
+        query = """
+            SELECT it.*, tt.*
+            FROM instanced_tests it
+            JOIN test_types tt ON it.test_type = tt.test_type_id
+            WHERE it.device_id = ? AND it.status != 'complete' AND it.status != 'failed'
+            AND it.start_time = (
+                SELECT MAX(it2.start_time)
+                FROM instanced_tests it2
+                WHERE it2.device_id = it.device_id
+                AND it2.test_type = it.test_type
+                AND it2.status != 'complete' AND it2.status != 'failed'
+            );
+        """
+        self.dictionaryCursor(True)
+        res = self.executeSql(query, (device_id,))
+        active_tests = [dict(d) for d in res]
+        for a in active_tests:
+            a["output_data"] = json.loads(a.get("output_data","{}"))
+            a["input_data"] = json.loads(a.get("input_data","{}"))
         return active_tests
 
-    # Get complete tests for that device, sorted by end_time (most recent first)
+
+    # Get all complete tests for that device, sorted by end_time (most recent by end_time first)
     def get_complete_tests(self, device_id): 
         query = """
             SELECT *
             FROM instanced_tests it
             JOIN test_types tt ON it.test_type = tt.test_type_id
-            WHERE it.device_id = ? AND it.status == 'complete'
+            WHERE it.device_id = ? AND (it.status = 'complete' OR it.status = 'failed')
             ORDER BY end_time DESC;
         """
         self.dictionaryCursor(True)
         res = self.executeSql(query, (device_id,))
         complete_tests = [dict(d) for d in res]
+        for c in complete_tests:
+            c["output_data"] = json.loads(c.get("output_data","{}"))
+            c["input_data"] = json.loads(c.get("input_data","{}"))
         return complete_tests
 
-    # Get available tests for that device but that are not active (not in instanced tests with status != complete)
+    # Get complete (complete or failed) tests. Only the most recent (by end_time) is returned per test_type
+    def get_complete_tests_limited(self, device_id):
+        query = """
+            SELECT it.*, tt.*
+            FROM instanced_tests it
+            JOIN test_types tt ON it.test_type = tt.test_type_id
+            WHERE it.device_id = ? AND (it.status = 'complete' OR it.status = 'failed')
+            AND it.start_time = (
+                SELECT MAX(it2.start_time)
+                FROM instanced_tests it2
+                WHERE it2.device_id = it.device_id
+                AND it2.test_type = it.test_type
+                AND (it2.status = 'complete' OR it2.status = 'failed')
+            );
+        """
+        self.dictionaryCursor(True)
+        res = self.executeSql(query, (device_id,))
+        complete_tests = [dict(d) for d in res]
+        for c in complete_tests:
+            c["output_data"] = json.loads(c.get("output_data","{}"))
+            c["input_data"] = json.loads(c.get("input_data","{}"))
+        return complete_tests
+
+    
+    # Get available tests for that device but that are not active or complete/failed
     def get_available_inactive_tests(self,device_id):
         query = """
             SELECT DISTINCT tt.*
@@ -92,7 +146,9 @@ class DBTests(DatabaseConnection):
                 OR at.dev_category = dt.category 
                 OR at.dev_category = 'unknown'
             JOIN Test_types tt ON at.test_type = tt.test_type_id
-            WHERE d.dev_id = ? AND NOT EXISTS ( SELECT 1 FROM instanced_tests it WHERE it.device_id = ? AND it.test_type = tt.test_type_id );
+            WHERE d.dev_id = ? 
+            AND NOT EXISTS ( SELECT 1 FROM instanced_tests it 
+                            WHERE it.device_id = ? AND it.test_type = tt.test_type_id );
         """
         self.dictionaryCursor(True)
         res = self.executeSql(query, (device_id,device_id,))
@@ -113,9 +169,11 @@ class DBTests(DatabaseConnection):
         self.dictionaryCursor(True)
         self.executeSql(query, data)
         active_test = self.cur.fetchone()
-        
         if active_test:
-            return dict(active_test)
+            at = dict(active_test)
+            at["output_data"] = json.loads(at.get("output_data","{}"))
+            at["input_data"] = json.loads(at.get("input_data","{}"))
+            return active_test
         else:
             return None
     
@@ -132,38 +190,11 @@ class DBTests(DatabaseConnection):
         self.dictionaryCursor(True)
         res = self.executeSql(query, data)
         complete_tests = [dict(d) for d in res]
+        for c in complete_tests:
+            c["output_data"] = json.loads(c.get("output_data","{}"))
+            c["input_data"] = json.loads(c.get("input_data","{}"))
         return complete_tests
-    
-    # Get failed tests of a specific type for the device, sorted by end_time (most recent first)
-    def get_failed_tests_by_type(self, device_id, test_type):
-        query = """
-            SELECT *
-            FROM instanced_tests it
-            JOIN test_types tt ON it.test_type = tt.test_type_id
-            WHERE it.device_id = ? AND it.test_type = ? AND it.status = 'failed'
-            ORDER BY end_time DESC;
-        """
-        data = (device_id, test_type,)
-        self.dictionaryCursor(True)
-        res = self.executeSql(query, data)
-        failed_tests = [dict(d) for d in res]
-        return failed_tests
-    
-    # Get failed tests for that device, sorted by end_time (most recent first)
-    def get_failed_tests(self, device_id): 
-        query = """
-            SELECT *
-            FROM instanced_tests it
-            JOIN test_types tt ON it.test_type = tt.test_type_id
-            WHERE it.device_id = ? AND it.status == 'failed'
-            ORDER BY end_time DESC;
-        """
-        self.dictionaryCursor(True)
-        res = self.executeSql(query, (device_id,))
-        failed_tests = [dict(d) for d in res]
-        return failed_tests   
-    
-    
+
     
     # Check if the test is available for the device
     def is_test_available(self, device_id, test_type):
