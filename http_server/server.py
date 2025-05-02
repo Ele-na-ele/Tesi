@@ -191,7 +191,6 @@ def manage_device():
     dev_info = message["dev_info"]
     active_tests = message["active_tests"]
     available_tests = message["available_tests"]
-    failed_tests = message["failed_tests"]
     complete_tests = message["complete_tests"]
     
     
@@ -199,7 +198,6 @@ def manage_device():
                         dev_info=dev_info,
                         active_tests = active_tests,
                         available_tests=available_tests,
-                        failed_tests=failed_tests,
                         complete_tests=complete_tests,
                         )
 
@@ -223,11 +221,9 @@ def manage_test():
     
     active_test = message["active_test"]
     complete_tests = message["complete_tests"]
-    failed_tests = message["failed_tests"]
     return render_template('test_details.html',
                         active_test = active_test,
-                        complete_tests=complete_tests,
-                        failed_tests=failed_tests,
+                        complete_tests=complete_tests
                         )
     
 @app.route('/check_instance', methods=['GET'])

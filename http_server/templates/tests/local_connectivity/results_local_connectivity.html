@@ -1,7 +1,7 @@
 <div class="result-card" style="border: 1px solid #ccc; padding: 20px; border-radius: 10px; width: 100%; max-width: 500px; margin: 0 auto;">
     <h2 style="text-align:center;">Test Results</h2>
 
-    {% set output = completed.output_data | fromjson %} 
+    {% set output = completed.output_data %} 
     {% if output.res.test_result == 'yes' %} <!--TO DO!!! I have to process a json here...--> 
         <div style="text-align: center; color: green;">
             <p style="font-size: 20px;"><strong>Status:</strong> Compliant ✅</p>
