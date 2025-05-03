@@ -21,6 +21,11 @@
     background-color: #f2f2f2;
 }
 
+/* Effetto hover sulle righe */
+#device tr:not(:first-child):hover td {
+    background-color: #f5f5f5;
+}
+
 #devices .table-image {
     text-align: center;
     position: relative;

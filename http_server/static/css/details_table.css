@@ -1,0 +1,108 @@
+.table.scroll {
+    font-family: Arial, Helvetica, sans-serif;
+
+    /* Rimuovi gli spazi tra le celle */
+    margin: auto;
+    /* Centra la tabella */
+    padding: 0px 40px;
+    /* Padding orizzontale */
+    position: relative;
+    /* Posizione relativa per il fadeout */
+
+    border-collapse: collapse;
+
+    border-spacing: 0;
+}
+
+caption {
+
+    font-size: 1rem;
+    /* Dimensione del testo */
+    font-weight: bold;
+    /* Grassetto */
+    color: var(clearmode-text-color);
+    /* Colore del testo */
+    text-align: center;
+    /* Allineamento (center, left, right) */
+    padding: 10px;
+    /* Spaziatura interna */
+    margin-bottom: 5px;
+    /* Spazio sotto il titolo */
+    background-color: rgba(220, 220, 220, 0.7);
+    border-radius: 5px;
+    /* Bordi arrotondati */
+}
+
+/* Stile base del pulsante */
+.table.scroll .btn {
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    /* Transizione fluida */
+}
+
+/* Effetto hover */
+.table.scroll .btn:hover {
+    transform: scale(1.05);
+    /* Ingrandimento del 5% */
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Mantieni la coerenza durante il click */
+.table.scroll .btn:active {
+    transform: scale(0.98);
+    /* Leggera compressione al click */
+}
+
+/* Stile per la prima riga (intestazioni) */
+.table.scroll tr:first-child th {
+
+    padding-top: 1rem;
+    /* Spaziatura superiore aumentata */
+    padding-bottom: 1rem;
+    /* Spaziatura inferiore aumentata */
+
+
+}
+
+/* Stile per le righe normali */
+.table.scroll tr:not(:first-child) td {
+    padding-top: 0.7rem;
+    /* Spaziatura ridotta */
+    padding-bottom: 0.7rem;
+    /* Spaziatura ridotta */
+
+    /* Linea di separazione inferiore */
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    border-collapse: collapse;
+
+}
+
+
+.table {
+
+    position: relative;
+}
+
+
+.scroll {
+    max-height: 520px;
+    overflow-y: auto;
+}
+
+.row {
+
+    display: flex;
+    justify-content: space-around;
+}
+
+.bin {
+    width: 100%;
+
+}
+
+.config {
+    width: 40%;
+    padding: 10px;
+    margin: auto;
+}

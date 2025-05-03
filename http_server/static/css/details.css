@@ -1,0 +1,115 @@
+.device_info {
+    display: flex;
+    /* Abilita il flexbox layout */
+    align-items: center;
+    /* Allinea verticalmente al centro */
+    gap: 1rem;
+    /* Spazio tra immagine e testo */
+    font-size: 1.2rem;
+    /* Dimensione base del testo */
+
+}
+
+.device_info p {
+    font-size: 1.2rem;
+    margin: 0;
+    /* Aggiunto per rimuovere margini predefiniti */
+    display: flex;
+    /* Nuovo: per allineare testo e icona */
+    align-items: center;
+    /* Nuovo: allineamento verticale */
+    gap: 0.3rem;
+    /* Nuovo: spazio tra testo e icona */
+}
+
+.icon_status {
+    height: 1.2rem;
+    width: 1.2rem;
+    vertical-align: middle;
+    /* Aggiunto per migliorare l'allineamento */
+    flex-shrink: 0;
+    /* Previene ridimensionamento indesiderato */
+}
+
+.icon_details {
+    width: 10rem;
+    /* 3 volte la dimensione del testo */
+    height: 10rem;
+    /* Mantieni quadrato (o usa 'auto' per proporzioni originali) */
+    object-fit: contain;
+    /* Adatta l'immagine mantenendo proporzioni */
+    flex-shrink: 0;
+    /* Previene il ridimensionamento dell'icona */
+    padding-left: 40px;
+    /* Spazio a sinistra */
+}
+
+.icon_result {
+    width: 2em;
+    /* Leggermente più grande per migliore visibilità */
+
+    object-fit: contain;
+    display: block;
+    /* Cambiato da inline a block per miglior controllo */
+    margin: 0 auto;
+    /* Centratura orizzontale */
+    vertical-align: middle;
+    /* Allineamento verticale */
+}
+
+.device_info div {
+    display: flex;
+    flex-direction: column;
+
+    /* Spazio tra le righe di testo */
+}
+
+.device_info p {
+    margin: 0;
+    /* Rimuove i margini predefiniti dei paragrafi */
+    line-height: 1.3;
+    /* Altezza di linea leggibile */
+}
+
+/* Stile per le celle dei bottoni */
+td[width="5%"] {
+    padding: 0 0.2rem;
+    /* Padding ridotto orizzontale */
+    box-sizing: border-box;
+}
+
+/* Stile per i bottoni */
+td[width="5%"] .btn {
+    width: 100%;
+    /* Occupa tutto lo spazio disponibile */
+    min-width: 0;
+    /* Permette al testo di adattarsi */
+    padding: 8px 4px;
+    /* Padding verticale maggiore che orizzontale */
+    font-size: 1rem;
+    /* Dimensione del testo leggermente ridotta */
+    white-space: nowrap;
+    /* Testo su singola riga */
+    overflow: hidden;
+    /* Nasconde testo troppo lungo */
+    text-overflow: ellipsis;
+    /* Aggiunge ... se il testo è troncato */
+    box-sizing: border-box;
+    display: block;
+    /* Rende il bottone un blocco */
+    margin: 0 auto;
+    /* Centratura */
+}
+
+.centered h1 {
+    text-align: left;
+    font-size: 2rem;
+    padding-top: 2rem;
+    margin-bottom: 1rem;
+}
+
+.centered h2 {
+    text-align: left;
+    font-size: 1.5rem;
+    padding-top: 2rem;
+}

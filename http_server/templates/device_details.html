@@ -2,20 +2,24 @@
 
 <div class="background">
     <div class="centered">
-        <h2>Device Overview</h2>
+        <h1>Device Overview</h1>
 
-        <link type="text/css" href="/static/css/table.css" rel="stylesheet" />
-        <div class="modal-content" style="margin: 50px auto; max-width: 800px;">
+
+        <link type="text/css" href="/static/css/details.css" rel="stylesheet" />
+        <link type="text/css" href="/static/css/details_table.css" rel="stylesheet" />
+        <div class="modal-content">
             <div class="outline">
-                <h2 style="padding: 0px;"><strong>Name:</strong> {{ dev_info.custom_name }}</h2>
-                <br>
+                <h2><strong>Name:</strong> {{ dev_info.custom_name }}</h2>
 
-                <div style="display: flex; align-items: center; gap: 20px;">
-                    <img class="icon" src="{{ dev_info.icon }}" />
+
+                <div class="device_info">
+                    <img class="icon_details" src="{{ dev_info.icon }}" />
                     <div>
                         <p><strong>Type:</strong> {{ dev_info.type_name }}</p>
                         <p><strong>Vendor:</strong> {{ dev_info.vendor }}</p>
-                        <p><strong>Connected:</strong> {{ 'Yes' if dev_info.connected else 'No' }}</p>
+                        <p><strong>Status:</strong> {{ 'Connected' if dev_info.connected else 'Disconnected' }}
+                            <img src="/static/svg/{{ 'positive' if dev_info.connected else 'negative' }}.svg" />
+                        </p>
                     </div>
                 </div>
 
@@ -27,23 +31,23 @@
                         <caption>Running tests</caption>
                         <tr>
                             <th width="20%">Test Name</th>
-                            <th width="20%">Description</th>
+                            <th width="50%">Description</th>
                             <th width="20%">Start Time</th>
                             <th width="20%">Status</th>
-                            <th width="10%"></th>
+                            <th width="20%"></th>
                         </tr>
 
                         {% for test in active_tests %}
                         <tr>
-                            <td width="20%">{{ test.type_name }}</td>
-                            <td width="20%">{{ test.description }}</td>
-                            <td width="20%">{{ test.start_time }}</td>
-                            <th width="20%">step:{{test.step_number}}</th>
+                            <td width="30%">{{ test.type_name }}</td>
+                            <td width="50%">{{ test.description }}</td>
+                            <td width="20%" style="text-align: center;">{{ test.start_time }}</td>
+                            <td width="20%" style="text-align: center;">step:{{test.step_number}}</td>
                             <td width="20%">
                                 <form action="/manage_test" method="GET">
                                     <input type="hidden" name="device_id" value="{{ dev_info.dev_id }}">
                                     <input type="hidden" name="test_type" value="{{ test.test_type }}">
-                                <button class="btn" onclick="checkStatus('{{ dev_info.dev_id }}')">Check</button>
+                                <button class="btn">Check</button>
                             </form>
                             </td>
                         </tr>
@@ -65,23 +69,24 @@
                         <caption>Completed tests</caption>
                         <tr>
                             <th width="20%">Test Name</th>
-                            <th width="20%">Description</th>
+                            <th width="40%">Description</th>
                             <th width="20%">Last Run</th>
-                            <th width="20%">Result</th>
-                            <th width="10%"></th>
+                            <th width="10%">Result</th>
+                            <th width="5%"></th>
+                            <th width="5%"></th>
                         </tr>
 
                         {% for test in complete_tests %}
 
                         <tr>
                             <td width="20%">{{ test.type_name }}</td>
-                            <td width="20%">{{ test.description }}</td>
-                            <td width="20%"> {{ test.end_time }}</td>
-                            <td width="20%">
-                                non riesco a prendere i risultati dei test
-                                {% if test.result == "passed" %}
-                                <img class="icon_result" src="static/svg/positive.svg" />
-                                {% elif test.result == "fail" %}
+                            <td width="40%">{{ test.description }}</td>
+                            <td width="20%" style="text-align: center;">{{ test.end_time }}</td>
+                            <td width="10%">
+
+                                {% if test.output_data.res.test_result == 'yes' %} <img class="icon_result"
+                                    src="static/svg/positive.svg" />
+                                {% elif test.output_data.res.test_result == 'no' %}
                                 <img class="icon_result" src="static/svg/negative.svg" />
                                 {% else %}
                                 <img class="icon_result" src="static/svg/unknown.svg" />
@@ -91,10 +96,9 @@
                                 <form action="/manage_test" method="GET">
                                     <input type="hidden" name="device_id" value="{{ dev_info.dev_id }}">
                                     <input type="hidden" name="test_type" value="{{ test.test_type }}">
-                                <button class="btn"
-                                    onclick="viewResult('{{ dev_info.id }}', '{{ test.type }}')">View</button>
+                                <button class="btn">View</button>
                                 </form>
-
+                                <br>
                                 <button 
                                 type="button" class="btn" 
                                 onclick="submitStartTest(this)" 
@@ -114,25 +118,23 @@
                 {% if available_tests %}
                 <div class="table scroll">
                     <table id="available_tests">
-                        <caption>Other Tests</caption>
+                        <caption>Available tests</caption>
                         <tr>
                             <th width="20%">Test Name</th>
-                            <th width="20%">Description</th>
+                            <th width="40%">Description</th>
                             <th width="20%">Last Run</th>
-                            <th width="20%">Result</th>
-                            <th width="10%"></th>
+                            <th width="10%">Result</th>
+                            <th width="20%"></th>
                         </tr>
 
                         {% for test in available_tests %}
 
                         <tr>
                             <td width="20%">{{ test.type_name }}</td>
-                            <td width="20%">{{ test.description }}</td>
-                            <td width="20%"> --- </td>
+                            <td width="40%">{{ test.description }}</td>
+                            <td width="20%" style="text-align: center;" > --- </td>
+                            <td width="10%" style="text-align: center;">---</td>
                             <td width="20%">
-                                ---
-                            </td>
-                            <td width="10%">
                                 <button type="button" class="btn" onclick="submitStartTest(this)" data-device-id="{{ dev_info.dev_id }}" 
                                 data-test-type="{{ test.test_type_id }}"> Start </button>
                             </td>
@@ -141,7 +143,6 @@
                     </table>
                 </div>
                 {% endif %}
-
             </div>
         </div>
     </div>
