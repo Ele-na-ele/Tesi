@@ -4,6 +4,7 @@ import os
 import subprocess
 import traceback
 import shutil  # Import necessario per sovrascrivere il file originale
+import datetime
 
 import psutil
 import pyshark
@@ -196,7 +197,7 @@ def check_smartphone_connectivity(test_info):
 
 
         dbt.update_test_info(instance_id=instance_id, status=next_status, step_number=next_step_number,
-                         input_data=next_input_data, output_data=next_output_data)
+                         input_data=next_input_data, output_data=next_output_data, start_time=str(datetime.datetime.now()))
         dbt.disconnectDB()
 
     except Exception as e:
@@ -353,30 +354,31 @@ def stop_and_analyze(test_info):
         next_status = "complete"
         next_step_number = next_step_number + 1
         next_output_data = dict()
-        next_output_data["res"]=test_result
+        next_output_data["res"]=test_result 
+
+           #remove analyzed pcap
+        if os.path.exists(pcap_name):
+            try:
+                os.remove(pcap_name)
+                print(f"PCAP file {pcap_name} has been removed successfully.")
+            except Exception as e:
+                print(f"Failed to remove PCAP file {pcap_name}: {e}")
+        else:
+            print(f"PCAP file {pcap_name} does not exist, so cannot be removed.")
 
         # update the test status in the database
         dbt.update_test_info(instance_id=instance_id, status=next_status, step_number=next_step_number,
-                             input_data=next_input_data, output_data=next_output_data)
+                             input_data=next_input_data, output_data=next_output_data, end_time=str(datetime.datetime.now()))
         dbt.disconnectDB()
+
+
+        
     except Exception as e:
         dbt.update_test_info(instance_id=instance_id, status="failed", step_number=next_step_number-1,
                          input_data="", output_data="")
         dbt.disconnectDB()
         print("Generic error in Step 2 of Local Connectivity Test:")
         traceback.print_exc()
+   
+
     print("Step 2 of Local Connectivity: Finished")
-
-    #remove analyzed pcap
-    
-    if os.path.exists(pcap_name):
-        try:
-            os.remove(pcap_name)
-            print(f"PCAP file {pcap_name} has been removed successfully.")
-        except Exception as e:
-            print(f"Failed to remove PCAP file {pcap_name}: {e}")
-    else:
-        print(f"PCAP file {pcap_name} does not exist, so cannot be removed.")
-
-    return
-

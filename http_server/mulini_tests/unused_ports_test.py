@@ -6,6 +6,7 @@ import json
 import time
 from DBDevices import DBDevices
 from DBTests import DBTests
+import datetime
 
 config_file = "/opt/mulini/config.ini"
 config = configparser.ConfigParser()
@@ -17,11 +18,84 @@ data_dir = config["DATA"]["DataDirectory"]
 # Compile regular expressions once
 etc_re = re.compile(r"ETC: .*?\(([\d:]+) remaining\)")
 port_re = re.compile(r"(\d+)/(\w+)\s+(open(?:\|filtered)?)")
-   
+
+def filter_pairs_by_port(list1, list2):
+    """
+    Returns the list of pairs from list1 such that the port does not appear in any pair in list2.
+
+    Args:
+    list1 (list of tuples): Each tuple is (protocol, port).
+    list2 (list of tuples): Each tuple is (protocol, port).
+
+    Returns:
+    list of tuples: Filtered list from list1.
+    """
+    # Extract all ports from list2
+    ports_in_list2 = {port for _, port in list2}
+    
+    # Filter list1 based on whether port is NOT in ports_in_list2
+    filtered_list = [pair for pair in list1 if pair[1] not in ports_in_list2]
+
+    return filtered_list
 
 
-def parse_remaining_time(line):
-    """Extract remaining time from a line and return it in seconds."""
+def find_used_ports(pcap_files):
+    used_ports = set()
+
+    # Check if the list of PCAP files is empty
+    if not pcap_files:
+        print("[INFO] No PCAP files provided.")
+        return []
+
+    print(f"[INFO] Found {len(pcap_files)} PCAP files to analyze.")
+
+    # Iterate over each PCAP file
+    for i, pcap_path in enumerate(pcap_files, 1):
+        print(f"[{i}/{len(pcap_files)}] Analyzing {pcap_path}")
+
+        # Build the tshark command to filter external SYN packets or UDP traffic
+        command = [
+            "tshark", "-r", pcap_path,
+            "-Y", "!(ip.src >= 10.0.0.0 && ip.src <= 10.255.255.255) && "
+                  "!(ip.src >= 172.16.0.0 && ip.src <= 172.31.255.255) && "
+                  "!(ip.src >= 192.168.0.0 && ip.src <= 192.168.255.255) && "
+                  "!(ip.dst >= 10.0.0.0 && ip.dst <= 10.255.255.255) && "
+                  "!(ip.dst >= 172.16.0.0 && ip.dst <= 172.31.255.255) && "
+                  "!(ip.dst >= 192.168.0.0 && ip.dst <= 192.168.255.255) && "
+                  "((tcp.flags.syn == 1 && tcp.flags.ack == 0) || udp)",
+            "-T", "fields",
+            "-e", "tcp.dstport",
+            "-e", "udp.dstport"
+        ]
+
+        try:
+            # Run the command and capture the output
+            result = subprocess.run(command, capture_output=True, text=True, check=True)
+            lines = result.stdout.splitlines()
+
+            # Extract destination ports from each line
+            for line in lines:
+                ports = line.split("\t")
+                if len(ports) >= 1 and ports[0].isdigit():
+                    used_ports.add(('tcp', int(ports[0])))
+                if len(ports) >= 2 and ports[1].isdigit():
+                    used_ports.add(('udp', int(ports[1])))
+
+        except subprocess.CalledProcessError as e:
+            print(f"[ERROR] tshark failed on {pcap_path}: {e}. No ports found.")
+
+    # Return the list of ports as sorted tuples, sorted by port number
+    return sorted(used_ports, key=lambda x: x[1])
+
+
+
+
+scan_type_re = re.compile(r"\[(\d+)\s*(UDP)?\s*ports\]")
+def parse_remaining_time_and_protocol(line):
+    """Extract remaining time and scan type (TCP/UDP) from a line."""
+    remaining_seconds = None
+    protocol = "TCP"  # Default to TCP unless stated otherwise
+
     match = etc_re.search(line)
     if match:
         time_str = match.group(1)  # e.g., "0:01:22"
@@ -32,8 +106,20 @@ def parse_remaining_time(line):
             h, m, s = 0, *parts
         else:
             h, m, s = 0, 0, parts[0]
-        return h * 3600 + m * 60 + s
+        remaining_seconds = h * 3600 + m * 60 + s
+
+    scan_match = scan_type_re.search(line)
+    if scan_match:
+        if scan_match.group(2):  # If "UDP" is captured
+            protocol = "UDP"
+
+    if remaining_seconds is not None:
+        return remaining_seconds, protocol
+
     return None
+
+
+
 
 def parse_port_info(line):
     """Extract (port, protocol) if the port is open or open|filtered."""
@@ -41,7 +127,7 @@ def parse_port_info(line):
     if match:
         port = int(match.group(1))
         protocol = match.group(2)
-        return (port, protocol)
+        return (str(protocol), str(port))
     return None
 
 def exec(test_info):
@@ -88,7 +174,7 @@ def get_test_parameters(test_info):
 
 
         dbt.update_test_info(instance_id=instance_id, status=next_status, step_number=next_step_number,
-                         input_data=next_input_data, output_data=next_output_data)
+                         input_data=next_input_data, output_data=next_output_data, start_time=str(datetime.datetime.now()))
         dbt.disconnectDB()
 
     except Exception as e:
@@ -146,10 +232,11 @@ def port_scanning(test_info):
             print(line)
 
             # Check for remaining time
-            new_remaining = parse_remaining_time(line)
+            new_remaining, protocol = parse_remaining_time_and_protocol(line)
             if new_remaining is not None:
                 remaining_seconds = new_remaining
                 next_output_data["eta"]=remaining_seconds
+                next_output_data["scan_type"]=protocol
                 dbt.update_test_info(instance_id=instance_id, output_data=next_output_data)
                 print(f"Remaining time (seconds): {remaining_seconds}")
 
@@ -208,7 +295,7 @@ def traffic_capture(test_info):
 
         device_ip = dev_info['ip'] 
         open_ports=input_data["open_ports"]
-        tshark_time=input_data["user_data"]["user_data"]["tshark_time"]
+        tshark_time=input_data["user_data"]["tshark_time"]
         device_interface = dev_info['interface']
         pcap_name = f"{data_dir}/test_{test_type}_{dev_id}_{instance_id}.pcap"
 
@@ -233,7 +320,7 @@ def traffic_capture(test_info):
         start_time = time.time()
         
         # Run countdown and monitor tshark process simultaneously
-        while time.time() - start_time < tshark_time:
+        while time.time() - start_time < tshark_time +10:
             # Check if tshark has finished
             return_code = tshark_proc.poll()
             if return_code is not None:
@@ -264,9 +351,7 @@ def traffic_capture(test_info):
         dbt.update_test_info(instance_id=instance_id, status="pending", step_number=next_step_number,
                              input_data=next_input_data, output_data=next_output_data)
         dbt.disconnectDB()
-        
-        
-   
+            
     except Exception as e:
         dbt.update_test_info(instance_id=instance_id, status="failed", step_number=next_step_number-1,
                          input_data="", output_data="")
@@ -274,13 +359,58 @@ def traffic_capture(test_info):
         print("Generic error in Step 1 of Unused_Port Test:")
         traceback.print_exc()
     print("Step 2 of Unused_Ports: Finished")
-    return
+  
 
 def analyze_ports(test_info):
     """
-           TODO
+           Find used ports on pcap and compare them with open ports
     """
-    print("ANALYZE:TODO")
-    input_data = json.loads(test_info["input_data"])
-    print(input_data)
-    return
+
+    try:
+        dbt = DBTests()
+        dbt.connectDB(db_file)
+        step_number = test_info["step_number"]
+        instance_id = test_info["instance_id"]
+        status = test_info["status"]
+        input_data = json.loads(test_info["input_data"])
+
+        next_step_number = step_number
+        next_input_data = {}
+          
+        print("Open ports:")
+        open_ports=input_data["open_ports"]
+        print(open_ports)
+    
+
+        pcap_file=input_data["pcap_file"]
+        used_ports=find_used_ports([pcap_file])
+
+        print("Used ports:")
+        print(used_ports)
+
+      
+        
+        filtered_ports=filter_pairs_by_port(open_ports,used_ports)
+        
+        test_result = {"test_result": "no"} 
+        if(len(filtered_ports) > 0):
+            test_result = {"test_result": "yes", "unused_ports": filtered_ports} 
+            print("Unused ports:")
+            print(filtered_ports)
+        
+        next_output_data={}
+        next_output_data["res"]=test_result
+
+                # update the test status in the database
+        dbt.update_test_info(instance_id=instance_id, status="complete", step_number=next_step_number,
+                             input_data=next_input_data, output_data=next_output_data, end_time=str(datetime.datetime.now()))
+        dbt.disconnectDB()
+            
+
+    except Exception as e:
+        dbt.update_test_info(instance_id=instance_id, status="failed", step_number=next_step_number-1,
+                         input_data="", output_data="")
+        dbt.disconnectDB()
+        print("Generic error in Step 3 of Unused_Port Test:")
+        traceback.print_exc()
+    print("Step 3 of Unused_Ports: Finished")
