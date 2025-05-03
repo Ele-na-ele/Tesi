@@ -3,7 +3,6 @@ import json
 import os
 import subprocess
 import traceback
-import signal
 import shutil  # Import necessario per sovrascrivere il file originale
 
 import psutil
@@ -352,7 +351,7 @@ def stop_and_analyze(test_info):
         test_result = analyze_pcap(pcap_file=pcap_name)
 
         next_status = "complete"
-        next_step_number = next_step_number + 1;
+        next_step_number = next_step_number + 1
         next_output_data = dict()
         next_output_data["res"]=test_result
 
@@ -367,5 +366,17 @@ def stop_and_analyze(test_info):
         print("Generic error in Step 2 of Local Connectivity Test:")
         traceback.print_exc()
     print("Step 2 of Local Connectivity: Finished")
+
+    #remove analyzed pcap
+    
+    if os.path.exists(pcap_name):
+        try:
+            os.remove(pcap_name)
+            print(f"PCAP file {pcap_name} has been removed successfully.")
+        except Exception as e:
+            print(f"Failed to remove PCAP file {pcap_name}: {e}")
+    else:
+        print(f"PCAP file {pcap_name} does not exist, so cannot be removed.")
+
     return
 
