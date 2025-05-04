@@ -213,28 +213,17 @@ class DBTests(DatabaseConnection):
         self.executeSql(query, (device_id, test_type, status, input_data))
         
     # Update the test information in the instanced_tests table
-    def update_test_info(self, instance_id, status=None, step_number=None, result=None,input_data=None,output_data = None):
+    def update_test_info(self, instance_id, status=None, step_number=None, result=None,input_data=None,output_data = None,start_time=None, end_time=None):
         # Dynamically build the query based on non-None parameters
         fields = []
         values = []
         
-        if status is not None:
-            fields.append("status = ?")
-            values.append(status)
-        if step_number is not None:
-            fields.append("step_number = ?")
-            values.append(step_number)
-        if result is not None:
-            fields.append("result = ?")
-            values.append(result)
-            
         if input_data is not None:
             fields.append("input_data = ?")
             if isinstance(input_data, dict):
                 # Convert the dictionary to a JSON string
                 input_data = json.dumps(input_data)
-            values.append(input_data)
-            
+                
         if output_data is not None:
             fields.append("output_data = ?")
             if isinstance(output_data, dict):
@@ -242,6 +231,24 @@ class DBTests(DatabaseConnection):
                 output_data = json.dumps(output_data)
             values.append(output_data)
 
+        updates = {
+            "status": status,
+            "step_number": step_number,
+            "result": result,
+            "input_data": input_data,
+            "output_data": output_data,
+            "start_time": start_time,
+            "end_time": end_time
+        }
+    
+        for field, value in updates.items():
+            if value is not None:
+                if value == "NULL":
+                    fields.append(f"{field} = NULL")
+                else:
+                    fields.append(f"{field} = ?")
+                    values.append(value)
+        
         # Ensure there is something to update
         if not fields:
             return
@@ -253,6 +260,12 @@ class DBTests(DatabaseConnection):
         """
         values.append(instance_id)
         self.executeSql(query, tuple(values))
+    
+            
+        
+    
+    
+    
     
     # get data for instanced test, given its instance id or (device_id and test_type)
     def get_test_info(self, instance_id = None, device_id = None, test_type = None):
