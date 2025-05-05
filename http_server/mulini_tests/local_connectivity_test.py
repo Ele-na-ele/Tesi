@@ -171,35 +171,37 @@ def check_smartphone_connectivity(test_info):
     Ask user for connecting the smartphone to the same network
     """
     print("Step 0 of Local Connectivity: Started")
+
     try:    
         dbt = DBTests()
         dbt.connectDB(db_file)
-
+        
         step_number = test_info["step_number"]
         instance_id = test_info["instance_id"]
         status = test_info["status"]
-
+        
         next_step_number = step_number + 1
         next_status = "waiting"
         next_input_data = {}
-
+        
         # get the device interface and ip address
         dev_id = test_info["device_id"]
+        
         dbd = DBDevices()
         dbd.connectDB(db_file)
         dev_info = dbd.get_device_info(device_id=dev_id)
         dbd.disconnectDB()
-
+        
         device_interface = dev_info['interface']
 
         next_output_data = {"return_code": "success", "step_number": next_step_number, "step_results": {},
                             "output_for_user": {}}
 
-
+        
         dbt.update_test_info(instance_id=instance_id, status=next_status, step_number=next_step_number,
-                         input_data=next_input_data, output_data=next_output_data, start_time=str(datetime.datetime.now()))
-        dbt.disconnectDB()
+                         input_data=next_input_data, output_data=next_output_data,start_time=str(datetime.datetime.now()))
 
+        dbt.disconnectDB()
     except Exception as e:
         dbt.update_test_info(instance_id=instance_id, status="failed", step_number=next_step_number-1,
                          input_data="", output_data="")

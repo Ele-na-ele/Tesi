@@ -223,7 +223,7 @@ class DBTests(DatabaseConnection):
             if isinstance(input_data, dict):
                 # Convert the dictionary to a JSON string
                 input_data = json.dumps(input_data)
-                
+            values.append(input_data)
         if output_data is not None:
             fields.append("output_data = ?")
             if isinstance(output_data, dict):
@@ -253,6 +253,7 @@ class DBTests(DatabaseConnection):
         if not fields:
             return
         
+        print("HERE: ",fields)
         query = f"""
             UPDATE instanced_tests
             SET {', '.join(fields)}
@@ -261,7 +262,7 @@ class DBTests(DatabaseConnection):
         values.append(instance_id)
         self.executeSql(query, tuple(values))
     
-            
+        
         
     
     
