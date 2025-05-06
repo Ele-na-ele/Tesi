@@ -34,7 +34,7 @@ class TestReqHandler():
         
         # Then check in the db that the test is not already running (if completed maybe you want to run it again)
         test_info = self.dbt.get_test_info(device_id = device_id, test_type = test_type)
-        if test_info is not None and test_info["status"] != "complete":
+        if test_info is not None and test_info["status"] not in ["failed","complete"]:
             self.dbt.disconnectDB()
             return False, "Test already running"
 
