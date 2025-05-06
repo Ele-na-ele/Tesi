@@ -377,7 +377,7 @@ def stop_and_analyze(test_info):
         
     except Exception as e:
         dbt.update_test_info(instance_id=instance_id, status="failed", step_number=next_step_number-1,
-                         input_data="", output_data="")
+                         input_data={}, output_data={})
         dbt.disconnectDB()
         print("Generic error in Step 2 of Local Connectivity Test:")
         traceback.print_exc()

@@ -83,11 +83,14 @@
                             <td width="40%">{{ test.description }}</td>
                             <td width="20%" style="text-align: center;">{{ test.end_time }}</td>
                             <td width="10%">
-
+                                {% if 'res' in test.output_data and 'test_result' in test.output_data.res %}
                                 {% if test.output_data.res.test_result == 'yes' %} <img class="icon_result"
                                     src="static/svg/positive.svg" />
                                 {% elif test.output_data.res.test_result == 'no' %}
                                 <img class="icon_result" src="static/svg/negative.svg" />
+                                {% else %}
+                                <img class="icon_result" src="static/svg/unknown.svg" />
+                                {% endif %}
                                 {% else %}
                                 <img class="icon_result" src="static/svg/unknown.svg" />
                                 {% endif %}

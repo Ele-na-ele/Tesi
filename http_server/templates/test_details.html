@@ -25,14 +25,13 @@
    <div id="instanced_test">
     {% include 'instanced_test.html' %}
     </div>
-    {% endif %}
-
 
     <script>
-        function pollTestStatus() {
+        function pollTestStatus(forward = false) {
+            const statusText = document.getElementById("statusText");
+            if(statusText && !forward && (statusText.textContent.trim() === "waiting" || statusText.textContent.trim() === "complete" || statusText.textContent.trim() === "failed")) return;
             const instanceID = {{ active_test.instance_id }};
             const url = `/check_instance?instance_id=${instanceID}`;
-
             fetch(url)
                 .then(response => {
                     if (!response.ok) {
@@ -41,10 +40,11 @@
                     return response.text(); 
                 })
                 .then(html => {
+                    console.log(html);
                     document.getElementById("instanced_test").innerHTML = html;
                 })
                 .catch(error => {
-                    console.error("Errore durante il polling:", error);
+                    console.error("Error during polling:", error);
                     // TODO: handle error!
                 });
         }
@@ -70,7 +70,7 @@ fetch("/exec_test", {
 .then(async (response) => {
     if (response.ok) {
         const data = await response.json();
-        pollTestStatus(); // TO TEST
+        pollTestStatus(true); // TO TEST
     } else {
         const err = await response.json();
         console.error("Server error:", err.message || "Unknown error");
@@ -82,7 +82,35 @@ fetch("/exec_test", {
     // TODO: Show network error to user
 });
 }
+
+//To start the first polling
+document.addEventListener("DOMContentLoaded", function () {
+console.log("FIrst polling");
+pollTestStatus();});
+
+document.addEventListener("DOMContentLoaded", function () {
+    const targetNode = document.getElementById('instanced_test');
+
+    const observer = new MutationObserver(function (mutationsList, observer) {
+        setTimeout(() => {
+            pollTestStatus(); 
+        }, 1000); // 1000ms = 1 second
+    });
+
+    const config = { childList: true, subtree: true };
+
+    if (targetNode) {
+        observer.observe(targetNode, config);
+    }
+});
+
+
+
 </script>
+
+
+
+    {% endif %}
 
 
     {% if complete_tests and complete_tests|length > 0 %}
