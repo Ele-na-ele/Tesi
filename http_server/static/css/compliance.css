@@ -1,0 +1,197 @@
+.sezione-switch {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    max-width: 100%;
+    ;
+    margin: 25px;
+    padding: 18px;
+    border: 1px solid #e1e1e1;
+    border-radius: 10px;
+    background-color: #fafafa;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+
+
+.switch {
+    position: absolute;
+    left: 0;
+    width: 50px;
+    height: 28px;
+
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: .4s;
+    border-radius: 34px;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 26px;
+    width: 26px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+}
+
+input:checked+.slider {
+    background-color: #2196F3;
+}
+
+input:checked+.slider:before {
+    transform: translateX(26px);
+}
+
+.compliance-title p {
+
+    margin-top: 1rem;
+    ;
+    font-size: 1rem;
+    /* Dimensione del testo */
+    font-weight: bold;
+    /* Grassetto */
+    color: var(clearmode-text-color);
+    /* Colore del testo */
+    text-align: center;
+    /* Allineamento (center, left, right) */
+    padding: 10px;
+    /* Spaziatura interna */
+    margin-bottom: 1rem:;
+    /* Spazio sotto il titolo */
+    background-color: rgba(220, 220, 220, 0.7);
+    border-radius: 5px;
+    /* Bordi arrotondati */
+}
+
+.compliance-settings>* {
+    margin-left: 50px;
+}
+
+.nome-sezione {
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+    margin-left: 10px;
+
+}
+
+.riga-superiore {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    position: relative;
+    padding-left: 10px;
+    /* Spazio per lo switch + margine */
+}
+
+.elenco {
+    margin-left: 82px;
+    /* Allineato con il nome (50px switch + 12px margin) */
+    font-size: 14px;
+    color: #666;
+    line-height: 1.4;
+    padding-left: 15px;
+    border-left: 2px solid #ddd;
+}
+
+.elenco ul {
+    margin: 5px 0;
+    padding-left: 20px;
+}
+
+.elenco li {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-bottom: 3px;
+    list-style-type: none;
+    /* Disabilita punti nativi */
+    position: relative;
+    padding-left: 1rem;
+    /* Spazio per il punto personalizzato */
+}
+
+.elenco li::before {
+    content: "•";
+    position: absolute;
+    left: 0;
+}
+
+
+/* stile toggle */
+.toggle-container {
+    margin-left: 8px;
+
+    cursor: pointer;
+    display: inline-block;
+    /* Adatta la larghezza al contenuto */
+}
+
+.toggle-header {
+    display: flex;
+    /* Allinea orizzontalmente */
+    align-items: center;
+    /* Centra verticalmente */
+    gap: 8px;
+    /* Spazio tra freccia e testo */
+}
+
+.arrow {
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-top: 10px solid #333;
+    /* Colore freccetta */
+    transition: transform 0.3s ease;
+    margin-bottom: 5px;
+    /* Spazio tra freccetta e testo */
+}
+
+.arrow.down {
+    transform: rotate(0deg);
+}
+
+.arrow.up {
+    transform: rotate(180deg);
+}
+
+.hidden-content {
+    display: none;
+    margin-top: 8px;
+    padding: 10px;
+    background: #f5f5f5;
+    border-radius: 4px;
+}
+
+/* bottne */
+.btn-all {
+    background-color: var(--accent-color);
+    border-radius: 4px;
+    float: right;
+    margin-left: auto;
+    margin-right: 0;
+    border: none;
+    color: white;
+    padding: 10px 20px;
+    text-align: center;
+    text-decoration: none;
+    font-size: 16px;
+    cursor: pointer;
+}
