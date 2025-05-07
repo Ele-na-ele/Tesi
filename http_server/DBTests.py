@@ -112,6 +112,7 @@ class DBTests(DatabaseConnection):
         return complete_tests
 
     # Get complete (complete or failed) tests. Only the most recent (by end_time) is returned per test_type
+    # Esclude tests that are already running
     def get_complete_tests_limited(self, device_id):
         query = """
             SELECT it.*, tt.*
@@ -124,7 +125,11 @@ class DBTests(DatabaseConnection):
                 WHERE it2.device_id = it.device_id
                 AND it2.test_type = it.test_type
                 AND (it2.status = 'complete' OR it2.status = 'failed')
-            );
+            )
+            AND NOT EXISTS ( SELECT 1 FROM instanced_tests it3
+                            WHERE it3.device_id = it.device_id 
+                            AND it3.test_type = it.test_type 
+                            AND it3.status != 'complete' AND it3.status != 'failed' );
         """
         self.dictionaryCursor(True)
         res = self.executeSql(query, (device_id,))
