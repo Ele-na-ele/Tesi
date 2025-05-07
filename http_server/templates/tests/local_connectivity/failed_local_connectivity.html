@@ -1,0 +1,8 @@
+<!--TO DEFINE WITH VINCENZO-->
+{% if active_test.step_number == 1 %}
+<p class="failure-message">Issues with Step 1</p>
+{% elif active_test.step_number == 2 %}
+<p class="failure-message">Issues with Step 2</p>
+{% else %}
+<p class="failure-message">An unexpected error occurred during step {{ completed.step_number }}.</p>
+{% endif %}

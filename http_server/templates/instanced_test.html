@@ -22,17 +22,6 @@
 
 {% include "tests/" ~ active_test.test_type_id ~ "/" ~ active_test.test_type_id ~ ".html" %}
 
-{% elif active_test.status == "complete" %}
-{% set last_res_shown = true %}
-{% set completed = active_test %} 
-<div id="completed_test">
-    {% include 'completed_test.html' %}
-</div>
-{% elif active_test.status == "failed" %}
-{% set last_res_shown = true %}
-<div id="failed_test">
-    <p>TODO: ESTABLISH A TEMPLATE FOR THIS TEST </p>
-</div>
 {% else %}
 <div id="error">
 <p>ERROR: unrecognized state </p>

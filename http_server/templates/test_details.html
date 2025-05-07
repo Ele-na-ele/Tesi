@@ -15,13 +15,14 @@
 
 {% else %}
 <div style="text-align: center; padding: 30px;"> <!--TODO: TO DEFINE A BETTER INTERFACE FOR THIS ERROR-->
-    <p style="font-size: 18px; color: #666;">There is nothing to show for this test.<br>Please start it from the previous page.</p>
+    <p style="font-size: 18px; color: #666;">There is nothing to show for this test.<br>Please go to the previous page.</p>
 </div>
     {% endif %}
 
-    {% set last_res_shown = false %} <!--NOT WORKING -->
+    {% set active = false %}
 
    {% if  active_test %}
+   {% set active = true %}
    <div id="instanced_test">
     {% include 'instanced_test.html' %}
     </div>
@@ -29,7 +30,17 @@
     <script>
         function pollTestStatus(forward = false) {
             const statusText = document.getElementById("statusText");
-            if(statusText && !forward && (statusText.textContent.trim() === "waiting" || statusText.textContent.trim() === "complete" || statusText.textContent.trim() === "failed")) return;
+            if (statusText.textContent.trim() === "complete" || statusText.textContent.trim() === "failed") {
+                const deviceId = "{{ active_test.device_id }}"
+                const testType = "{{ active_test.test_type }}";
+                if (deviceId && testType) {
+                    window.location.href = `/manage_test?device_id=${deviceId}&test_type=${testType}`;
+                }
+                else{
+                    console.log("ISSUE WITH PARAMS"); 
+                }
+            }
+            if(statusText && !forward && statusText.textContent.trim() === "waiting") return;
             const instanceID = {{ active_test.instance_id }};
             const url = `/check_instance?instance_id=${instanceID}`;
             fetch(url)
@@ -37,7 +48,7 @@
                     if (!response.ok) {
                         throw new Error("Network response was not ok");
                     }
-                    return response.text(); 
+                    return response.text();    
                 })
                 .then(html => {
                     console.log(html);
@@ -114,14 +125,48 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     {% if complete_tests and complete_tests|length > 0 %}
-    {% if last_res_shown == false %}
+    {% set start_index = 1 %}
+    {% if active == false %}
+    {% set start_index = 0 %}
     {% set completed = complete_tests[0] %} 
     <div id="completed_test">
         {% include 'completed_test.html' %}
     </div>
     {% endif %}
+    {% set sliced_complete_tests = complete_tests[start_index:] %}
     <div id="previous_completed_tests">
-        <p>TODO: SHOW THE PREVIOUS INSTANCES HERE -- STARTING FROM INDEX 1... WITH A SIMPLE TABLE </p>
+        <div class="table scroll">
+            <table id="previous_run">
+                <caption>Previous run</caption>
+                <tr>
+                    <th width="30%">Start Time</th>
+                    <th width="30%">End Time</th>
+                    <th width="20">Result</th>
+                    <th width="10%">BUTTON?</th> <!--botton to open a dropdown-->
+                    <th width="10%">BUTTON?</th> <!--botton to delete-->
+                </tr>
+        {% for test in sliced_complete_tests %}
+        <tr>
+        <td width="30%">{{ test.start_time }}</td>
+        <td width="30%">{{ test.end_time }}</td>
+        <td width="20">
+            {% if 'res' in test.output_data and 'test_result' in test.output_data.res %}
+            {% if test.output_data.res.test_result == 'yes' %} <img class="icon_result"
+                src="static/svg/positive.svg" />
+            {% elif test.output_data.res.test_result == 'no' %}
+            <img class="icon_result" src="static/svg/negative.svg" />
+            {% else %}
+            <img class="icon_result" src="static/svg/unknown.svg" />
+            {% endif %}
+            {% else %}
+            <img class="icon_result" src="static/svg/unknown.svg" />
+            {% endif %}
+        </td>
+        <td width="10%"></td> <!--botton to open a dropdown-->
+        <td width="10%"></td> <!--botton to delete-->
+        </tr>
+        {% endfor %}
+    </table>
     </div>
     {% endif %}
        
@@ -129,12 +174,11 @@ document.addEventListener("DOMContentLoaded", function () {
 </div>
         </div>
     </div>
+</div>
+</div>
 
-
-<!--TO INSERT THE TABLE OF PREVIOUS INSTANCES--> <!--NEXT ONE TO IMPLEMENT...-->
-
-</body>
 {% include 'footer.html' %}
+</body>
 </html>
 
 <script type="text/javascript" src="static/js/table.js"></script>

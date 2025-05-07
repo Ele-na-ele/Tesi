@@ -1,5 +1,17 @@
 
-{% include "tests/" ~ completed.test_type_id ~ "/results_" ~ completed.test_type_id ~ ".html" %}
+<h2>Last Result</h2>
+<br>
 <div id="time_info">
-    <p style="margin-top: 20px; font-size: 14px; color: #666;">Test un started at: {{ completed.start_time }} and finished at {{ completed.end_time }}</p>
+    <p>Test started at: {{ completed.start_time }} and finished at {{ completed.end_time }}</p>
 </div>
+{% if completed.status == "complete" %}
+{% include "tests/" ~ completed.test_type_id ~ "/results_" ~ completed.test_type_id ~ ".html" %}
+{% elif completed.status == "failed" %}
+{% include "tests/utils/showing_failed_test.html" %}
+{% else %}
+<div id="error">
+<p>ERROR: unrecognized state </p>
+</div>
+{% endif %}
+<br>
+<br>
