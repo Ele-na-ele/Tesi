@@ -20,11 +20,10 @@
 
     <div class="navbar">
         <ul>
-            <li><a {% if 'index' in request.path or request.path=='/' %} class="active" {% endif %} href="/">Home</a>
-            </li>
+            <li><a {% if 'index' in request.path or request.path=='/' %} class="active" {% endif %} href="/">Home</a></li>
+            <li><a {% if 'regulations' in request.path %} class="active" {% endif %} href="/regulations">Regulations</a></li>
             <li><a {% if 'settings' in request.path %} class="active" {% endif %} href="/settings">Settings</a></li>
-            <li><a {% if 'about' in request.path %} class="active" {% endif %} href="/about">About</a></li>
-            <li><a {% if 'advanced' in request.path %} class="active" {% endif %}href="/advanced">Advanced</a></li>
+            <li><a {% if 'about' in request.path %} class="active" {% endif %}href="/about">About</a></li>
         </ul>
     </div>
 </div>

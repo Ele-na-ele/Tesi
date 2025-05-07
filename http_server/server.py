@@ -50,10 +50,16 @@ def about():
 def advanced():
     return render_template('advanced.html')
 
-# device page
+# compliance page
 @app.route('/compliance', methods=['GET', 'POST'])
 def compliance():
     return render_template('compliance.html')
+
+# regulations page
+@app.route('/regulations', methods=['GET', 'POST'])
+def regulations():
+    return render_template('regulations.html')
+
 
 #function to ask for instanced tests
 @app.route('/get_device_info', methods=['POST'])

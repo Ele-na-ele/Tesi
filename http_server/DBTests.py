@@ -183,7 +183,7 @@ class DBTests(DatabaseConnection):
             SELECT *
             FROM instanced_tests it
             JOIN test_types tt ON it.test_type = tt.test_type_id
-            WHERE it.device_id = ? AND it.test_type = ? AND it.status = 'complete'
+            WHERE it.device_id = ? AND it.test_type = ? AND (it.status = 'complete' OR it.status = 'failed')
             ORDER BY end_time DESC;
         """
         data = (device_id, test_type,)
