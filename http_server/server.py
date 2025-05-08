@@ -73,9 +73,7 @@ def get_device_info():
     if not device_id:
         return {"error": "device_id is required"}, 400
 
-    dbdevices.connectDB(db_file)
     success, message = test_req_handler.handle_get_available_tests(device_id)
-    dbdevices.disconnectDB()
     if not success:
         return {"error": message}, 400
     
@@ -259,6 +257,32 @@ def check_instance():
                         active_test = active_test
                         )
     
+# function to handle the delete of the device
+# TODO: remove all reference also in instanced tests and available tests
+# TODO: if tests active, take countermeasures
+@app.route('/delete_device', methods=['POST'])
+def delete_device():
+    if request.is_json:
+        req_data = request.get_json()
+    else:
+        req_data = request.form
+        
+    device_id = req_data.get('device_id', None)
+    if device_id is None:
+        return {"error":"You need to specify a device"}, 400
+
+    dbdevices.connectDB(db_file)
+    device_info = dbdevices.get_device_info(device_id)
+    if not device_info:
+        dbdevices.disconnectDB()
+        return {"error":"Device not found"}, 400
+    
+    success, message = dbdevices.delete_device(device_id)
+    dbdevices.disconnectDB()
+    if not success:
+        return {"error": message}, 400
+    
+    return {"result":"success"}, 200
 
 def init_server():
     pass

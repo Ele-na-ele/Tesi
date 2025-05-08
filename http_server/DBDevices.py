@@ -80,8 +80,6 @@ class DBDevices(DatabaseConnection):
             device_list.append(d)
         return device_list
 
-    
-
     #delete device
     def delete_device(self, device_id):
         sqlString = """ 
