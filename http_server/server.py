@@ -142,10 +142,8 @@ def start_new_test():
         return {"error": message}, 400
     return {"result":message}, 200
 
-#function to start new test
-# Parameters: 
-#   instance_id or (device_id,test_type)
-#   step_number
+#function to exec test stpes for a device.
+# requires device_id and test_type OR test instance_id
 @app.route('/exec_test', methods=['POST'])
 def exec_test():
     if request.is_json:
@@ -179,7 +177,7 @@ def exec_test():
         return {"error": message}, 400
     return {"result":message}, 200
 
-
+# function to handle the device management (active, available and complete tests)
 @app.route('/manage_device', methods=['GET'])
 def manage_device():
     if request.is_json:
@@ -210,6 +208,7 @@ def manage_device():
                         complete_tests=complete_tests,
                         )
 
+# function to handle the info of the test of specific type for specific device
 @app.route('/manage_test', methods=['GET'])
 def manage_test():
     if request.is_json:
@@ -235,6 +234,7 @@ def manage_test():
                         complete_tests=complete_tests
                         )
     
+# function to handle periodical polling of the test status
 @app.route('/check_instance', methods=['GET'])
 def check_instance():
     if request.is_json:

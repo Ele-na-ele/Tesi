@@ -1,5 +1,7 @@
 dev_id,mac,name,custom_name,interface,dev_type,ip,dhcp_name,last_dhcp_date,custom_icon_path,mac_vendor
-1,2a:a9:0e:29:a1:a8,Pixel 3, Pixel 3,wlan0,google_pixel3,13.10.0.30,pixel3,2025-04-05 14:20:00,,Google Inc.
-2,aa:aa:aa:aa:aa:aa,Pixel 4,Pixel 4,wlan0,google_pixel4,192.168.10.44,pixel4,2023-10-01 12:00:00,,Google Inc.
-3,c4:e7:ae:01:2d:2d,Meross SmartPlug MSS3035,Meross SmartPlug MSS3035,wlp2s0,meros_mss3035,10.42.0.227,xxxxxx,2000-01-01 12:00:00,,Meross Inc.
-4,33:e7:ae:01:2d:2d,SARA DEVICE,dev,enp0s3,meros_mss3035,10.42.0.227,xxxxxx,2000-01-01 12:00:00,,Meross Inc.
+1,2a:a9:0e:29:a1:a8,Google Pixel 3, Pixel 3,wlan0,google_pixel3,13.10.0.30,pixel3,2025-04-05 14:20:00,,Google Inc.
+2,c4:e7:ae:01:2d:2d,Meross SmartPlug MSS3035,Meross SmartPlug MSS3035,wlp2s0,meros_mss3035,10.42.0.227,xxxxxx,2000-01-01 12:00:00,,Meross Inc.
+3,33:e7:ae:01:2d:2d,SARA DEVICE,dev,enp0s3,meros_mss3035,10.42.0.227,xxxxxx,2000-01-01 12:00:00,,Meross Inc.
+4,aa:aa:aa:aa:aa:aa,Echo Dot 3,,wlan0,amazon_echo_dot_3,13.10.0.31,echo_dot_3,2025-04-05 14:20:00,,Amazon Inc.
+5,aa:aa:aa:aa:aa:ab,Teckin TC100,,wlan0,teckin_tc100,13.10.0.32,teckin_tc100,2025-04-05 14:20:00,,Teckin Inc.
+6,aa:aa:aa:aa:aa:ac,SmartThings Hub,,wlan0,samsung_smartthings_hub,13.10.0.33,smartthings_hub,2025-04-05 14:20:00,,Samsung Inc.
