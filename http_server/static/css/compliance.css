@@ -59,9 +59,9 @@ input:checked+.slider:before {
 }
 
 .compliance-title p {
+    width: 100%;
+    position: relative;
 
-    margin-top: 1rem;
-    ;
     font-size: 1rem;
     /* Dimensione del testo */
     font-weight: bold;
@@ -72,7 +72,7 @@ input:checked+.slider:before {
     /* Allineamento (center, left, right) */
     padding: 10px;
     /* Spaziatura interna */
-    margin-bottom: 1rem:;
+    margin-bottom: 5px;
     /* Spazio sotto il titolo */
     background-color: rgba(220, 220, 220, 0.7);
     border-radius: 5px;
@@ -84,7 +84,8 @@ input:checked+.slider:before {
 }
 
 .nome-sezione {
-    font-size: 18px;
+    font-size: 1.5rem;
+    ;
     font-weight: bold;
     color: #333;
     margin-left: 10px;
@@ -136,7 +137,7 @@ input:checked+.slider:before {
 
 /* stile toggle */
 .toggle-container {
-    margin-left: 8px;
+    margin-left: 4.7rem;
 
     cursor: pointer;
     display: inline-block;
@@ -144,6 +145,7 @@ input:checked+.slider:before {
 }
 
 .toggle-header {
+    text-size: 0.8rem;
     display: flex;
     /* Allinea orizzontalmente */
     align-items: center;
@@ -162,6 +164,10 @@ input:checked+.slider:before {
     transition: transform 0.3s ease;
     margin-bottom: 5px;
     /* Spazio tra freccetta e testo */
+    position: relative;
+    top: 0.25rem;
+    ;
+    /* Micro-aggiustamento verticale */
 }
 
 .arrow.down {
@@ -244,4 +250,12 @@ input:checked+.slider:before {
         transform: translateY(-0.3rem);
     }
 
+}
+
+.hidden-content {
+    font-size: 0.8rem;
+    padding: 0.8rem 1rem;
+    line-height: 1.5;
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+    /* sottile separatore */
 }
