@@ -60,6 +60,30 @@ def compliance():
 def regulations():
     return render_template('regulations.html')
 
+# regulations page
+@app.route('/test_debug', methods=['GET'])
+def test_debug():
+    req_data = request.args
+    try:
+        step_number = int(req_data.get('step_number', 1))
+    except:
+        step_number = 1
+    test_type = req_data.get('test_type', "local_connectivity")
+    status = req_data.get('status', "waiting")
+    
+    active_test = {"instance_id":0,
+                   "status":status,
+                   "step_number":step_number,
+                   "test_type":test_type,
+                   "num_steps":3,
+                   "device_id":1,
+                   "debug":"true",
+                   "test_type_id":test_type
+                   }
+    complete_tests = []
+    return render_template('test_details.html',active_test = active_test, complete_tests=complete_tests)
+
+
 
 #function to ask for instanced tests
 @app.route('/get_device_info', methods=['POST'])
@@ -78,8 +102,6 @@ def get_device_info():
         return {"error": message}, 400
     
     return {"result": message}, 200
-
-
 
 
 #function to ask for instanced tests

@@ -96,8 +96,12 @@ fetch("/exec_test", {
 
 //To start the first polling
 document.addEventListener("DOMContentLoaded", function () {
-console.log("FIrst polling");
-pollTestStatus();});
+    console.log("FIrst polling");
+    const is_debug = "{{ active_test.debug if active_test.debug is not none else 'false' }}";
+    console.log("Static: ", is_debug);
+    if(!is_debug)
+        pollTestStatus();
+});
 
 document.addEventListener("DOMContentLoaded", function () {
     const targetNode = document.getElementById('instanced_test');
