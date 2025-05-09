@@ -3,3 +3,4 @@ id,test_type,dev_type,dev_category
 2,sample_test,,unknown
 3,unused_ports,,unknown
 4,encrypted_traffic,,unknown
+5,dictionary_attack,,unknown

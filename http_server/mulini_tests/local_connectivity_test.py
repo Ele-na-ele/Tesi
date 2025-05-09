@@ -73,6 +73,7 @@ def set_firewall_rules(device_interface, wan_interface, device_mac, device_ip):
     # If rule doesn't exist, insert it in desired position
     if not rule_exists(rule1_str):
         cmd1 = f"sudo iptables -I FORWARD 1 -i {device_interface} -o {wan_interface} -m mac --mac-source {device_mac} -j DROP"
+        print(cmd1)
         subprocess.run(cmd1, shell=True, check=True)
         print("Rule 1 inserted.")
     else:
@@ -80,6 +81,7 @@ def set_firewall_rules(device_interface, wan_interface, device_mac, device_ip):
 
     if not rule_exists(rule2_str):
         cmd2 = f"sudo iptables -I FORWARD 2 -i {wan_interface} -o {device_interface} -j DROP -d {device_ip}"
+        print(cmd2)
         subprocess.run(cmd2, shell=True, check=True)
         print("Rule 2 inserted.")
     else:

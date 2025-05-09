@@ -66,8 +66,14 @@ class DBTests(DatabaseConnection):
         res = self.executeSql(query, (device_id,))
         active_tests = [dict(d) for d in res]
         for a in active_tests:
-            a["output_data"] = json.loads(a.get("output_data","{}"))
-            a["input_data"] = json.loads(a.get("input_data","{}"))
+            try:
+                a["output_data"] = json.loads(a.get("output_data","{}"))
+            except json.JSONDecodeError:
+                a["output_data"] = {}
+            try:
+                a["input_data"] = json.loads(a.get("input_data","{}"))
+            except json.JSONDecodeError:
+                a["input_data"] = {}
         return active_tests
     
     # Get active tests, only one test per type (the most recent by start_time)
@@ -89,8 +95,14 @@ class DBTests(DatabaseConnection):
         res = self.executeSql(query, (device_id,))
         active_tests = [dict(d) for d in res]
         for a in active_tests:
-            a["output_data"] = json.loads(a.get("output_data","{}"))
-            a["input_data"] = json.loads(a.get("input_data","{}"))
+            try:
+                a["output_data"] = json.loads(a.get("output_data","{}"))
+            except json.JSONDecodeError:
+                a["output_data"] = {}
+            try:
+                a["input_data"] = json.loads(a.get("input_data","{}"))
+            except json.JSONDecodeError:
+                a["input_data"] = {}
         return active_tests
 
 
@@ -107,8 +119,14 @@ class DBTests(DatabaseConnection):
         res = self.executeSql(query, (device_id,))
         complete_tests = [dict(d) for d in res]
         for c in complete_tests:
-            c["output_data"] = json.loads(c.get("output_data","{}"))
-            c["input_data"] = json.loads(c.get("input_data","{}"))
+            try:
+                c["output_data"] = json.loads(c.get("output_data","{}"))
+            except json.JSONDecodeError:
+                c["output_data"] = {}
+            try:
+                c["input_data"] = json.loads(c.get("input_data","{}"))
+            except json.JSONDecodeError:
+                c["input_data"] = {}
         return complete_tests
 
     # Get complete (complete or failed) tests. Only the most recent (by end_time) is returned per test_type
@@ -135,8 +153,14 @@ class DBTests(DatabaseConnection):
         res = self.executeSql(query, (device_id,))
         complete_tests = [dict(d) for d in res]
         for c in complete_tests:
-            c["output_data"] = json.loads(c.get("output_data","{}"))
-            c["input_data"] = json.loads(c.get("input_data","{}"))
+            try:
+                c["output_data"] = json.loads(c.get("output_data","{}"))
+            except json.JSONDecodeError:
+                c["output_data"] = {}
+            try:
+                c["input_data"] = json.loads(c.get("input_data","{}"))
+            except json.JSONDecodeError:
+                c["input_data"] = {}
         return complete_tests
 
     
@@ -196,8 +220,14 @@ class DBTests(DatabaseConnection):
         res = self.executeSql(query, data)
         complete_tests = [dict(d) for d in res]
         for c in complete_tests:
-            c["output_data"] = json.loads(c.get("output_data","{}"))
-            c["input_data"] = json.loads(c.get("input_data","{}"))
+            try:
+                c["output_data"] = json.loads(c.get("output_data","{}"))
+            except json.JSONDecodeError:
+                c["output_data"] = {}
+            try:
+                c["input_data"] = json.loads(c.get("input_data","{}"))
+            except json.JSONDecodeError:
+                c["input_data"] = {}
         return complete_tests
 
     
