@@ -157,7 +157,6 @@ def get_test_parameters(test_info):
         status = test_info["status"]
 
         next_step_number = step_number + 1
-        next_status = "waiting"
         next_input_data = {}
 
         # get the device interface and ip address
@@ -170,16 +169,16 @@ def get_test_parameters(test_info):
         device_interface = dev_info['interface']
 
         next_output_data = {"return_code": "success", "step_number": next_step_number, "step_results": {},
-                            "output_for_user": {}}
+                            "output_for_user": {"tshark_time": 20}}
 
 
-        dbt.update_test_info(instance_id=instance_id, status=next_status, step_number=next_step_number,
+        dbt.update_test_info(instance_id=instance_id, status="waiting", step_number=next_step_number,
                          input_data=next_input_data, output_data=next_output_data, start_time=str(datetime.datetime.now()))
         dbt.disconnectDB()
 
     except Exception as e:
         dbt.update_test_info(instance_id=instance_id, status="failed", step_number=next_step_number-1,
-                         input_data="", output_data="")
+                         input_data="", output_data="",end_time=str(datetime.datetime.now()))
         dbt.disconnectDB()
         print("Generic error in Step 0 of Unused_Ports Test:")
         traceback.print_exc()
@@ -204,7 +203,10 @@ def port_scanning(test_info):
         next_output_data = {}
         dev_id = test_info["device_id"]
         test_type = test_info["test_type"]
-        input_data = json.loads(test_info["input_data"])
+        if test_info["input_data"] == "":
+            input_data = {}
+        else:
+            input_data = json.loads(test_info["input_data"])
         next_input_data=input_data
 
         # get the device interface and ip address
@@ -295,12 +297,18 @@ def traffic_capture(test_info):
 
         device_ip = dev_info['ip'] 
         open_ports=input_data["open_ports"]
+        # Get the tshark time from user data
+        # If not provided, use a default value (e.g., 20 seconds)
+        # This should be set in the input_data when the test is created
+        # or in the database 
+        if "tshark_time" not in input_data["user_data"]:
+             input_data["user_data"]["tshark_time"] = 20   
+
         tshark_time=input_data["user_data"]["tshark_time"]
         device_interface = dev_info['interface']
         pcap_name = f"{data_dir}/test_{test_type}_{dev_id}_{instance_id}.pcap"
 
-       
-        
+               
         # Tshark filter
         tshark_filter = f"ip host {device_ip}"
 
@@ -394,7 +402,7 @@ def analyze_ports(test_info):
         
         test_result = {"test_result": "no"} 
         if(len(filtered_ports) > 0):
-            test_result = {"test_result": "yes", "unused_ports": filtered_ports} 
+            test_result = {"test_result": "yes", "used_ports":used_ports, "open_ports":open_ports, "unused_ports": filtered_ports} 
             print("Unused ports:")
             print(filtered_ports)
         
@@ -409,7 +417,7 @@ def analyze_ports(test_info):
 
     except Exception as e:
         dbt.update_test_info(instance_id=instance_id, status="failed", step_number=next_step_number-1,
-                         input_data="", output_data="", end_time=str(datetime.datetime.now()))
+        input_data="", output_data="",end_time=str(datetime.datetime.now()))
         dbt.disconnectDB()
         print("Generic error in Step 3 of Unused_Port Test:")
         traceback.print_exc()
