@@ -125,9 +125,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     {% if complete_tests and complete_tests|length > 0 %}
-    {% set start_index = 1 %}
-    {% if active == false %}
+
+
+
+    {% set start_index = 1 %} <!--NOT WORKING-->
+    {% if active == true %}
     {% set start_index = 0 %}
+    {% else %}
     {% set completed = complete_tests[0] %} 
     <div id="completed_test">
         {% include 'completed_test.html' %}
@@ -141,15 +145,14 @@ document.addEventListener("DOMContentLoaded", function () {
                 <tr>
                     <th width="30%">Start Time</th>
                     <th width="30%">End Time</th>
-                    <th width="20">Result</th>
-                    <th width="10%">BUTTON?</th> <!--botton to open a dropdown-->
-                    <th width="10%">BUTTON?</th> <!--botton to delete-->
+                    <th width="10">Result</th>
+                    <th width="30%">Config</th> <!--botton to open a dropdown--> <!--botton to delete-->
                 </tr>
         {% for test in sliced_complete_tests %}
-        <tr>
+        <tr id="test-{{ test.instance_id }}">
         <td width="30%">{{ test.start_time }}</td>
         <td width="30%">{{ test.end_time }}</td>
-        <td width="20">
+        <td width="10%">
             {% if 'res' in test.output_data and 'test_result' in test.output_data.res %}
             {% if test.output_data.res.test_result == 'yes' %} <img class="icon_result"
                 src="static/svg/positive.svg" />
@@ -162,8 +165,24 @@ document.addEventListener("DOMContentLoaded", function () {
             <img class="icon_result" src="static/svg/unknown.svg" />
             {% endif %}
         </td>
-        <td width="10%"></td> <!--botton to open a dropdown-->
-        <td width="10%"></td> <!--botton to delete-->
+        <td width="30%">
+            <!-- Delete Button -->
+            <button class="icon-btn" onclick="deleteTest('{{ test.instance_id }}')">
+                🗑️
+            </button>
+
+            <!-- Show Details Button -->
+            <button class="icon-btn" onclick="toggleDetails('{{ test.instance_id }}')">
+                🔍
+            </button>
+
+        </td> <!--botton to open a dropdown--><!--botton to delete-->
+        </tr>
+        <tr id="details-{{ test.instance_id }}" class="test-details" style="display: none;">
+            <td colspan="4">
+                {% set completed = test %} 
+                {% include 'completed_test.html' %}
+            </td>
         </tr>
         {% endfor %}
     </table>
@@ -176,6 +195,63 @@ document.addEventListener("DOMContentLoaded", function () {
     </div>
 </div>
 </div>
+
+<style>
+    .icon-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 40px;
+        padding: 5px;
+        margin: 0px 10px 0px 40px;
+    }
+    
+    .icon-btn:hover {
+        color: #3498db;
+    }
+    
+    .test-details {
+        background-color: #f9f9f9;
+        border-top: 1px solid #ccc;
+        padding: 10px;
+    }
+    </style>
+
+<script>
+    function deleteTest(instanceId) {
+        if (confirm("Are you sure you want to delete this test result?")) {
+            fetch(`/delete_test?instance_id=${instanceId}`, {
+                method: 'GET',
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Remove the row from the table
+                    document.getElementById(`test-${instanceId}`).remove();
+                    document.getElementById(`details-${instanceId}`).remove();
+                    alert("Test deleted successfully.");
+                } else {
+                    alert("Failed to delete the test. Try again.");
+                }
+            })
+            .catch(error => {
+                console.error("Error deleting the test:", error);
+                alert("An error occurred. Please try again.");
+            });
+        }
+    }
+    
+    function toggleDetails(instanceId) {
+        const detailsRow = document.getElementById(`details-${instanceId}`);
+        if (detailsRow.style.display === "none") {
+            detailsRow.style.display = "table-row";
+        } else {
+            detailsRow.style.display = "none";
+        }
+    }
+    </script>
+    
+
 
 {% include 'footer.html' %}
 </body>
