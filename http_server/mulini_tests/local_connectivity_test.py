@@ -206,7 +206,7 @@ def check_smartphone_connectivity(test_info):
         dbt.disconnectDB()
     except Exception as e:
         dbt.update_test_info(instance_id=instance_id, status="failed", step_number=next_step_number-1,
-                         input_data="", output_data="",end_time=str(datetime.datetime.now()))
+                         input_data={}, output_data={},end_time=str(datetime.datetime.now()))
         dbt.disconnectDB()
         print("Generic error in Step 0 of Local Connectivity Test:")
         traceback.print_exc()
@@ -285,7 +285,7 @@ def start_capture(test_info):
         dbt.disconnectDB()
     except Exception as e:
         dbt.update_test_info(instance_id=instance_id, status="failed", step_number=next_step_number-1,
-                         input_data="", output_data="",end_time=str(datetime.datetime.now()))
+                         input_data={}, output_data={},end_time=str(datetime.datetime.now()))
         dbt.disconnectDB()
         print("Generic error in Step 1 of Local Connectivity Test:")
         traceback.print_exc()

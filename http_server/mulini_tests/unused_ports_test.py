@@ -259,7 +259,7 @@ def port_scanning(test_info):
         dbt.disconnectDB()
     except Exception as e:
         dbt.update_test_info(instance_id=instance_id, status="failed", step_number=next_step_number-1,
-                         input_data="", output_data="",end_time=str(datetime.datetime.now()))
+                         input_data={}, output_data={},end_time=str(datetime.datetime.now()))
         dbt.disconnectDB()
         print("Generic error in Step 1 of Unused_Port Test:")
         traceback.print_exc()
@@ -362,7 +362,7 @@ def traffic_capture(test_info):
             
     except Exception as e:
         dbt.update_test_info(instance_id=instance_id, status="failed", step_number=next_step_number-1,
-                         input_data="", output_data="",end_time=str(datetime.datetime.now()))
+                         input_data={}, output_data={},end_time=str(datetime.datetime.now()))
         dbt.disconnectDB()
         print("Generic error in Step 1 of Unused_Port Test:")
         traceback.print_exc()
@@ -417,7 +417,7 @@ def analyze_ports(test_info):
 
     except Exception as e:
         dbt.update_test_info(instance_id=instance_id, status="failed", step_number=next_step_number-1,
-        input_data="", output_data="",end_time=str(datetime.datetime.now()))
+        input_data={}, output_data={},end_time=str(datetime.datetime.now()))
         dbt.disconnectDB()
         print("Generic error in Step 3 of Unused_Port Test:")
         traceback.print_exc()
