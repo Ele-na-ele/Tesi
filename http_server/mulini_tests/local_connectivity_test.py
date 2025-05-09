@@ -204,7 +204,7 @@ def check_smartphone_connectivity(test_info):
         dbt.disconnectDB()
     except Exception as e:
         dbt.update_test_info(instance_id=instance_id, status="failed", step_number=next_step_number-1,
-                         input_data="", output_data="")
+                         input_data="", output_data="",end_time=str(datetime.datetime.now()))
         dbt.disconnectDB()
         print("Generic error in Step 0 of Local Connectivity Test:")
         traceback.print_exc()
@@ -246,6 +246,11 @@ def start_capture(test_info):
         smartphone_mac = config["TESTS"]["DefaultSmartphoneMac"]
         pcap_name = f"{data_dir}/test_{test_type}_{dev_id}_{instance_id}.pcap"
 
+        # Check if data_dir exists, if not create it
+        if not os.path.exists(data_dir):
+            os.makedirs(data_dir)
+            print(f"Directory {data_dir} created.") 
+
         # Set firewall rules to block cloud connectivity and allow only local traffic
 
         set_firewall_rules(device_interface, wan_interface, device_mac, device_ip)
@@ -278,7 +283,7 @@ def start_capture(test_info):
         dbt.disconnectDB()
     except Exception as e:
         dbt.update_test_info(instance_id=instance_id, status="failed", step_number=next_step_number-1,
-                         input_data="", output_data="")
+                         input_data="", output_data="",end_time=str(datetime.datetime.now()))
         dbt.disconnectDB()
         print("Generic error in Step 1 of Local Connectivity Test:")
         traceback.print_exc()
@@ -377,7 +382,7 @@ def stop_and_analyze(test_info):
         
     except Exception as e:
         dbt.update_test_info(instance_id=instance_id, status="failed", step_number=next_step_number-1,
-                         input_data={}, output_data={})
+                         input_data={}, output_data={},end_time=str(datetime.datetime.now()))
         dbt.disconnectDB()
         print("Generic error in Step 2 of Local Connectivity Test:")
         traceback.print_exc()
