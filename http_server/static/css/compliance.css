@@ -170,14 +170,6 @@ input:checked+.slider:before {
     /* Micro-aggiustamento verticale */
 }
 
-.arrow.down {
-    transform: rotate(0deg);
-}
-
-.arrow.up {
-    transform: rotate(180deg);
-}
-
 .hidden-content {
     display: none;
     margin-top: 8px;
@@ -258,4 +250,130 @@ input:checked+.slider:before {
     line-height: 1.5;
     border-top: 1px solid rgba(0, 0, 0, 0.05);
     /* sottile separatore */
+}
+
+.summary p,
+.device-requirements p {
+    color: #333;
+    font-size: 1rem;
+}
+
+.elenco .toggle-container {
+    list-style: none;
+    margin: 10px 0;
+    display: flex;
+    align-items: center;
+}
+
+
+.elenco .toggle-input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+
+
+
+.elenco .toggle-label {
+    font-size: 1rem;
+    ;
+    color: #666;
+}
+
+
+.elenco .arrow-icon {
+    display: inline-block;
+    margin-right: 8px;
+    transition: transform 0.3s ease;
+    font-size: 1rem;
+
+}
+
+.elenco .arrow-toggle.active .arrow-icon {
+    transform: rotate(180deg);
+}
+
+.arrow-icon {
+    /* Sostituisci con un'icona SVG o FontAwesome */
+    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    width: 16px;
+    height: 16px;
+}
+
+.elenco .arrow-toggle {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+
+    /* Padding per evitare spostamenti */
+    transition: all 0.2s ease;
+}
+
+/* Stato normale (toggle inattivo) */
+.arrow-toggle .arrow-icon {
+    transition: transform 0.2s ease;
+}
+
+/* Hover (toggle inattivo) */
+.arrow-toggle:hover .arrow-icon {
+    transform: scale(1.2);
+    /* Solo ingrandimento */
+}
+
+/* Toggle attivo (senza hover) */
+.arrow-toggle.active .arrow-icon {
+    transform: rotate(90deg);
+    /* Solo rotazione */
+}
+
+/* Toggle attivo + hover */
+.arrow-toggle.active:hover .arrow-icon {
+    transform: rotate(180deg) scale(1.2);
+    /* Rotazione + ingrandimento */
+}
+
+.toggle-container:hover .toggle-header .arrow {
+    transform: scale(1.2);
+    transition: transform 0.2s ease;
+}
+
+/* Freccia base (giù) */
+.toggle-header .arrow.down {
+    transform: rotate(0deg);
+}
+
+/* Freccia base (su) */
+.toggle-header .arrow.up {
+    transform: rotate(180deg);
+}
+
+/* Hover - Freccia giù */
+.toggle-header:hover .arrow.down {
+    transform: rotate(0deg) scale(1.2);
+    /* Mantiene la direzione */
+}
+
+/* Freccia base (su) */
+.toggle-header .arrow.up {
+    transform: rotate(180deg);
+}
+
+/* Hover - Freccia giù */
+.toggle-header:hover .arrow.down {
+    transform: rotate(0deg) scale(1.2);
+    /* Mantiene la direzione */
+}
+
+/* Hover - Freccia su */
+.toggle-header:hover .arrow.up {
+    transform: rotate(180deg) scale(1.2);
+    /* Mantiene la direzione */
+}
+
+/* Transizione fluida */
+.toggle-header .arrow {
+    transition: transform 0.3s ease;
+    display: inline-block;
+    /* Necessario per le trasformazioni */
 }

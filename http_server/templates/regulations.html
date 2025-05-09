@@ -15,32 +15,54 @@
                             <input type="checkbox" checked>
                             <span class="slider"></span>
                         </label>
-                        <div class="nome-sezione">GDPR (General Data Protection Regulation)</div>
+                        <div class="nome-sezione">General Data Protection Regulation (GDPR)</div>
                     </div>
 
                     <div class="elenco">
-                        <ul>
-                            <li>iPhone<img class="icon_status" src="/static/svg/positive.svg" alt="Positive Icon" />
-                            </li>
-                            <li>Pixel: running
-                                <div class="loading-container">
-                                    <div class="loading-dots">
-                                        <div class="dot"></div>
-                                        <div class="dot"></div>
-                                        <div class="dot"></div>
+                        <div class="summary">
+
+                            <p>Summary</p>
+                            <ul>
+                                <li>Number of compliant devices: 3</li>
+                                <li>Devices under review: 1</li>
+                                <li>Non-compliant devices: 1</li>
+                            </ul>
+                        </div>
+                        <div class="device-requirements">
+                            <p>Devices requiring this regulation:</p>
+                            <ul>
+                                <li>iPhone <img class="icon_status" src="/static/svg/positive.svg"
+                                        alt="Positive Icon" /></li>
+                                <li>Pixel : running
+                                    <div class="loading-container">
+                                        <div class="loading-dots">
+                                            <div class="dot"></div>
+                                            <div class="dot"></div>
+                                            <div class="dot"></div>
+                                        </div>
                                     </div>
+                                    <button class="btn-running">View</button>
+                                </li>
+                                <li>Webcam <img class="icon_status" src="/static/svg/positive.svg"
+                                        alt="Positive Icon" /></li>
+
+                                <!-- Freccia toggle -->
+                                <div class="arrow-toggle" onclick="toggleDevices()">
+                                    <span class="arrow-icon">▶</span>
+                                    <span class="toggle-label">Show more</span>
                                 </div>
-                                <button class="btn-running">View</button>
 
-                            <li>Webcam <img class="icon_status" src="/static/svg/positive.svg" alt="Positive Icon" />
+                                <!-- Dispositivi nascosti -->
+                                <li class="additional-device" style="display:none;">device 3 <img class="icon_status"
+                                        src="/static/svg/negative.svg" alt="Negative Icon" /></li>
+                                <li class="additional-device" style="display:none;">device 4 <img class="icon_status"
+                                        src="/static/demo/hourglass.png" alt="Waiting Icon" /></li>
+                            </ul>
 
-                            </li>
-                            <li>device 3<img class="icon_status" src="/static/svg/negative.svg" alt="negative Icon" />
-                            </li>
-                            <li>device 4 <img class="icon_status" src="/static/demo/hourglass.png" alt="waiting Icon" />
-                            </li>
-                        </ul>
+
+                        </div>
                     </div>
+                    <br>
                     <div class="toggle-container">
                         <div class="toggle-header">
                             <div class="arrow down"></div>
@@ -49,7 +71,7 @@
                         <div class="hidden-content">
                             Striking a balance between digital innovation and fundamental privacy rights, while
                             guaranteeing transparency and user empowerment.
-                            <br> Dowload the regulation here
+                            <br> <a href="/static/documents/regulation.pdf" download>Download the regulation here</a>
                         </div>
                     </div>
                 </div>
@@ -75,7 +97,7 @@
                                     </div>
                                 </div>
                                 <button class="btn-running">View</button>
-
+                            </li>
                             <li>Webcam <img class="icon_status" src="/static/svg/positive.svg" alt="Positive Icon" />
 
                             </li>
@@ -127,10 +149,8 @@
                     </div>
                 </div>
                 <script>
-                    // Seleziona TUTTI i toggle container
                     const toggleContainers = document.querySelectorAll('.toggle-container');
 
-                    // Aggiungi l'event listener a OGNI toggle container
                     toggleContainers.forEach(container => {
                         const arrow = container.querySelector('.arrow');
                         const hiddenContent = container.querySelector('.hidden-content');
@@ -147,6 +167,19 @@
                             }
                         });
                     });
+                </script>
+                <script>
+                    function toggleDevices() {
+                        const arrowToggle = document.querySelector('.elenco .arrow-toggle');
+                        const additionalDevices = document.querySelectorAll('.elenco .additional-device');
+                        const toggleLabel = document.querySelector('.elenco .toggle-label');
+                        const isActive = arrowToggle.classList.toggle('active');
+
+                        additionalDevices.forEach(device => {
+                            device.style.display = isActive ? 'list-item' : 'none';
+                        });
+                        toggleLabel.textContent = isActive ? "Show less" : "Show more";
+                    }
                 </script>
             </div>
         </div>
