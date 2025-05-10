@@ -116,7 +116,7 @@ def parse_remaining_time_and_protocol(line):
     if remaining_seconds is not None:
         return remaining_seconds, protocol
 
-    return None
+    return None, None
 
 
 
