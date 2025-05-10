@@ -172,7 +172,7 @@ def get_test_parameters(test_info):
                             "output_for_user": {"tshark_time": 20}}
 
 
-        dbt.update_test_info(instance_id=instance_id, status="waiting", step_number=next_step_number,
+        dbt.update_test_info(instance_id=instance_id, status="pending", step_number=next_step_number,
                          input_data=next_input_data, output_data=next_output_data, start_time=str(datetime.datetime.now()))
         dbt.disconnectDB()
 
