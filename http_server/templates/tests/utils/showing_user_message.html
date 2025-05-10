@@ -2,7 +2,7 @@
     <h2 class="processing-title">Processing test...</h2>
     
     {% if message %}
-        <p class="processing-message">{{ message }}</p>
+        <p class="processing-message">{{ message | safe }}</p>
     {% else %}
         <p class="processing-message">The test is running some background operations. Please wait...</p>
     {% endif %}

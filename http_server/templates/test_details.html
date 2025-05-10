@@ -129,10 +129,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     {% if complete_tests and complete_tests|length > 0 %}
-
-
-
     {% set start_index = 1 %} <!--NOT WORKING-->
+
     {% if active == true %}
     {% set start_index = 0 %}
     {% else %}
@@ -141,6 +139,8 @@ document.addEventListener("DOMContentLoaded", function () {
         {% include 'completed_test.html' %}
     </div>
     {% endif %}
+
+    {% if (not active and complete_tests|length > 1) or (active) %}
     {% set sliced_complete_tests = complete_tests[start_index:] %}
     <div id="previous_completed_tests">
         <div class="table scroll">
@@ -185,12 +185,13 @@ document.addEventListener("DOMContentLoaded", function () {
         <tr id="details-{{ test.instance_id }}" class="test-details" style="display: none;">
             <td colspan="4">
                 {% set completed = test %} 
-                {% include 'completed_test.html' %}
+                {% include 'completed_test_selection.html' %}
             </td>
         </tr>
         {% endfor %}
     </table>
     </div>
+    {% endif %}
     {% endif %}
        
 

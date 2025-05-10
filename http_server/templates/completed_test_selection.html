@@ -1,0 +1,9 @@
+{% if completed.status == "complete" %}
+{% include "tests/" ~ completed.test_type_id ~ "/results_" ~ completed.test_type_id ~ ".html" %}
+{% elif completed.status == "failed" %}
+{% include "tests/utils/showing_failed_test.html" %}
+{% else %}
+<div id="error">
+<p>ERROR: unrecognized state </p>
+</div>
+{% endif %}

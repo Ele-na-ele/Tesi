@@ -1,0 +1,15 @@
+
+{% set message = '' %}
+{% if active_test.step_number == 1 and active_test.status == 'waiting' %}
+    {% set interactive = true %} <!--TO CHECK...MAYBE WE CAN REMOVE interactive-->
+    {% set message = "?????" %}
+    {% include 'tests/utils/waiting_user_action.html' %}
+
+{% elif active_test.step_number == 2 %}
+    {% set message = "<p>We are scanning the ports of your device.</p> <br>" %}
+    {% include 'tests/utils/showing_user_message.html' %}
+
+{% else %}
+    {% set message = "The device is currently processing the request." %}
+    {% include 'tests/utils/showing_user_message.html' %}
+{% endif %}

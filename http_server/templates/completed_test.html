@@ -4,14 +4,6 @@
 <div id="time_info">
     <p>Test started at: {{ completed.start_time }} and finished at {{ completed.end_time }}</p>
 </div>
-{% if completed.status == "complete" %}
-{% include "tests/" ~ completed.test_type_id ~ "/results_" ~ completed.test_type_id ~ ".html" %}
-{% elif completed.status == "failed" %}
-{% include "tests/utils/showing_failed_test.html" %}
-{% else %}
-<div id="error">
-<p>ERROR: unrecognized state </p>
-</div>
-{% endif %}
+{% include "completed_test_selection.html" %}
 <br>
 <br>
