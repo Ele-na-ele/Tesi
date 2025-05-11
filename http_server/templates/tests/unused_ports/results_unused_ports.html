@@ -1,0 +1,26 @@
+<div class="result-card" style="border: 1px solid #ccc; padding: 20px; border-radius: 10px; width: 100%; max-width: 500px; margin: 0 auto;">
+    <h2 style="text-align:center;">Test Results</h2>
+
+    {% if 'res' in completed.output_data and 'test_result' in completed.output_data.res %}
+    {% if completed.output_data.res.test_result == 'yes' %}
+        <div style="text-align: center; color: green;">
+            <p style="font-size: 20px;"><strong>Status:</strong> Compliant ✅</p>
+            <p>The device is ???</p>
+        </div>
+    {% elif completed.output_data.res.test_result == 'no' %}
+        <div style="text-align: center; color: red;">
+            <p style="font-size: 20px;"><strong>Status:</strong> Not Compliant ❌</p>
+            <p>The device is ???</p>
+        </div>
+    {% else %}
+    <div>
+        <p>THERE IS SOMETHING WRONG</p>
+    </div>
+    {% endif %}
+    {% else %}
+    <div>
+        <p>THERE IS SOMETHING WRONG</p>
+    </div>
+    {% endif %}
+
+   </div>
