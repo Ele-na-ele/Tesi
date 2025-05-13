@@ -28,7 +28,7 @@
     </div>
 
     <script>
-        function pollTestStatus(forward = false) {
+        function checkCompleted(){
             const statusText = document.getElementById("statusText");
             if (statusText.textContent.trim() === "complete" || statusText.textContent.trim() === "failed") {
                 const deviceId = "{{ active_test.device_id }}"
@@ -37,9 +37,14 @@
                     window.location.href = `/manage_test?device_id=${deviceId}&test_type=${testType}`;
                 }
                 else{
-                    console.log("ISSUE WITH PARAMS"); 
+                    console.log("There are some issues with the params"); 
                 }
             }
+        }
+
+
+        function pollTestStatus(forward = false) {
+            const statusText = document.getElementById("statusText");
             if(statusText && !forward && statusText.textContent.trim() === "waiting") return;
             const instanceID = {{ active_test.instance_id }};
             const url = `/check_instance?instance_id=${instanceID}`;
@@ -97,16 +102,15 @@ fetch("/exec_test", {
 //To start the first polling
 document.addEventListener("DOMContentLoaded", function () {
     console.log("FIrst polling");
-    const is_debug = "{{ active_test.debug if active_test.debug is not none else 'false' }}";
-    console.log("Static: ", is_debug);
-    if(!is_debug)
-        pollTestStatus();
+    checkCompleted();
+    pollTestStatus();
 });
 
 document.addEventListener("DOMContentLoaded", function () {
     const targetNode = document.getElementById('instanced_test');
 
     const observer = new MutationObserver(function (mutationsList, observer) {
+        checkCompleted();
         setTimeout(() => {
             pollTestStatus(); 
         }, 1000); // 1000ms = 1 second

@@ -23,8 +23,9 @@
 {% include "tests/" ~ active_test.test_type_id ~ "/" ~ active_test.test_type_id ~ ".html" %}
 
 {% else %}
-<div id="error">
-<p>ERROR: unrecognized state </p>
+<div id="loading_results">
+    {% set message = "Please wait for the results to load..." %}
+    {% include 'tests/utils/showing_user_message.html' %}
 </div>
 {% endif %}
 </div>

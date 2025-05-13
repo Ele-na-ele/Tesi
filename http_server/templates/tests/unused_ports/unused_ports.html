@@ -1,14 +1,39 @@
 
 {% set message = '' %}
-{% if active_test.step_number == 1 and active_test.status == 'waiting' %}
-    {% set interactive = true %} <!--TO CHECK...MAYBE WE CAN REMOVE interactive-->
-    {% set message = "?????" %}
-    {% include 'tests/utils/waiting_user_action.html' %}
-
-{% elif active_test.step_number == 2 %}
-    {% set message = "<p>We are scanning the ports of your device.</p> <br>" %}
+{% set scan_type = active_test.output_data.get("scan_type", "") %}
+{% set eta = active_test.output_data.get("eta", "") %}
+{% if active_test.step_number == 1 %}
+{% if scan_type == "TCP" %}
+    {% set message = "<p>We are scanning the ports of your device.</p><br>" %}
+    {% if eta %}
+        {% set message = message + "<p>Remaining time (TCP scanning): " ~ eta ~ " seconds</p><br>" %}
+    {% else %}
+        {% set message = message + "<p>Remaining time (TCP scanning): Unknown</p><br>" %}
+    {% endif %}
+    {% set message = message + "<p>Elapsed time (UDP scanning): not started</p><br>" %}
+{% elif scan_type == "UDP" %}
+    {% set message = "<p>We are scanning the ports of your device.</p><br>" %}
+    {% set message = message + "<p>TCP scanning: complete</p><br>" %}
+    {% if eta %}
+        {% set message = message + "<p>Remaining time (UDP scanning): " ~ eta ~ " seconds</p>" %}
+    {% else %}
+        {% set message = message + "<p>Remaining time (UDP scanning): Unknown</p><br>" %}
+    {% endif %}
+{% else %}
+    {% set message = "<p>No active scans.</p>" %}
+{% endif %}
     {% include 'tests/utils/showing_user_message.html' %}
 
+{% elif active_test.step_number == 2 %}
+    {% set message = "<p>I am sniffing the traffic.</p><br>" %}
+    {% if eta %}
+        {% set message = message + "<p>Remaining time: " ~ eta ~ " seconds</p><br>" %}
+    {% endif %}
+    {% include 'tests/utils/showing_user_message.html' %}
+
+{% elif active_test.step_number == 3 %}
+    {% set message = "I am processing the results. Please wait" %}
+    {% include 'tests/utils/showing_user_message.html' %}
 {% else %}
     {% set message = "The device is currently processing the request." %}
     {% include 'tests/utils/showing_user_message.html' %}
