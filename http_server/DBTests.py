@@ -288,7 +288,6 @@ class DBTests(DatabaseConnection):
         if not fields:
             return
         
-        print("HERE: ",fields)
         query = f"""
             UPDATE instanced_tests
             SET {', '.join(fields)}
