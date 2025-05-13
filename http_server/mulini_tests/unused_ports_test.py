@@ -301,6 +301,8 @@ def traffic_capture(test_info):
         # If not provided, use a default value (e.g., 20 seconds)
         # This should be set in the input_data when the test is created
         # or in the database 
+        if "user_data" not in input_data:
+            input_data["user_data"] = {}
         if "tshark_time" not in input_data["user_data"]:
              input_data["user_data"]["tshark_time"] = 20   
 
