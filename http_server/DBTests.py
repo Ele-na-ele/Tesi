@@ -202,7 +202,7 @@ class DBTests(DatabaseConnection):
             at = dict(active_test)
             at["output_data"] = json.loads(at.get("output_data","{}"))
             at["input_data"] = json.loads(at.get("input_data","{}"))
-            return active_test
+            return at
         else:
             return None
     
@@ -259,7 +259,9 @@ class DBTests(DatabaseConnection):
                 # Convert the dictionary to a JSON string
                 input_data = json.dumps(input_data)
             values.append(input_data)
+        
         if output_data is not None:
+            print("IS NOT NONE")
             fields.append("output_data = ?")
             if isinstance(output_data, dict):
                 # Convert the dictionary to a JSON string

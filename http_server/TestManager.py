@@ -29,7 +29,7 @@ def exec_test(test_row,db_file):
     test_row["status"] = "running"
     # set status to running and clear the output data
     # this is important to avoid confusion with the previous steps
-    dbt.update_test_info(instance_id=instance_id, status="running",output_data=json.dumps({}))
+    dbt.update_test_info(instance_id=instance_id, status="running",output_data={})
     dbt.disconnectDB()
 
     # check the test type and execute the corresponding function+
