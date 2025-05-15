@@ -1,32 +1,42 @@
 import re
+import psutil
+import socket
+import subprocess
 
-def isIpV4(input_string):
-    regex_pattern = "^([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])\.([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])\.([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])\.([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])$"
-    return bool(re.match(regex_pattern, input_string))
+def get_wan_interface_iproute():
+    try:
+        output = subprocess.check_output(['ip', 'route', 'show', 'default'], text=True)
+        # Example output: "default via 192.168.1.1 dev eth0 proto dhcp metric 100"
+        for line in output.strip().splitlines():
+            parts = line.split()
+            if 'dev' in parts:
+                dev_index = parts.index('dev')
+                return parts[dev_index + 1]
+    except subprocess.CalledProcessError:
+        return None
 
+def get_mac_address(interface_name):
+    """
+    Get the MAC address of a network interface.
+    :param interface_name: Name of the network interface (e.g., 'eth0', 'wlan0').
+    :return: MAC address as a string, or None if not found.
+    """
+    try:
+        with open(f'/sys/class/net/{interface_name}/address') as f:
+            mac = f.read().strip()
+        return mac
+    except FileNotFoundError:
+        return None
 
-def getMacFromStr(input_string):
-    macCheck = re.compile(r'(?:[0-9a-fA-F]:?){12}')
-    return re.findall(macCheck, input_string)
-    
-    
-def isValidPassphrase(password):
-    length = len(password)
-    if ' ' in password:
-        return False
-    if length < 8 or length > 32:
-        return False
-    return True
-
-
-def isValidSsid(ssid):
-    length = len(ssid)
-    if length > 2 and length < 32:
-        return True
-    return False
-
-def isValidHexCode(colour):
-    return bool(re.search(r'^#(?:[0-9a-fA-F]{3}){1,2}$', colour))
+def get_ip_address(ifname):
+    print(ifname)
+    addrs = psutil.net_if_addrs()
+    if ifname in addrs:
+        for addr in addrs[ifname]:
+            print(addr)
+            if addr.family == socket.AF_INET:
+                return addr.address
+    return None
     
 class DictObj():
     

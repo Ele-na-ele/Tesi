@@ -5,4 +5,4 @@ dev_id,mac,name,custom_name,interface,dev_type,ip,dhcp_name,last_dhcp_date,custo
 4,aa:aa:aa:aa:aa:aa,Echo Dot 3,,wlan0,amazon_echo_dot_3,13.10.0.31,echo_dot_3,2025-04-05 14:20:00,,Amazon Inc.
 5,aa:aa:aa:aa:aa:ab,Teckin TC100,,wlan0,teckin_tc100,13.10.0.32,teckin_tc100,2025-04-05 14:20:00,,Teckin Inc.
 6,aa:aa:aa:aa:aa:ac,SmartThings Hub,,wlan0,samsung_smartthings_hub,13.10.0.33,smartthings_hub,2025-04-05 14:20:00,,Samsung Inc.
-7,90:9a:4a:61:a2:6e,Tapo C100,,wlan0,tapo_c100,13.10.0.187,tapo_c100,2025-04-05 14:20:00,,TP-Link Inc.
+7,90:9a:4a:61:a2:6e,Tapo C100,,wlx0022c0228169,tapo_c100,13.10.0.187,tapo_c100,2025-04-05 14:20:00,,TP-Link Inc.

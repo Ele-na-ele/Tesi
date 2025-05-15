@@ -4,6 +4,9 @@ from DBDevices import DBDevices
 from TestManager import TestManager
 from TestReqHandler import TestReqHandler
 from threading import Thread
+import psutil
+from utils import get_mac_address,get_ip_address,get_wan_interface_iproute
+
 
 config_file = "/opt/mulini/config.ini"
 config = configparser.ConfigParser()
@@ -38,12 +41,24 @@ def index():
 # device page
 @app.route('/settings', methods=['GET', 'POST'])
 def settings():
-    return render_template('settings.html')
+    return render_template('settings.html',num_workers=test_manager.get_num_workers(),max_workers=6)
 
 # about page
 @app.route('/about', methods=['GET'])
 def about():
-    return render_template('about.html')
+    data = {}
+    data["cpu"] = psutil.cpu_percent(interval=0.5)
+    data["ram"] = psutil.virtual_memory().percent
+    data["disk"] = psutil.disk_usage('/').percent
+        
+    data["num_workers"] = test_manager.get_num_workers()
+    data["wan_interface"] = get_wan_interface_iproute()
+    data["lan_interface"] = config['DHCP']['Interfaces']
+    data["wan_mac"] = get_mac_address(data["wan_interface"])
+    data["lan_mac"] = get_mac_address(data["lan_interface"])
+    data["ip_address"] = get_ip_address(data["wan_interface"])
+    print(get_ip_address(data["wan_interface"]))
+    return render_template('about.html', data=data)
 
 # advanced page
 @app.route('/advanced', methods=['GET'])
@@ -305,6 +320,30 @@ def delete_device():
         return {"error": message}, 400
     
     return {"result":"success"}, 200
+
+
+@app.route('/edit_settings', methods=['POST'])
+def edit_settings():
+    if request.is_json:
+        req_data = request.get_json()
+    else:
+        req_data = request.form
+        
+    num_workers = req_data.get('num_workers', None)
+    if num_workers is None:
+        return {"error":"You need to specify a device"}, 400
+    
+    try:
+        num_workers = int(num_workers)
+    except:
+        return {"error": "num_workers must be an integer"}, 400
+
+    test_manager.set_num_workers(num_workers)
+    
+    
+    return {"result":"success"}, 200
+
+
 
 def init_server():
     pass

@@ -71,7 +71,8 @@ class TestManager():
         # Execute a single test
         exec_test(test_row,self.db_file)
 
-    def set_num_worker(self, num_workers):
+    def set_num_workers(self, num_workers):
+        print("Changing number of workers to: ",num_workers)
         # Update the number of workers in the pool
         self.pool.close()
         self.pool.join()
@@ -80,7 +81,7 @@ class TestManager():
         self.num_workers = num_workers
 
         
-    def get_num_worker(self):
+    def get_num_workers(self):
         return self.num_workers
         
     def reset_scheduled_running(self):

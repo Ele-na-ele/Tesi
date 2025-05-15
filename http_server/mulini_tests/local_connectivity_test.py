@@ -8,7 +8,7 @@ import datetime
 
 import psutil
 import pyshark
-
+from utils import get_wan_interface_iproute
 from DBDevices import DBDevices
 from DBTests import DBTests
 
@@ -73,7 +73,6 @@ def set_firewall_rules(device_interface, wan_interface, device_mac, device_ip):
     # If rule doesn't exist, insert it in desired position
     if not rule_exists(rule1_str):
         cmd1 = f"sudo iptables -I FORWARD 1 -i {device_interface} -o {wan_interface} -m mac --mac-source {device_mac} -j DROP"
-        print(cmd1)
         subprocess.run(cmd1, shell=True, check=True)
         print("Rule 1 inserted.")
     else:
@@ -81,7 +80,6 @@ def set_firewall_rules(device_interface, wan_interface, device_mac, device_ip):
 
     if not rule_exists(rule2_str):
         cmd2 = f"sudo iptables -I FORWARD 2 -i {wan_interface} -o {device_interface} -j DROP -d {device_ip}"
-        print(cmd2)
         subprocess.run(cmd2, shell=True, check=True)
         print("Rule 2 inserted.")
     else:
@@ -242,7 +240,7 @@ def start_capture(test_info):
         dbd.disconnectDB()
 
         device_interface = dev_info['interface']
-        wan_interface = config["DHCP"]["WAN"]
+        wan_interface = get_wan_interface_iproute()
         device_ip = dev_info['ip']
         device_mac = dev_info['mac']
         smartphone_mac = config["TESTS"]["DefaultSmartphoneMac"]
@@ -319,7 +317,7 @@ def stop_and_analyze(test_info):
         dbd.disconnectDB()
 
         device_interface = dev_info['interface']
-        wan_interface = config["DHCP"]["WAN"]
+        wan_interface = get_wan_interface_iproute()
         device_ip = dev_info['ip']
         device_mac = dev_info['mac']
 

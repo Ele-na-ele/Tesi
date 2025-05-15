@@ -37,11 +37,11 @@ def set_device_icon(device_obj):
 
 # set the device attributes: connected, icon, type, vendor
 def configure_device_attributes(device_obj,connected_macs=None):
-    if not connected_macs:
+    if connected_macs is None:
         connected_macs = get_connected_devices_from_iface(device_obj.get("interface"))
     #set connected
     device_obj["connected"] = device_obj.get("mac") in connected_macs
-    device_obj["connected"] = True #COMMENT ON REAL TEST.
+    #device_obj["connected"] = True #COMMENT ON REAL TEST.
     
     #set icon
     device_obj = set_device_icon(device_obj)

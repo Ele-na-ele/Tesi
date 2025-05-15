@@ -261,7 +261,6 @@ class DBTests(DatabaseConnection):
             values.append(input_data)
         
         if output_data is not None:
-            print("IS NOT NONE")
             fields.append("output_data = ?")
             if isinstance(output_data, dict):
                 # Convert the dictionary to a JSON string
