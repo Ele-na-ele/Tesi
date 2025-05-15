@@ -8,6 +8,10 @@ from DBDevices import DBDevices
 from DBTests import DBTests
 import datetime
 
+import os
+from scapy.all import rdpcap, TCP, UDP, IP
+
+
 config_file = "/opt/mulini/config.ini"
 config = configparser.ConfigParser()
 config.read(config_file)
@@ -39,7 +43,83 @@ def filter_pairs_by_port(list1, list2):
     return filtered_list
 
 
-def find_used_ports(pcap_files):
+
+
+
+def find_used_ports(pcap_path, target_ip, proto_port_list):
+    # Result: list of (protocol, port) actually used by the device
+    found_combinations = []
+
+    # Check if file exists
+    if not os.path.isfile(pcap_path):
+        print(f"Error: File '{pcap_path}' not found.")
+        return found_combinations
+
+    # Validate and clean protocol-port list
+    valid_protocols = {'tcp', 'udp'}
+    cleaned_proto_port_list = []
+    for item in proto_port_list:
+        if len(item) != 2:
+            print(f"Warning: Skipping invalid entry (not a tuple of length 2): {item}")
+            continue
+        proto, port = item
+        proto = proto.lower()
+        if proto not in valid_protocols:
+            print(f"Warning: Unsupported protocol '{proto}' in {item}")
+            continue
+        if not isinstance(port, int) or not (0 <= port <= 65535):
+            print(f"Warning: Invalid port '{port}' in {item}")
+            continue
+        cleaned_proto_port_list.append((proto, port))
+
+    if not cleaned_proto_port_list:
+        print("No valid protocol-port pairs to analyze.")
+        return found_combinations
+
+    try:
+        packets = rdpcap(pcap_path)
+    except Exception as e:
+        print(f"Error reading pcap file: {e}")
+        return found_combinations
+
+    for pkt in packets:
+        if IP not in pkt:
+            continue
+
+        ip_layer = pkt[IP]
+        src_ip = ip_layer.src
+        dst_ip = ip_layer.dst
+
+        # Check TCP
+        if TCP in pkt:
+            tcp_layer = pkt[TCP]
+            for proto, port in cleaned_proto_port_list:
+                if proto == 'tcp':
+                    if src_ip == target_ip and tcp_layer.sport == port:
+                        if (proto, port) not in found_combinations:
+                            found_combinations.append((proto, port))
+                    elif dst_ip == target_ip and tcp_layer.dport == port:
+                        if (proto, port) not in found_combinations:
+                            found_combinations.append((proto, port))
+
+        # Check UDP
+        elif UDP in pkt:
+            udp_layer = pkt[UDP]
+            for proto, port in cleaned_proto_port_list:
+                if proto == 'udp':
+                    if src_ip == target_ip and udp_layer.sport == port:
+                        if (proto, port) not in found_combinations:
+                            found_combinations.append((proto, port))
+                    elif dst_ip == target_ip and udp_layer.dport == port:
+                        if (proto, port) not in found_combinations:
+                            found_combinations.append((proto, port))
+
+    return found_combinations
+
+
+
+
+def find_used_portsOLD(pcap_files):
     used_ports = set()
 
     # Check if the list of PCAP files is empty
@@ -90,7 +170,7 @@ def find_used_ports(pcap_files):
 
 
 
-scan_type_re = re.compile(r"\[(\d+)\s*(UDP)?\s*ports\]")
+#scan_type_re = re.compile(r"\[(\d+)\s*(UDP)?\s*ports\]")
 def parse_remaining_time_and_protocol(line):
     """Extract remaining time and scan type (TCP/UDP) from a line."""
     remaining_seconds = None
@@ -108,11 +188,13 @@ def parse_remaining_time_and_protocol(line):
             h, m, s = 0, 0, parts[0]
         remaining_seconds = h * 3600 + m * 60 + s
 
-    scan_match = scan_type_re.search(line)
-    if scan_match:
-        if scan_match.group(2):  # If "UDP" is captured
-            protocol = "UDP"
-
+    #scan_match = scan_type_re.search(line)
+    #if scan_match:
+        #if scan_match.group(2):  # If "UDP" is captured
+            #protocol = "UDP"
+    print(line)
+    if "UDP Scan Timing: About" in str(line):
+        protocol = "UDP"
     if remaining_seconds is not None:
         return remaining_seconds, protocol
 
@@ -221,6 +303,7 @@ def port_scanning(test_info):
         # Nmap command: scan all TCP and UDP ports with progress stats every 10 seconds
         command = ["sudo", "nmap", "-p-", "-sS", "-sU", "--stats-every", "10s", device_ip]
 
+        #command=["ls"]
         # Start the subprocess
         process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 
@@ -246,6 +329,11 @@ def port_scanning(test_info):
             port_info = parse_port_info(line)
             if port_info:
                 open_ports.append(port_info)
+
+        #for testing
+        #open_ports.append(("tcp", 80))
+        #open_ports.append(("tcp", 443))
+        #open_ports.append(("udp", 53))
 
 
         next_input_data["open_ports"]=open_ports  
@@ -340,6 +428,13 @@ def traffic_capture(test_info):
 
             # Print remaining time
             remaining_time = tshark_time - (time.time() - start_time)
+            # approximate remaining time to seconds
+            remaining_time = int(remaining_time)
+            # If remaining time is negative, set it to 0
+            if remaining_time < 0:
+                remaining_time = 0
+            
+            # Update the database with remaining time
             next_output_data["eta"]=remaining_time
             dbt.update_test_info(instance_id=instance_id, output_data=next_output_data)
             print(f"Remaining capture time: {int(remaining_time)} seconds")
@@ -388,12 +483,23 @@ def analyze_ports(test_info):
         next_input_data = {}
           
         print("Open ports:")
-        open_ports=input_data["open_ports"]
+        open_ports_str=input_data["open_ports"]
+        open_ports = [(str(protocol), int(port)) for protocol, port in open_ports_str]
+        # Sort the list of open ports
         print(open_ports)
     
 
         pcap_file=input_data["pcap_file"]
-        used_ports=find_used_ports([pcap_file])
+        
+        dev_id = test_info["device_id"]
+        dbd = DBDevices()
+        dbd.connectDB(db_file)
+        dev_info = dbd.get_device_info(device_id=dev_id)
+        dbd.disconnectDB()
+        device_ip = dev_info['ip'] 
+
+
+        used_ports=find_used_ports(pcap_file,device_ip,open_ports)
 
         print("Used ports:")
         print(used_ports)
@@ -402,9 +508,9 @@ def analyze_ports(test_info):
         
         filtered_ports=filter_pairs_by_port(open_ports,used_ports)
         
-        test_result = {"test_result": "no"} 
+        test_result = {"test_result": "yes"} 
         if(len(filtered_ports) > 0):
-            test_result = {"test_result": "yes", "used_ports":used_ports, "open_ports":open_ports, "unused_ports": filtered_ports} 
+            test_result = {"test_result": "no", "used_ports":used_ports, "open_ports":open_ports, "unused_ports": filtered_ports} 
             print("Unused ports:")
             print(filtered_ports)
         
