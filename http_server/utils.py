@@ -1,4 +1,3 @@
-import re
 import psutil
 import socket
 import subprocess
@@ -29,11 +28,9 @@ def get_mac_address(interface_name):
         return None
 
 def get_ip_address(ifname):
-    print(ifname)
     addrs = psutil.net_if_addrs()
     if ifname in addrs:
         for addr in addrs[ifname]:
-            print(addr)
             if addr.family == socket.AF_INET:
                 return addr.address
     return None
