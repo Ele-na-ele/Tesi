@@ -87,7 +87,7 @@ caption {
     /* Spaziatura interna */
     margin-bottom: 5px;
     /* Spazio sotto il titolo */
-    background-color: rgba(220, 220, 220, 0.7);
+    background-color: var(--caption-background-color);
     border-radius: 5px;
     /* Bordi arrotondati */
 }

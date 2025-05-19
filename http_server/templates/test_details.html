@@ -1,269 +1,196 @@
 <link type="text/css" href="/static/css/table.css" rel="stylesheet" />
+<link type="text/css" href="/static/css/details_table.css" rel="stylesheet" />
+<link type="text/css" href="/static/css/details.css" rel="stylesheet" />
+<link type="text/css" href="/static/css/compliance.css" rel="stylesheet" />
+<link type="text/css" href="/static/css/test_details.css" rel="stylesheet" />
 
 {% include 'navbar.html' %}
 <div class="background">
     <div class="centered">
+        <h1>Test details</h1>
+        <div class="outline">
+            {% if active_test %}
+            <p class="tname">{{ active_test.type_name }}</p><br>
+            <p class="description">{{ active_test.description }}</p>
 
-<div class="outline">
-    {% if active_test %}
-    <h2>{{ active_test.type_name }}</h2>
-    <p style="font-size: 16px; color: #444;">{{ active_test.description }}</p>
-
-{% elif complete_tests and complete_tests|length > 0 %}
-    <h2>{{ complete_tests[0].type_name }}</h2>
-    <p style="font-size: 16px; color: #444;">{{ complete_tests[0].description }}</p>
-
-{% else %}
-<div style="text-align: center; padding: 30px;"> <!--TODO: TO DEFINE A BETTER INTERFACE FOR THIS ERROR-->
-    <p style="font-size: 18px; color: #666;">There is nothing to show for this test.<br>Please go to the previous page.</p>
-</div>
-    {% endif %}
-
-    {% set active = false %}
-
-   {% if  active_test %}
-   {% set active = true %}
-   <div id="instanced_test">
-    {% include 'instanced_test.html' %}
-    </div>
-
-    <script>
-        function checkCompleted(){
-            const statusText = document.getElementById("statusText");
-            if (statusText.textContent.trim() === "complete" || statusText.textContent.trim() === "failed") {
-                const deviceId = "{{ active_test.device_id }}"
-                const testType = "{{ active_test.test_type }}";
-                if (deviceId && testType) {
-                    window.location.href = `/manage_test?device_id=${deviceId}&test_type=${testType}`;
-                }
-                else{
-                    console.log("There are some issues with the params"); 
-                }
-            }
-        }
+            <div class="active_test">
 
 
-        function pollTestStatus(forward = false) {
-            const statusText = document.getElementById("statusText");
-            if(statusText && !forward && statusText.textContent.trim() === "waiting") return;
-            const instanceID = {{ active_test.instance_id }};
-            const url = `/check_instance?instance_id=${instanceID}`;
-            fetch(url)
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error("Network response was not ok");
-                    }
-                    return response.text();    
-                })
-                .then(html => {
-                    console.log(html);
-                    document.getElementById("instanced_test").innerHTML = html;
-                })
-                .catch(error => {
-                    console.error("Error during polling:", error);
-                    // TODO: handle error!
-                });
-        }
+                <div class="loading-container">
+                    <div class="loading-dots">
+                        <div class="dot"></div>
+                        <div class="dot"></div>
+                        <div class="dot"></div>
+                    </div>
+                </div>
 
+                <p class="running_caption">Test is still running. Please wait.</p>
+            </div>
 
+            {% elif complete_tests and complete_tests|length > 0 %}
+            <h2>{{ complete_tests[0].type_name }}</h2>
+            <p>{{ complete_tests[0].description }}</p>
 
-function submitInteractiveStep() {
-const instance_Id = document.getElementById("formInstanceId").value;
-const step_Number = document.getElementById("formStepNumber").value;
-
-const payload = {
-    instance_id: instance_Id,
-    step_number: step_Number
-};
-
-fetch("/exec_test", {
-    method: "POST",
-    headers: {
-        "Content-Type": "application/json"
-    },
-    body: JSON.stringify(payload)
-})
-.then(async (response) => {
-    if (response.ok) {
-        const data = await response.json();
-        pollTestStatus(true); // TO TEST
-    } else {
-        const err = await response.json();
-        console.error("Server error:", err.message || "Unknown error");
-        // TODO: Show error message to user
-    }
-})
-.catch(error => {
-    console.error("Fetch error:", error);
-    // TODO: Show network error to user
-});
-}
-
-//To start the first polling
-document.addEventListener("DOMContentLoaded", function () {
-    console.log("FIrst polling");
-    checkCompleted();
-    pollTestStatus();
-});
-
-document.addEventListener("DOMContentLoaded", function () {
-    const targetNode = document.getElementById('instanced_test');
-
-    const observer = new MutationObserver(function (mutationsList, observer) {
-        checkCompleted();
-        setTimeout(() => {
-            pollTestStatus(); 
-        }, 1000); // 1000ms = 1 second
-    });
-
-    const config = { childList: true, subtree: true };
-
-    if (targetNode) {
-        observer.observe(targetNode, config);
-    }
-});
-
-
-
-</script>
-
-
-
-    {% endif %}
-
-
-    {% if complete_tests and complete_tests|length > 0 %}
-    {% set start_index = 1 %} <!--NOT WORKING-->
-
-    {% if active == true %}
-    {% set start_index = 0 %}
-    {% else %}
-    {% set completed = complete_tests[0] %} 
-    <div id="completed_test">
-        {% include 'completed_test.html' %}
-    </div>
-    {% endif %}
-
-    {% if (not active and complete_tests|length > 1) or (active) %}
-    {% set sliced_complete_tests = complete_tests[start_index:] %}
-    <div id="previous_completed_tests">
-        <div class="table scroll">
-            <table id="previous_run">
-                <caption>Previous run</caption>
-                <tr>
-                    <th width="30%">Start Time</th>
-                    <th width="30%">End Time</th>
-                    <th width="10">Result</th>
-                    <th width="30%">Config</th> <!--botton to open a dropdown--> <!--botton to delete-->
-                </tr>
-        {% for test in sliced_complete_tests %}
-        <tr id="test-{{ test.instance_id }}">
-        <td width="30%">{{ test.start_time }}</td>
-        <td width="30%">{{ test.end_time }}</td>
-        <td width="10%">
-            {% if 'res' in test.output_data and 'test_result' in test.output_data.res %}
-            {% if test.output_data.res.test_result == 'yes' %} <img class="icon_result"
-                src="static/svg/positive.svg" />
-            {% elif test.output_data.res.test_result == 'no' %}
-            <img class="icon_result" src="static/svg/negative.svg" />
             {% else %}
-            <img class="icon_result" src="static/svg/unknown.svg" />
+            <div class="tdet_error"> <!--TODO: TO DEFINE A BETTER INTERFACE FOR THIS ERROR-->
+                <p>There is nothing to show for this test.<br>Please go to the
+                    previous page.</p>
+            </div>
             {% endif %}
+
+            {% set active = false %}
+
+            {% if active_test %}
+            {% set active = true %}
+            <div id="instanced_test">
+                <!-- Progress Bar -->
+                {% include 'instanced_test.html' %}
+            </div>
+
+            <script src="js/poll.js"></script>
+
+
+
+            {% endif %}
+
+
+            {% if complete_tests and complete_tests|length > 0 %}
+            {% set start_index = 1 %} <!--NOT WORKING-->
+
+            {% if active == true %}
+            {% set start_index = 0 %}
             {% else %}
-            <img class="icon_result" src="static/svg/unknown.svg" />
+            {% set completed = complete_tests[0] %}
+            <div id="completed_test">
+                {% include 'completed_test.html' %}
+            </div>
             {% endif %}
-        </td>
-        <td width="30%">
-            <!-- Delete Button -->
-            <button class="icon-btn" onclick="deleteTest('{{ test.instance_id }}')">
-                🗑️
-            </button>
 
-            <!-- Show Details Button -->
-            <button class="icon-btn" onclick="toggleDetails('{{ test.instance_id }}')">
-                🔍
-            </button>
+            {% if (not active and complete_tests|length > 1) or (active) %}
+            {% set sliced_complete_tests = complete_tests[start_index:] %}
+            <div id="previous_completed_tests">
+                <div class="table scroll">
+                    <table id="previous_run">
+                        <div class="table-header">
 
-        </td> <!--botton to open a dropdown--><!--botton to delete-->
-        </tr>
-        <tr id="details-{{ test.instance_id }}" class="test-details" style="display: none;">
-            <td colspan="4">
-                {% set completed = test %} 
-                {% include 'completed_test_selection.html' %}
-            </td>
-        </tr>
-        {% endfor %}
-    </table>
-    </div>
-    {% endif %}
-    {% endif %}
-       
+                            <caption class="sticky-caption">Run history</caption>
+                            <thead class="sticky-header">
+                                <tr>
+                                    <th width="20%">Start Time</th>
+                                    <th width="20%">End Time</th>
+                                    <th width="15">Result</th>
+                                    <th width="20%">Details</th> <!--botton to open a dropdown-->
+                                    <th width="10%">Delate</th>
+                                    <!--botton to delete-->
+                                </tr>
+                            </thead>
+                        </div>
+                        {% for test in sliced_complete_tests %}
+                        <tbody>
+                            <tr id="test-{{ test.instance_id }}" class="main-row">
+                                <td width="30%">{{ test.start_time }}</td>
+                                <td width="30%">{{ test.end_time }}</td>
+                                <td width="10%">
+                                    {% if 'res' in test.output_data and 'test_result' in test.output_data.res %}
+                                    {% if test.output_data.res.test_result == 'yes' %} <img class="icon_result"
+                                        src="static/svg/positive.svg" />
+                                    {% elif test.output_data.res.test_result == 'no' %}
+                                    <img class="icon_result" src="static/svg/nonComplient.svg" />
+                                    {% else %}
+                                    <img class="icon_result" src="static/svg/unknown.svg" />
+                                    {% endif %}
+                                    {% else %}
+                                    <img class="icon_result" src="static/svg/unknown.svg" />
+                                    {% endif %}
+                                </td>
+                                <td class="toggle-cell" width="20%">
+                                    <div class="toggle-container">
+                                        <div class="toggle-header" onclick="toggleDetails('{{ test.instance_id }}')">
+                                            <div class="arrow down"></div>
+                                            <span>show details</span>
+                                        </div>
+                                    </div>
 
-</div>
+                                </td>
+                                <td class="table-image" width="10%">
+                                    <a href="javascript:void(0);" onclick="deleteTest('{{ test.instance_id }}')">
+                                        <img class="config" src="static/demo/bin.png" alt="Delete" />
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr class="hidden-content" id="details-{{ test.instance_id }}" style="display: none;">
+                                <td colspan="5">
+                                    {% set completed = test %}
+                                    {% include 'completed_test_selection.html' %}
+                                </td>
+                            </tr>
+
+
+                            {% endfor %}
+                        </tbody>
+                    </table>
+
+                    {% endif %}
+                    {% endif %}
+
+
+                </div>
+            </div>
         </div>
     </div>
 </div>
-</div>
 
-<style>
-    .icon-btn {
-        background: none;
-        border: none;
-        cursor: pointer;
-        font-size: 40px;
-        padding: 5px;
-        margin: 0px 10px 0px 40px;
-    }
-    
-    .icon-btn:hover {
-        color: #3498db;
-    }
-    
-    .test-details {
-        background-color: #f9f9f9;
-        border-top: 1px solid #ccc;
-        padding: 10px;
-    }
-    </style>
-
-<script>
-    function deleteTest(instanceId) {
+<script>function deleteTest(instanceId) {
         if (confirm("Are you sure you want to delete this test result?")) {
             fetch(`/delete_test?instance_id=${instanceId}`, {
                 method: 'GET',
             })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    // Remove the row from the table
-                    document.getElementById(`test-${instanceId}`).remove();
-                    document.getElementById(`details-${instanceId}`).remove();
-                    alert("Test deleted successfully.");
-                } else {
-                    alert("Failed to delete the test. Try again.");
-                }
-            })
-            .catch(error => {
-                console.error("Error deleting the test:", error);
-                alert("An error occurred. Please try again.");
-            });
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Remove the row from the table
+                        document.getElementById(`test-${instanceId}`).remove();
+                        document.getElementById(`details-${instanceId}`).remove();
+                        alert("Test deleted successfully.");
+                    } else {
+                        alert("Failed to delete the test. Try again.");
+                    }
+                })
+                .catch(error => {
+                    console.error("Error deleting the test:", error);
+                    alert("An error occurred. Please try again.");
+                });
         }
     }
-    
+
+</script>
+
+<script>
     function toggleDetails(instanceId) {
+        // Elementi DOM
         const detailsRow = document.getElementById(`details-${instanceId}`);
-        if (detailsRow.style.display === "none") {
-            detailsRow.style.display = "table-row";
-        } else {
-            detailsRow.style.display = "none";
+        const arrow = document.querySelector(`[onclick="toggleDetails('${instanceId}')"] .arrow`);
+        const toggleLabel = document.querySelector(`[onclick="toggleDetails('${instanceId}')"] span`);
+
+        // Verifica lo stato corrente
+        const isHidden = detailsRow.style.display === "none" || !detailsRow.style.display;
+
+        // Mostra/nascondi i dettagli
+        detailsRow.style.display = isHidden ? "table-row" : "none";
+        // Rotazione della freccia (toggle della classe .up)
+        arrow.classList.toggle("up", isHidden);
+
+        // Cambia il testo del pulsante
+        if (toggleLabel) {
+
+            toggleLabel.textContent = isHidden ? "hide details" : "show details";
         }
+
     }
-    </script>
-    
-
-
+</script>
 {% include 'footer.html' %}
 </body>
+
 </html>
 
 <script type="text/javascript" src="static/js/table.js"></script>

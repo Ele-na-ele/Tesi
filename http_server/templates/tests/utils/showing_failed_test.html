@@ -1,53 +1,17 @@
 <div class="test-failure-container">
-    <div class="failure-icon">❌</div>
-    <h2>Test Failed</h2>
-    {% include "tests/" ~ completed.test_type_id ~ "/failed_" ~ completed.test_type_id ~ ".html" %}
-    {% if completed.output_data and completed.output_data.error_message %}
-        <div class="error-details">
-            <strong>Details:</strong>
-            <p>{{ completed.output_data.error_message }}</p> <!--TODO...-->
+
+
+
+    <div class="failure-title"> Test Failed <img class="icon_status" src="/static/svg/negative.svg" alt="Failure" />
+
+        <div class="error-message">
+            {% include "tests/" ~ completed.test_type_id ~ "/failed_" ~ completed.test_type_id ~ ".html" %}
+            {% if completed.output_data and completed.output_data.error_message %}
+
         </div>
+        <div class="result_details">Details: {{ completed.output_data.error_message }}</div><!--TODO...-->
+    </div>
     {% endif %}
 </div>
 
-<style>
-.test-failure-container {
-    text-align: center;
-    border: 1px solid #e74c3c;
-    background-color: #fbeaea;
-    padding: 30px;
-    border-radius: 10px;
-    max-width: 500px;
-    margin: 40px auto;
-    box-shadow: 0 0 10px rgba(0,0,0,0.1);
-}
-.failure-icon {
-    font-size: 50px;
-    color: #e74c3c;
-}
-.failure-message {
-    font-size: 18px;
-    margin-top: 10px;
-}
-.error-details {
-    background-color: #fff0f0;
-    border: 1px dashed #e74c3c;
-    padding: 15px;
-    margin-top: 20px;
-    border-radius: 5px;
-    color: #c0392b;
-}
-.retry-btn {
-    margin-top: 25px;
-    background-color: #e74c3c;
-    color: white;
-    border: none;
-    padding: 10px 20px;
-    font-size: 16px;
-    border-radius: 5px;
-    cursor: pointer;
-}
-.retry-btn:hover {
-    background-color: #c0392b;
-}
 </style>

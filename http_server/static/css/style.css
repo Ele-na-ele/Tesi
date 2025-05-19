@@ -4,6 +4,7 @@
   --clearmode-text-color: #black;
   --table-background-color: #5f5e5e;
   --table-border-color: lighten(0.2, var(background-color));
+  --caption-background-color: rgb(204, 204, 204);
 }
 
 /* Device Tables */

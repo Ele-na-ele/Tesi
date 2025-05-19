@@ -1,26 +1,18 @@
-
 <div>
-<p id="statusText" style="display: none;">{{ active_test.status }}</p>
-{% if  active_test.status == "waiting" or active_test.status == "pending" or active_test.status == "running" or active_test.status == "scheduled" %}
-   <!-- Progress Bar -->
-   <div style="margin-top: 20px;">
-    <label style="font-weight: bold;">Progress:</label>
-    <div style="background-color: #eee; border-radius: 8px; height: 24px; width: 100%; margin-top: 5px;">
-        <div style="
-            height: 100%;
-            width: {{ (active_test.step_number / active_test.num_steps ) * 100 }}%;
-            background-color: #4CAF50;
-            border-radius: 8px;
-            text-align: center;
-            color: white;
-            line-height: 24px;">
+    <p id="statusText" style="display: none;">{{ active_test.status }}</p>
+    {% if active_test.status == "waiting" or active_test.status == "pending" or active_test.status == "running" or
+    active_test.status == "scheduled" %}
+    <!-- Progress Bar -->
+    <div>
+        <label><strong>Progress</strong>: step {{ active_test.step_number }}/{{ active_test.num_steps }}</label>
+        <div class="progress_bar">
+            <div class="bar_update" style="width: {{ (active_test.step_number / active_test.num_steps ) * 100 }}%;">
 
-            Step {{ active_test.step_number }} of {{ active_test.num_steps }}
+            </div>
         </div>
     </div>
-</div>
 
-{% include "tests/" ~ active_test.test_type_id ~ "/" ~ active_test.test_type_id ~ ".html" %}
+    {% include "tests/" ~ active_test.test_type_id ~ "/" ~ active_test.test_type_id ~ ".html" %}
 
 {% else %}
 <div id="loading_results">

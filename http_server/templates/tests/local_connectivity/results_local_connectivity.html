@@ -1,17 +1,17 @@
-<div class="result-card" style="border: 1px solid #ccc; padding: 20px; border-radius: 10px; width: 100%; max-width: 500px; margin: 0 auto;">
-    <h2 style="text-align:center;">Test Results</h2>
+<div class="result-card">
 
     {% if 'res' in completed.output_data and 'test_result' in completed.output_data.res %}
-    {% if completed.output_data.res.test_result == 'yes' %} 
-        <div style="text-align: center; color: green;">
-            <p style="font-size: 20px;"><strong>Status:</strong> Compliant ✅</p>
-            <p>The device can communicate with the companion app within the local network.</p>
-        </div>
+    {% if completed.output_data.res.test_result == 'yes' %} <!--TO DO!!! I have to process a json here...-->
+    <div class="positive-result">
+        <p><strong>Status:</strong> Compliant <img class="icon_status" src="static/svg/complient.svg"></p>
+        <p class="details">The device can communicate with the companion app within the local network.</p>
+    </div>
     {% elif completed.output_data.res.test_result == 'no' %}
-        <div style="text-align: center; color: red;">
-            <p style="font-size: 20px;"><strong>Status:</strong> Not Compliant ❌</p>
-            <p>The device could not communicate with the companion app within the local network.</p>
-        </div>
+    <div class="negative-result"><strong>Test result: Not Compliant <img class="icon_status"
+                src="static/svg/nonComplient.svg"></strong></div>
+    <div class="details">
+        The device could not communicate with the companion app within the local network.
+    </div>
     {% else %}
     <div>
         <p>THERE IS SOMETHING WRONG</p>
@@ -23,4 +23,4 @@
     </div>
     {% endif %}
 
-   </div>
+</div>

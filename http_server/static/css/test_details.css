@@ -1,0 +1,261 @@
+:root {
+    --dot-dim: 1rem;
+}
+
+.outline>* {
+    margin-left: 2rem;
+    margin-right: 2rem;
+}
+
+.tname {
+    margin-bottom: 0.5rem;
+    margin-top: 2rem;
+    font-family: inherit;
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.dot {
+    width: var(--dot-dim);
+    height: var(--dot-dim);
+    margin: var(--dot-dim);
+    background-color: var(--accent-color);
+    border-radius: 50%;
+    animation: bounce 1.5s infinite ease-in-out;
+}
+
+@keyframes bounce {
+
+    0%,
+    100% {
+        transform: translateY(1rem);
+    }
+
+    50% {
+        transform: translateY(-1rem);
+    }
+
+}
+
+.description {
+    font-size: 1rem;
+
+
+    color: color-mix(in srgb, var(--text-color), gray 30%);
+    border-radius: 0.5rem;
+    margin-top: -1.5rem;
+    margin-bottom: 1rem;
+}
+
+.running_caption .message_box {
+    text-align: center;
+
+    margin-top: 1rem;
+}
+
+.active_test {
+    width: 60%;
+    border: 2px solid transparent;
+    background-color: #eee;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    margin-top: 2rem;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    margin-top: 3rem;
+    margin-bottom: 3rem;
+    padding: 2rem;
+}
+
+.progress_bar {
+    background-color: #eee;
+    border-radius: 8px;
+    height: 24px;
+    width: 100%;
+    margin-top: 5px;
+}
+
+.bar_update {
+    height: 100%;
+    background-color: #4CAF50;
+    border-radius: 8px;
+    text-align: center;
+    color: white;
+    line-height: 24px;
+    font-size: 0.9rem;
+}
+
+
+
+.loading-container {
+    text-align: center;
+}
+
+.loading-text {
+    margin-top: 2rem;
+    color: #333;
+    font-size: 18px;
+}
+
+.loading-dots {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 2rem;
+}
+
+.active_test .btn {
+    display: inline-block;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.table-image .config {
+    width: 2rem;
+    height: 2rem;
+    height: auto;
+    border-radius: 0.5rem;
+
+
+}
+
+.table-scroll .toggle-container {
+    max-height: 520px;
+    overflow-y: auto;
+    margin-left: auto;
+    margin-right: 0;
+}
+
+.failure-title {
+    text-align: center;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #b71c1c;
+
+    padding: 0.5rem 1rem;
+
+    display: inline-block;
+    margin-bottom: 1rem;
+}
+
+.error-message {
+    font-size: 0.95rem;
+    color: var(--accent-color);
+    margin-top: -0.3rem;
+}
+
+.test-failure-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    width: 80%;
+    background-color: #fdecea;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+    box-shadow: 0px 3px 3px rgba(0, 0, 0, 0.1);
+    border-radius: 0.4rem;
+}
+
+.hidden-content {
+    display: table-cell;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 1rem;
+
+}
+
+.hidden-content td {
+    border-top: none !important;
+    padding: 0;
+}
+
+.result-card {
+
+    border-radius: 0.6rem;
+    background-color: #eee;
+    padding: 1.5rem 2rem;
+    margin: auto;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+    max-width: 80%;
+    width: 80%;
+}
+
+.negative-result {
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    display: block;
+
+}
+
+.icon_status {
+    width: 1.2rem;
+    height: 1.2rem;
+    vertical-align: middle;
+    margin-top: -0.2rem;
+}
+
+.table-header {
+    text-decoration: underline;
+    border: collapse;
+    border-spacing: -3rem;
+    position: sticky;
+    top: 0;
+    background-attachment: var(--secondary-color);
+    background-color: var(--secondary-color);
+    z-index: 2;
+    border-radius: 0.5rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+
+.table-scroll-container {
+    max-height: 400px;
+    /* Altezza desiderata */
+    overflow-y: auto;
+    position: relative;
+    border: 1px solid #ddd;
+    /* Opzionale */
+}
+
+.sticky-caption {
+    position: sticky;
+    top: 0;
+    background-color: #d3d3d3;
+    z-index: 3;
+    padding: 15px;
+    margin: 0;
+
+    font-weight: bold;
+}
+
+.sticky-header th {
+    border: none;
+    border-spacing: 0;
+    background-color: #f5f5f5;
+    position: sticky;
+    top: 49px;
+    z-index: 2;
+    box-shadow: 0 2px 2px -1px rgba(0, 0, 0, 0.1);
+}
+
+td.toggle-cell {
+    vertical-align: middle;
+    text-align: center;
+}
+
+.toggle-container {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    margin-left: -0.5rem;
+}
+
+.table.scroll td {
+    padding-left: 1rem;
+    padding-right: 1rem;
+}

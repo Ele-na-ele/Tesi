@@ -35,7 +35,7 @@
                 <img src="static/config.png" class="config" alt="Config">
             </a>
             <a href="javascript:void(0);" onclick="confirmDelete('{{ d.dev_id }}')">
-                <img src="static/bin.png" class="config" alt="Delete">
+                <img src="static/demo/bin.png" class="config" alt="Delete">
             </a>
         </td>
 
@@ -50,46 +50,46 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
-function confirmDelete(devId) {
-    Swal.fire({
-        title: 'Are you sure?',
-        text: "You won't be able to undo this action!",
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes, delete it!'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            fetch(`/delete_device?dev_id=${devId}`, {
-                method: 'GET',
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    document.getElementById(`row-${devId}`).remove();
-                    Swal.fire(
-                        'Deleted!',
-                        'Your test has been deleted.',
-                        'success'
-                    );
-                } else {
-                    Swal.fire(
-                        'Error!',
-                        'Failed to delete the test. Try again.',
-                        'error'
-                    );
-                }
-            })
-            .catch(error => {
-                console.error("Error deleting the test:", error);
-                Swal.fire(
-                    'Error!',
-                    'An error occurred. Please try again.',
-                    'error'
-                );
-            });
-        }
-    });
-}
+    function confirmDelete(devId) {
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "You won't be able to undo this action!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, delete it!'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                fetch(`/delete_device?dev_id=${devId}`, {
+                    method: 'GET',
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            document.getElementById(`row-${devId}`).remove();
+                            Swal.fire(
+                                'Deleted!',
+                                'Your test has been deleted.',
+                                'success'
+                            );
+                        } else {
+                            Swal.fire(
+                                'Error!',
+                                'Failed to delete the test. Try again.',
+                                'error'
+                            );
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Error deleting the test:", error);
+                        Swal.fire(
+                            'Error!',
+                            'An error occurred. Please try again.',
+                            'error'
+                        );
+                    });
+            }
+        });
+    }
 </script>
