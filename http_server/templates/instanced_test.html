@@ -1,4 +1,7 @@
 <div>
+    <input type="hidden" id="instance_id" value="{{ active_test.instance_id }}">
+    <input type="hidden" id="test_type" value="{{ active_test.test_type }}">
+    <input type="hidden" id="device_id" value="{{ active_test.device_id }}">
     <p id="statusText" style="display: none;">{{ active_test.status }}</p>
     {% if active_test.status == "waiting" or active_test.status == "pending" or active_test.status == "running" or
     active_test.status == "scheduled" %}

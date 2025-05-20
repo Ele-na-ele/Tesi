@@ -1,8 +1,8 @@
 function checkCompleted(){
     const statusText = document.getElementById("statusText");
     if (statusText.textContent.trim() === "complete" || statusText.textContent.trim() === "failed") {
-        const deviceId = "{{ active_test.device_id }}"
-        const testType = "{{ active_test.test_type }}";
+        const deviceId = document.getElementById("device_id").value;
+        const testType = document.getElementById("test_type").value;
         if (deviceId && testType) {
             window.location.href = `/manage_test?device_id=${deviceId}&test_type=${testType}`;
         }
@@ -16,7 +16,7 @@ function checkCompleted(){
 function pollTestStatus(forward = false) {
     const statusText = document.getElementById("statusText");
     if(statusText && !forward && statusText.textContent.trim() === "waiting") return;
-    const instanceID = {{ active_test.instance_id }};
+    const instanceID = document.getElementById("instance_id").value;
     const url = `/check_instance?instance_id=${instanceID}`;
     fetch(url)
         .then(response => {
