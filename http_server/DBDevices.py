@@ -36,12 +36,16 @@ def set_device_icon(device_obj):
     return device_obj
 
 # set the device attributes: connected, icon, type, vendor
-def configure_device_attributes(device_obj,connected_macs=None):
-    if connected_macs is None:
-        connected_macs = get_connected_devices_from_iface(device_obj.get("interface"))
-    #set connected
-    device_obj["connected"] = device_obj.get("mac") in connected_macs
-    #device_obj["connected"] = True #COMMENT ON REAL TEST.
+def configure_device_attributes(device_obj,connected_macs=None,debug=False):
+    
+    device_obj["connected"] = True #ONLY FOR DEBUGGING
+    # set connected
+    if not debug:
+        if connected_macs is None:
+            connected_macs = get_connected_devices_from_iface(device_obj.get("interface"))
+        #set connected
+        device_obj["connected"] = device_obj.get("mac") in connected_macs
+    
     
     #set icon
     device_obj = set_device_icon(device_obj)
@@ -57,9 +61,10 @@ def configure_device_attributes(device_obj,connected_macs=None):
     return device_obj
 
 class DBDevices(DatabaseConnection):
-    def __init__(self):
+    def __init__(self, debug=True):
         DatabaseConnection.__init__(self)
-
+        self.debug = debug
+        
     def get_device_list(self):
         self.dictionaryCursor(True)
 
@@ -76,7 +81,7 @@ class DBDevices(DatabaseConnection):
         connected_macs = get_all_connected()
         for d in res:
             d = dict(d)
-            d = configure_device_attributes(d, connected_macs)
+            d = configure_device_attributes(d, connected_macs,debug=self.debug)
             device_list.append(d)
         return device_list
 
@@ -155,7 +160,7 @@ class DBDevices(DatabaseConnection):
     
         if device_info:
             dev_obj = dict(device_info)
-            dev_obj = configure_device_attributes(dev_obj)
+            dev_obj = configure_device_attributes(dev_obj,debug=self.debug)
             return dev_obj
         else:
             return None

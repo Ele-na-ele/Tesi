@@ -7,6 +7,7 @@ from threading import Thread
 import psutil
 from utils import get_mac_address,get_ip_address,get_wan_interface_iproute
 
+debug = True
 
 config_file = "/opt/mulini/config.ini"
 config = configparser.ConfigParser()
@@ -16,7 +17,7 @@ log_file = config['HTTP']['LogFile']
 db_file = config['DB']['DBFile']
 num_workers = int(config['TESTS']['DefaultNumWorkers'])
 
-dbdevices = DBDevices()
+dbdevices = DBDevices(debug=debug)
 
 test_manager = TestManager(db_file = db_file,num_workers = num_workers)
 test_req_handler = TestReqHandler(db_file = db_file)
