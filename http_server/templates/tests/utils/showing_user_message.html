@@ -1,57 +1,23 @@
-<div class="not-interactive-step">
-    <h2 class="processing-title">Processing test...</h2>
-    
+
+<div class="active_test">
+
+
+    <div class="loading-container">
+        <div class="loading-dots">
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+    </div>
     {% if message %}
-        <p class="processing-message">{{ message | safe }}</p>
+    <p class="running_caption">{{ message | safe }}</p>
     {% else %}
-        <p class="processing-message">The test is running some background operations. Please wait...</p>
+    <p class="running_caption">Test is still running. Please wait.</p>
     {% endif %}
     
     {% if active_test.estimated_time %}
         <p class="estimated-time">Estimated time remaining: <strong>{{ active_test.estimated_time }}</strong></p>
     {% endif %}
 
-    <div class="loader"></div>
 </div>
 
-<style>
-    .not-interactive-step {
-        text-align: center;
-        padding: 40px;
-        font-family: 'Segoe UI', sans-serif;
-    }
-    
-    .processing-title {
-        font-size: 24px;
-        margin-bottom: 15px;
-        color: #2c3e50;
-    }
-    
-    .processing-message {
-        font-size: 16px;
-        color: #555;
-        margin-bottom: 10px;
-    }
-    
-    .estimated-time {
-        font-size: 15px;
-        color: #888;
-        margin-bottom: 25px;
-    }
-    
-    .loader {
-        border: 6px solid #f3f3f3;
-        border-top: 6px solid #3498db;
-        border-radius: 50%;
-        width: 50px;
-        height: 50px;
-        animation: spin 0.9s linear infinite;
-        margin: 0 auto;
-    }
-    
-    @keyframes spin {
-        0% { transform: rotate(0deg); }
-        100% { transform: rotate(360deg); }
-    }
-    </style>
-    

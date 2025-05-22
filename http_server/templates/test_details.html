@@ -13,19 +13,6 @@
             <div class="tname">{{ active_test.type_name }}</div><br>
             <div class="description">{{ active_test.description }}</div>
 
-            <div class="active_test">
-
-
-                <div class="loading-container">
-                    <div class="loading-dots">
-                        <div class="dot"></div>
-                        <div class="dot"></div>
-                        <div class="dot"></div>
-                    </div>
-                </div>
-
-                <p class="running_caption">Test is still running. Please wait.</p>
-            </div>
 
             {% elif complete_tests and complete_tests|length > 0 %}
             <div class="tname">{{ complete_tests[0].type_name }}</div>
