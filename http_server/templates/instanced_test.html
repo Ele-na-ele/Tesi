@@ -6,7 +6,7 @@
     {% if active_test.status == "waiting" or active_test.status == "pending" or active_test.status == "running" or
     active_test.status == "scheduled" %}
     <!-- Progress Bar -->
-    <div>
+    <div class="progress-section">
         <label><strong>Progress</strong>: step {{ active_test.step_number }}/{{ active_test.num_steps }}</label>
         <div class="progress_bar">
             <div class="bar_update" style="width: {{ (active_test.step_number / active_test.num_steps ) * 100 }}%;">
@@ -17,10 +17,10 @@
 
     {% include "tests/" ~ active_test.test_type_id ~ "/" ~ active_test.test_type_id ~ ".html" %}
 
-{% else %}
-<div id="loading_results">
-    {% set message = "Please wait for the results to load..." %}
-    {% include 'tests/utils/showing_user_message.html' %}
-</div>
-{% endif %}
+    {% else %}
+    <div id="loading_results">
+        {% set message = "Please wait for the results to load..." %}
+        {% include 'tests/utils/showing_user_message.html' %}
+    </div>
+    {% endif %}
 </div>
