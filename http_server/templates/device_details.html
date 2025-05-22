@@ -26,36 +26,36 @@
 
 
                 {% if active_tests %}
-                <div class="table-container">
-                    <div class="table scroll">
-                        <table id="running_device">
-                            <caption>Running tests</caption>
-                            <tr>
-                                <th width="20%">Test Name</th>
-                                <th width="50%">Description</th>
-                                <th width="20%">Start Time</th>
-                                <th width="20%">Status</th>
-                                <th width="20%"></th>
-                            </tr>
 
-                            {% for test in active_tests %}
-                            <tr>
-                                <td width="30%">{{ test.type_name }}</td>
-                                <td width="50%">{{ test.description }}</td>
-                                <td width="20%" style="text-align: center;">{{ test.start_time }}</td>
-                                <td width="20%" style="text-align: center;">step:{{test.step_number}}</td>
-                                <td width="20%">
-                                    <form action="/manage_test" method="GET">
-                                        <input type="hidden" name="device_id" value="{{ dev_info.dev_id }}">
-                                        <input type="hidden" name="test_type" value="{{ test.test_type }}">
-                                        <button class="btn">Check</button>
-                                    </form>
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </table>
-                    </div>
+                <div class="table scroll">
+                    <table id="running_device">
+                        <caption>Running tests</caption>
+                        <tr>
+                            <th width="20%">Test Name</th>
+                            <th width="50%">Description</th>
+                            <th width="20%">Start Time</th>
+                            <th width="20%">Status</th>
+                            <th width="20%"></th>
+                        </tr>
+
+                        {% for test in active_tests %}
+                        <tr>
+                            <td width="30%">{{ test.type_name }}</td>
+                            <td width="50%">{{ test.description }}</td>
+                            <td width="20%" style="text-align: center;">{{ test.start_time }}</td>
+                            <td width="20%" style="text-align: center;">step:{{test.step_number}}</td>
+                            <td width="20%">
+                                <form action="/manage_test" method="GET">
+                                    <input type="hidden" name="device_id" value="{{ dev_info.dev_id }}">
+                                    <input type="hidden" name="test_type" value="{{ test.test_type }}">
+                                    <button class="btn">Check</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </table>
                 </div>
+
                 {% else %}
                 <div class="noRunTResponse">
                     <img class="icon_noRunningTests" src="static/svg/noRunningTests.svg" />
@@ -89,12 +89,12 @@
                                 {% if test.output_data.res.test_result == 'yes' %} <img class="icon_result"
                                     src="static/svg/positive.svg" />
                                 {% elif test.output_data.res.test_result == 'no' %}
-                                <img class="icon_result" src="static/svg/negative.svg" />
+                                <img class="icon_result" src="static/svg/nonComplient.svg" />
                                 {% else %}
                                 <img class="icon_result" src="static/svg/unknown.svg" />
                                 {% endif %}
                                 {% else %}
-                                <img class="icon_result" src="static/svg/unknown.svg" />
+                                <img class="icon_result" src="static/svg/negative.svg" />
                                 {% endif %}
                             </td>
                             <td width="10%">
@@ -113,40 +113,41 @@
                         {% endfor %}
                     </table>
                     {% endif %}
-                {% if available_tests %}
-                <div class="table-container">
-                    <div class="table scroll">
-                        <table id="available_tests">
-                            <caption>Available tests</caption>
-                            <tr>
-                                <th width="20%">Test Name</th>
-                                <th width="40%">Description</th>
-                                <th width="20%">Last Run</th>
-                                <th width="10%">Result</th>
-                                <th width="20%"></th>
-                            </tr>
-
-                            {% for test in available_tests %}
-
-                            <tr>
-                                <td width="20%">{{ test.type_name }}</td>
-                                <td width="40%">{{ test.description }}</td>
-                                <td width="20%" style="text-align: center;"> --- </td>
-                                <td width="10%" style="text-align: center;">---</td>
-                                <td width="20%">
-                                    <button type="button" class="btn" onclick="submitStartTest(this)"
-                                        data-device-id="{{ dev_info.dev_id }}" data-test-type="{{ test.test_type_id }}">
-                                        Start </button>
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </table>
-                    </div>
+                    {% if available_tests %}
                 </div>
+                <div class="table scroll">
+                    <table id="available_tests">
+                        <caption>Available tests</caption>
+                        <tr>
+                            <th width="20%">Test Name</th>
+                            <th width="40%">Description</th>
+                            <th width="20%">Last Run</th>
+                            <th width="10%">Result</th>
+                            <th width="20%"></th>
+                        </tr>
+
+                        {% for test in available_tests %}
+
+                        <tr>
+                            <td width="20%">{{ test.type_name }}</td>
+                            <td width="40%">{{ test.description }}</td>
+                            <td width="20%" style="text-align: center;"> --- </td>
+                            <td width="10%" style="text-align: center;">---</td>
+                            <td width="20%">
+                                <button type="button" class="btn" onclick="submitStartTest(this)"
+                                    data-device-id="{{ dev_info.dev_id }}" data-test-type="{{ test.test_type_id }}">
+                                    Start </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+
                 {% endif %}
             </div>
         </div>
     </div>
+</div>
 </div>
 
 <script type="text/javascript" src="static/js/table.js"></script>

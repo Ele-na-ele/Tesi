@@ -286,7 +286,7 @@ input:checked+.slider:before {
 
 .outline {
   margin: 2px 40px;
-  padding: 5px;
+  padding: 2rem;
   border: solid lightgray;
   border-width: 4px;
   border-radius: 0px 40px 40px 40px;

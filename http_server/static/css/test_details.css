@@ -130,7 +130,11 @@
     font-weight: 600;
     color: #b71c1c;
     display: inline-block;
+}
 
+.last-run .failure-title {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
 }
 
 .error-message {
@@ -292,19 +296,24 @@ td.toggle-cell {
 }
 
 .last-run .details {
-    font-size: 1.2rem;
-    margin-top: -1rem;
+    font-size: 1rem;
     justify-content: center;
     align-items: center;
     text-align: center;
+    font-family: inherit;
+    margin-bottom: 1rem;
 
 }
 
 .time_info ul {
-
+    display: inline-block;
+    vertical-align: top;
+    margin-right: 2rem;
+    text-align: left;
     list-style: none;
     padding-left: 0;
-    margin-left: 0;
+
+
 }
 
 .progress-section {

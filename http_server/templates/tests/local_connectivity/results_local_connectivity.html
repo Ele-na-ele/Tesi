@@ -3,12 +3,14 @@
     {% if 'res' in completed.output_data and 'test_result' in completed.output_data.res %}
     {% if completed.output_data.res.test_result == 'yes' %} <!--TO DO!!! I have to process a json here...-->
     <div class="result">
-        <strong>Compliant <img class="icon_status" src="static/svg/positive.svg"></strong></div>
-        <div class="details">The device can communicate with the companion app within the local network.
+        <strong>Compliant <img class="icon_status" src="static/svg/positive.svg"></strong>
+    </div>
+    <div class="details">The device can communicate with the companion app within the local network.
     </div>
     {% elif completed.output_data.res.test_result == 'no' %}
     <div class="result">
-        <strong>Not Compliant <img class="icon_status"src="static/svg/nonComplient.svg"></strong></div>
+        <strong>Not Compliant <img class="icon_status" src="static/svg/nonComplient.svg"></strong>
+    </div>
     <div class="details">
         The device could not communicate with the companion app within the local network.
     </div>

@@ -1,16 +1,12 @@
 <div class="last-run">
 
-{% include "completed_test_selection.html" %}
+    {% include "completed_test_selection.html" %}
 
-<br>
-<div id="time_info" class="time_info">
-    <ul>
-        <img class="icon_status" src="static/demo/hourglass.png"> Last run of the test:
+    <div id="time_info" class="time_info">
+        <ul>
+            <img class="icon_status" src="static/demo/hourglass.png"> Last run of the test:
             <li>Started at <Strong>{{ completed.start_time }} </Strong></li>
             <li>Finished at <Strong>{{ completed.end_time }}</Strong></li>
-    </ul>
+        </ul>
+    </div>
 </div>
-</div>
-
-<br>
-<br>

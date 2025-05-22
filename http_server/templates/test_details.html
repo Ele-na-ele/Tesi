@@ -10,9 +10,8 @@
         <h1>Test details</h1>
         <div class="outline">
             {% if active_test %}
-            <div class="tname">{{ active_test.type_name }}</div><br>
+            <div class="tname">{{ active_test.type_name }}</div>
             <div class="description">{{ active_test.description }}</div>
-
 
             {% elif complete_tests and complete_tests|length > 0 %}
             <div class="tname">{{ complete_tests[0].type_name }}</div>
@@ -136,9 +135,9 @@
 
 <script type="text/javascript" src="static/js/handle_run_history.js"></script>
 
-
-{% include 'footer.html' %}
 </body>
+{% include 'footer.html' %}
+
 
 </html>
 

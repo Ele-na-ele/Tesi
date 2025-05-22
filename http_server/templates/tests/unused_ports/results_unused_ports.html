@@ -4,22 +4,25 @@
     <div class="result">
         <strong>Compliant <img class="icon_status" src="static/svg/positive.svg"></strong>
     </div>
-    <div class="details">All the open ports of the device are used</div>
-</div>
-{% elif completed.output_data.res.test_result == 'no' %}
-<div class="result">
-    <strong>Not Compliant <img class="icon_status" src="static/svg/nonComplient.svg"></strong>
-</div>
-<div class="details">The device has open ports not used.</div>
-{% else %}
-<div>
-    <p>THERE IS SOMETHING WRONG</p>
-</div>
-{% endif %}
-{% else %}
-<div>
-    <p>THERE IS SOMETHING WRONG</p>
-</div>
-{% endif %}
+
+    <div class="details">The device is ???</div>
+
+    {% elif completed.output_data.res.test_result == 'no' %}
+    <div class="result">
+        <strong>Not Compliant <img class="icon_status" src="static/svg/nonComplient.svg"></strong>
+    </div>
+    <div class="details">
+        The device is ??
+    </div>
+    {% else %}
+    <div>
+        <p>THERE IS SOMETHING WRONG</p>
+    </div>
+    {% endif %}
+    {% else %}
+    <div>
+        <p>THERE IS SOMETHING WRONG</p>
+    </div>
+    {% endif %}
 
 </div>

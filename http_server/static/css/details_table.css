@@ -4,11 +4,13 @@
     /* Rimuovi gli spazi tra le celle */
     margin: auto;
     /* Centra la tabella */
-    padding: 0px 40px;
-    /* Padding orizzontale */
+    padding-bottom: 2rem;
     position: relative;
     /* Posizione relativa per il fadeout */
+    /* Distanza tra la scrollbar e il bordo della tabella */
+    box-sizing: border-box;
 
+    /* Spazio per la scrollbar */
     border-collapse: collapse;
 
     border-spacing: 0;
