@@ -4,3 +4,6 @@ id,test_type,dev_type,dev_category
 3,unused_ports,,unknown
 4,encrypted_traffic,,unknown
 5,dictionary_attack,,unknown
+6,tls_interception,,unknown
+7,dos_attack,,unknown
+8,reply_attack,,unknown
