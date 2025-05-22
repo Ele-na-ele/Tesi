@@ -301,7 +301,8 @@ def port_scanning(test_info):
         device_ip = dev_info['ip']
 
         # Nmap command: scan all TCP and UDP ports with progress stats every 10 seconds
-        command = ["sudo", "nmap", "-p-", "-sS", "-sU", "--stats-every", "10s", device_ip]
+        #command = ["sudo", "nmap", "-p-", "-sS", "-sU", "--stats-every", "10s", device_ip]
+        command = ["sudo", "nmap", "-sS", "--stats-every", "10s", device_ip]
 
         #command=["ls"]
         # Start the subprocess
