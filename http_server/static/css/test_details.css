@@ -2,12 +2,11 @@
     --dot-dim: 1rem;
 }
 
-.outline>* {
-    margin-left: 2rem;
-    margin-right: 2rem;
-}
+
 
 .tname {
+
+    margin-left: 2rem;
     margin-bottom: 0.5rem;
     margin-top: 2rem;
     font-family: inherit;
@@ -38,12 +37,8 @@
 }
 
 .description {
+    margin-left: 2rem;
     font-size: 1rem;
-
-
-    color: color-mix(in srgb, var(--text-color), gray 30%);
-    border-radius: 0.5rem;
-    margin-top: -1.5rem;
     margin-bottom: 1rem;
 }
 
@@ -57,16 +52,12 @@
     width: 60%;
     border: 2px solid transparent;
     background-color: #eee;
-    padding: 1rem;
     border-radius: 0.5rem;
-    margin-top: 2rem;
-    margin-left: auto;
-    margin-right: auto;
     text-align: center;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     margin-top: 3rem;
     margin-bottom: 3rem;
-    padding: 2rem;
+
 }
 
 .progress_bar {
@@ -111,6 +102,8 @@
     text-align: center;
 }
 
+
+
 .table-image .config {
     width: 2rem;
     height: 2rem;
@@ -123,8 +116,7 @@
 .table-scroll .toggle-container {
     max-height: 520px;
     overflow-y: auto;
-    margin-left: auto;
-    margin-right: 0;
+
 }
 
 .failure-title {
@@ -132,11 +124,8 @@
     font-size: 1rem;
     font-weight: 600;
     color: #b71c1c;
-
-    padding: 0.5rem 1rem;
-
     display: inline-block;
-    margin-bottom: 1rem;
+
 }
 
 .error-message {
@@ -145,18 +134,26 @@
     margin-top: -0.3rem;
 }
 
-.test-failure-container {
+.test-failure-container .result-card {
     display: flex;
     justify-content: center;
     align-items: center;
     flex-direction: column;
     width: 80%;
-    background-color: #fdecea;
     margin-left: auto;
     margin-right: auto;
     text-align: center;
-    box-shadow: 0px 3px 3px rgba(0, 0, 0, 0.1);
-    border-radius: 0.4rem;
+
+}
+
+.result-card .details {
+    font-size: 0.9rem;
+    font-family: inherit;
+
+}
+
+.table-complete-selection .test-failure-container .result-card {
+    background-color: #ffeaea !important;
 }
 
 .hidden-content {
@@ -172,8 +169,8 @@
     padding: 0;
 }
 
-.result-card {
-
+.table-complete-selection .result-card {
+    padding: 1rem;
     border-radius: 0.6rem;
     background-color: #eee;
     padding: 1.5rem 2rem;
@@ -183,7 +180,8 @@
     width: 80%;
 }
 
-.negative-result {
+
+.table-complete-selection .result {
     font-size: 1rem;
     display: flex;
     align-items: center;
@@ -219,15 +217,15 @@
     overflow-y: auto;
     position: relative;
     border: 1px solid #ddd;
-    /* Opzionale */
+
 }
 
 .sticky-caption {
+
     position: sticky;
     top: 0;
     background-color: #d3d3d3;
     z-index: 3;
-    padding: 15px;
     margin: 0;
 
     font-weight: bold;
@@ -258,4 +256,48 @@ td.toggle-cell {
 .table.scroll td {
     padding-left: 1rem;
     padding-right: 1rem;
+}
+
+.last-run {
+    background-color: #eee;
+    border-radius: 0.6rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    padding: 2rem;
+    margin: 0.5rem auto;
+    max-width: 70%;
+    width: 60%;
+    font-size: 1rem;
+    display: block;
+}
+
+.last-run .result {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    font-size: 1.7rem;
+    margin-bottom: 1rem;
+}
+
+.last-run .result .icon_status {
+    width: 2rem;
+    height: 2rem;
+    vertical-align: middle;
+    margin-top: -0.25rem;
+}
+
+.last-run .details {
+    font-size: 1.2rem;
+    margin-top: -1rem;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+
+}
+
+.time_info ul {
+
+    list-style: none;
+    padding-left: 0;
+    margin-left: 0;
 }

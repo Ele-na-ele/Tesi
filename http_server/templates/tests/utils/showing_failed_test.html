@@ -1,9 +1,9 @@
 <div class="test-failure-container">
+    <div class="result-card">
 
 
-
-    <div class="failure-title"> Test Failed <img class="icon_status" src="/static/svg/negative.svg" alt="Failure" />
-
+        <div class="failure-title"> Test Failed <img class="icon_status" src="/static/svg/negative.svg" alt="Failure" />
+        </div>
         <div class="error-message">
             {% include "tests/" ~ completed.test_type_id ~ "/failed_" ~ completed.test_type_id ~ ".html" %}
             {% if completed.output_data and completed.output_data.error_message %}
@@ -12,6 +12,6 @@
         <div class="result_details">Details: {{ completed.output_data.error_message }}</div><!--TODO...-->
     </div>
     {% endif %}
-</div>
 
+</div>
 </style>

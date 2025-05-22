@@ -10,8 +10,8 @@
         <h1>Test details</h1>
         <div class="outline">
             {% if active_test %}
-            <p class="tname">{{ active_test.type_name }}</p><br>
-            <p class="description">{{ active_test.description }}</p>
+            <div class="tname">{{ active_test.type_name }}</div><br>
+            <div class="description">{{ active_test.description }}</div>
 
             <div class="active_test">
 
@@ -28,8 +28,8 @@
             </div>
 
             {% elif complete_tests and complete_tests|length > 0 %}
-            <h2>{{ complete_tests[0].type_name }}</h2>
-            <p>{{ complete_tests[0].description }}</p>
+            <div class="tname">{{ complete_tests[0].type_name }}</div>
+            <div class="description">{{ complete_tests[0].description }}</div>
 
             {% else %}
             <div class="tdet_error"> <!--TODO: TO DEFINE A BETTER INTERFACE FOR THIS ERROR-->
@@ -69,71 +69,75 @@
             {% if (not active and complete_tests|length > 1) or (active) %}
             {% set sliced_complete_tests = complete_tests[start_index:] %}
             <div id="previous_completed_tests">
-                <div class="table scroll">
-                    <table id="previous_run">
-                        <div class="table-header">
+                <div class="table-container">
+                    <div class="table scroll">
+                        <table id="previous_run">
+                            <div class="table-header">
 
-                            <caption class="sticky-caption">Run history</caption>
-                            <thead class="sticky-header">
-                                <tr>
-                                    <th width="20%">Start Time</th>
-                                    <th width="20%">End Time</th>
-                                    <th width="15">Result</th>
-                                    <th width="20%">Details</th> <!--botton to open a dropdown-->
-                                    <th width="10%">Delete</th>
-                                    <!--botton to delete-->
-                                </tr>
-                            </thead>
-                        </div>
-                        {% for test in sliced_complete_tests %}
-                        <tbody>
-                            <tr id="test-{{ test.instance_id }}" class="main-row">
-                                <td width="30%">{{ test.start_time }}</td>
-                                <td width="30%">{{ test.end_time }}</td>
-                                <td width="10%">
-                                    {% if 'res' in test.output_data and 'test_result' in test.output_data.res %}
-                                    {% if test.output_data.res.test_result == 'yes' %} <img class="icon_result"
-                                        src="static/svg/positive.svg" />
-                                    {% elif test.output_data.res.test_result == 'no' %}
-                                    <img class="icon_result" src="static/svg/nonComplient.svg" />
-                                    {% else %}
-                                    <img class="icon_result" src="static/svg/unknown.svg" />
-                                    {% endif %}
-                                    {% else %}
-                                    <img class="icon_result" src="static/svg/unknown.svg" />
-                                    {% endif %}
-                                </td>
-                                <td class="toggle-cell" width="20%">
-                                    <div class="toggle-container">
-                                        <div class="toggle-header" onclick="toggleDetails('{{ test.instance_id }}')">
-                                            <div class="arrow down"></div>
-                                            <span>show details</span>
+                                <caption class="sticky-caption">Run history</caption>
+                                <thead class="sticky-header">
+                                    <tr>
+                                        <th width="20%">Start Time</th>
+                                        <th width="20%">End Time</th>
+                                        <th width="15">Result</th>
+                                        <th width="20%">Details</th> <!--botton to open a dropdown-->
+                                        <th width="10%">Delete</th>
+                                        <!--botton to delete-->
+                                    </tr>
+                                </thead>
+                            </div>
+                            {% for test in sliced_complete_tests %}
+                            <tbody>
+                                <tr id="test-{{ test.instance_id }}" class="main-row">
+                                    <td width="30%">{{ test.start_time }}</td>
+                                    <td width="30%">{{ test.end_time }}</td>
+                                    <td width="10%">
+                                        {% if 'res' in test.output_data and 'test_result' in test.output_data.res %}
+                                        {% if test.output_data.res.test_result == 'yes' %} <img class="icon_result"
+                                            src="static/svg/positive.svg" />
+                                        {% elif test.output_data.res.test_result == 'no' %}
+                                        <img class="icon_result" src="static/svg/nonComplient.svg" />
+                                        {% else %}
+                                        <img class="icon_result" src="static/svg/unknown.svg" />
+                                        {% endif %}
+                                        {% else %}
+                                        <img class="icon_result" src="static/svg/negative.svg" />
+                                        {% endif %}
+                                    </td>
+                                    <td class="toggle-cell" width="20%">
+                                        <div class="toggle-container">
+                                            <div class="toggle-header"
+                                                onclick="toggleDetails('{{ test.instance_id }}')">
+                                                <div class="arrow down"></div>
+                                                <span>show details</span>
+                                            </div>
                                         </div>
-                                    </div>
 
-                                </td>
-                                <td class="table-image" width="10%">
-                                    <a href="javascript:void(0);" onclick="deleteTest('{{ test.instance_id }}')">
-                                        <img class="config" src="static/demo/bin.png" alt="Delete" />
-                                    </a>
-                                </td>
-                            </tr>
-                            <tr class="hidden-content" id="details-{{ test.instance_id }}" style="display: none;">
-                                <td colspan="5">
-                                    {% set completed = test %}
-                                    {% include 'completed_test_selection.html' %}
-                                </td>
-                            </tr>
-
-
-                            {% endfor %}
-                        </tbody>
-                    </table>
-
-                    {% endif %}
-                    {% endif %}
+                                    </td>
+                                    <td class="table-image" width="10%">
+                                        <a href="javascript:void(0);" onclick="deleteTest('{{ test.instance_id }}')">
+                                            <img class="config" src="static/demo/bin.png" alt="Delete" />
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr class="hidden-content" id="details-{{ test.instance_id }}" style="display: none;">
+                                    <td colspan="5">
+                                        <div class="table-complete-selection">
+                                            {% set completed = test %}
+                                            {% include 'completed_test_selection.html' %}
+                                        </div>
+                                    </td>
+                                </tr>
 
 
+                                {% endfor %}
+                            </tbody>
+                        </table>
+
+                        {% endif %}
+                        {% endif %}
+
+                    </div>
                 </div>
             </div>
         </div>
