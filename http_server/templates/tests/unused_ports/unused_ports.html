@@ -20,7 +20,7 @@
         {% set message = message + "<p>Remaining time (UDP scanning): Unknown</p><br>" %}
     {% endif %}
 {% else %}
-    {% set message = "<p>No active scans.</p>" %}
+    {% set message = "<p>Scanning in process</p>" %}
 {% endif %}
     {% include 'tests/utils/showing_user_message.html' %}
 
