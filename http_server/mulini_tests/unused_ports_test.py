@@ -509,7 +509,8 @@ def analyze_ports(test_info):
         
         filtered_ports=filter_pairs_by_port(open_ports,used_ports)
         
-        test_result = {"test_result": "yes"} 
+   
+        test_result = {"test_result": "yes", "used_ports":used_ports, "open_ports":open_ports, "unused_ports": filtered_ports} 
         if(len(filtered_ports) > 0):
             test_result = {"test_result": "no", "used_ports":used_ports, "open_ports":open_ports, "unused_ports": filtered_ports} 
             print("Unused ports:")
