@@ -206,3 +206,42 @@ class TestReqHandler():
             "active_test": active_test
         }
         return True, message
+    
+    def handle_delete_instance(self, instance_id):
+        if instance_id is None:
+            return False, "Instanced test not found"
+        
+        self.dbt.connectDB(self.db_file)
+        active_test = self.dbt.get_test_info(instance_id=instance_id)
+        if active_test is None:
+            self.dbt.disconnectDB()
+            return False, "Instanced test not found"
+        
+        # delete the test
+        self.dbt.delete_instanced_test(instance_id)
+        self.dbt.disconnectDB()
+        
+        return True, "Test deleted"
+    
+    # handle the delete device request for the device: remove all the instanced tests
+    def handle_delete_device(self, device_id):
+        if device_id is None:
+            return False, "Device not found"
+        
+        # First, check that device exists
+        self.dbd.connectDB(self.db_file)
+        device_info = self.dbd.get_device_info(device_id)
+        if device_info is None:
+            self.dbd.disconnectDB()
+            return False, "Device not found"
+        
+        #  delete instances of the device
+        self.dbt.connectDB(self.db_file)
+        self.dbt.delete_instanced_tests_by_device(device_id)
+        self.dbt.disconnectDB()
+
+        # delete the device
+        self.dbd.delete_device(device_id)
+        self.dbd.disconnectDB()
+        
+        return True, "Device deleted"   

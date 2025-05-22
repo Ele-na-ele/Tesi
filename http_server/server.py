@@ -58,7 +58,6 @@ def about():
     data["wan_mac"] = get_mac_address(data["wan_interface"])
     data["lan_mac"] = get_mac_address(data["lan_interface"])
     data["ip_address"] = get_ip_address(data["wan_interface"])
-    print(get_ip_address(data["wan_interface"]))
     return render_template('about.html', data=data)
 
 # advanced page
@@ -129,7 +128,6 @@ def get_instanced_tests():
         req_data = request.form
     
     device_id = req_data.get('device_id',None)
-    print(device_id)
     if not device_id:
         return {"error": "device_id is required"}, 400
     
@@ -224,7 +222,6 @@ def manage_device():
         req_data = request.args
     
     device_id = req_data.get('device_id', None)
-    print(device_id)
     if device_id is None:
         return {"error":"You need to specify a device"}, 400
     
@@ -309,18 +306,36 @@ def delete_device():
     if device_id is None:
         return {"error":"You need to specify a device"}, 400
 
-    dbdevices.connectDB(db_file)
-    device_info = dbdevices.get_device_info(device_id)
-    if not device_info:
-        dbdevices.disconnectDB()
-        return {"error":"Device not found"}, 400
-    
-    success, message = dbdevices.delete_device(device_id)
-    dbdevices.disconnectDB()
+    # handle delete of the device
+    success, message = test_req_handler.handle_delete_device(device_id)
     if not success:
         return {"error": message}, 400
     
     return {"result":"success"}, 200
+
+
+
+# function to handle the delete of an instanced_test
+@app.route('/delete_instance', methods=['GET','POST'])
+def delete_instance():
+    if request.is_json:
+        req_data = request.get_json()
+    else:
+        req_data = request.form
+        
+    # get the instance_id from the request
+    instance_id = req_data.get('instance_id', None)
+    if instance_id is None:
+        return {"error":"You need to specify an instanced test"}, 400
+
+    # delete the test
+    success, message = test_req_handler.handle_delete_instance(instance_id)
+    if not success:
+        return {"error": message}, 400
+    
+    return {"result":"success"}, 200
+
+
 
 
 @app.route('/edit_settings', methods=['POST'])

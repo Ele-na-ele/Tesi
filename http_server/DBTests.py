@@ -367,6 +367,20 @@ class DBTests(DatabaseConnection):
         """
         self.executeSql(query)
         
+    def delete_instanced_test(self, instance_id):
+        query = """
+            DELETE FROM instanced_tests
+            WHERE instance_id = ?;
+        """
+        self.executeSql(query, (instance_id,))
+    
+    def delete_instanced_tests_by_device(self, device_id):
+        query = """
+            DELETE FROM instanced_tests
+            WHERE device_id = ?;
+        """
+        self.executeSql(query, (device_id,))
+        
     
 if __name__ == "__main__":
      #parse config file
