@@ -1,6 +1,6 @@
 <link type="text/css" href="/static/css/table.css" rel="stylesheet" />
 
-<div class="table">
+<div class="table scroll">
     <table id="devices">
         <tr>
             <th width="70" style="border-radius: 5px 0px 0px 0px;">Connected</th>
@@ -12,35 +12,33 @@
 
         </tr>
 
-</div>
-<div class="table scroll">
 
-    {% for d in devices %}
-    <tr id="row-{{ d.dev_id }}">
-        <td>
-            <div style="display: flex; justify-content: center;">
-                <img class="icon" style="width: 45px; height: 45px;"
-                    src="{% if d.connected %} static/positive.png {% else %} static/negative.png {% endif %}" />
-            </div>
-        </td>
-        <td class="table-image">
-            <img class="icon" src="{{ d.icon }}" />
-        </td>
-        <td>{{ d.name }}</td>
-        <td>{{ d.type_name }}</td>
-        <td> {% if d.vendor!="Unknown"%} {{ d.vendor }} {% elif d.mac_vendor != None %} {{ d.mac_vendor }}
-            {% else %} Unknown {% endif %}</td>
-        <td class="table-image">
-            <a href="/manage_device?device_id={{ d.dev_id }}">
-                <img src="static/config.png" class="config" alt="Config">
-            </a>
-            <a href="javascript:void(0);" onclick="confirmDelete('{{ d.dev_id }}')">
-                <img src="static/demo/bin.png" class="config" alt="Delete">
-            </a>
-        </td>
+        {% for d in devices %}
+        <tr id="row-{{ d.dev_id }}">
+            <td>
+                <div style="display: flex; justify-content: center;">
+                    <img class="icon" style="width: 45px; height: 45px;"
+                        src="{% if d.connected %} static/positive.png {% else %} static/negative.png {% endif %}" />
+                </div>
+            </td>
+            <td class="table-image">
+                <img class="icon" src="{{ d.icon }}" />
+            </td>
+            <td>{{ d.name }}</td>
+            <td>{{ d.type_name }}</td>
+            <td> {% if d.vendor!="Unknown"%} {{ d.vendor }} {% elif d.mac_vendor != None %} {{ d.mac_vendor }}
+                {% else %} Unknown {% endif %}</td>
+            <td class="table-image">
+                <a href="/manage_device?device_id={{ d.dev_id }}">
+                    <img src="static/config.png" class="config" alt="Config">
+                </a>
+                <a href="javascript:void(0);" onclick="confirmDelete('{{ d.dev_id }}')">
+                    <img src="static/demo/bin.png" class="config" alt="Delete">
+                </a>
+            </td>
 
-        {% endfor %}
-    </tr>
+            {% endfor %}
+        </tr>
     </table>
 </div>
 <div class="fadeout"></div>

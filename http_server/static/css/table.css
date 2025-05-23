@@ -31,10 +31,9 @@
     position: relative;
 }
 
-.table {
-
-    margin: auto;
-    position: relative;
+#devices {
+    width: 100%;
+    display: block;
 }
 
 .fadeout {
@@ -51,7 +50,7 @@
 }
 
 .scroll {
-    max-height: 520px;
+    max-height: 1000px;
     overflow-y: auto;
 }
 
@@ -109,4 +108,31 @@ table.scroll p {
 .table-image a:active .config {
     transform: scale(1.1);
     transition: transform 0.1s;
+}
+
+.table {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin: 0 auto;
+}
+
+.table.scroll {
+    overflow-x: auto;
+    max-width: 100%;
+}
+
+#devices {
+    margin: 0 auto;
+    /* Centra la tabella orizzontalmente */
+    border-collapse: collapse;
+    width: auto;
+    /* Lascia che la tabella occupi solo lo spazio necessario */
+}
+
+#devices th {
+
+    text-align: center;
+    vertical-align: middle;
+    /* Allinea verticalmente al centro */
 }
