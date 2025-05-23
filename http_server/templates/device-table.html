@@ -3,12 +3,13 @@
 <div class="table scroll">
     <table id="devices">
         <tr>
-            <th width="70" style="border-radius: 5px 0px 0px 0px;">Connected</th>
-            <th width="170">Icon</th>
-            <th width="170">Name</th>
-            <th width="150">Device Type</th>
-            <th width="170">Vendor</th>
-            <th width="70" style="border-radius: 0px 5px 0px 0px;">Config</th>
+            <th width="5%" style="border-radius: 5px 0px 0px 0px;">Status</th>
+            <th width="15%">Icon</th>
+            <th width="15%">Name</th>
+            <th width="15%">Device Type</th>
+            <th width="10%">Vendor</th>
+            <th width="5%">Details</th>
+            <th width="5%" style="border-radius: 0px 5px 0px 0px;">Delate</th>
 
         </tr>
 
@@ -18,7 +19,7 @@
             <td>
                 <div style="display: flex; justify-content: center;">
                     <img class="icon" style="width: 45px; height: 45px;"
-                        src="{% if d.connected %} static/positive.png {% else %} static/negative.png {% endif %}" />
+                        src="{% if d.connected %} static/svg/connected.svg {% else %} static/svg/disconnected.svg {% endif %}" />
                 </div>
             </td>
             <td class="table-image">
@@ -32,9 +33,15 @@
                 <a href="/manage_device?device_id={{ d.dev_id }}">
                     <img src="static/config.png" class="config" alt="Config">
                 </a>
+            <td class="table-image">
                 <a href="javascript:void(0);" onclick="confirmDelete('{{ d.dev_id }}')">
-                    <img src="static/demo/bin.png" class="config" alt="Delete">
+                    <div class="bin-icon">
+                        <img src="static/svg/bin.svg" class="bin-default" alt="Delete" />
+                        <img src="static/svg/bin-hover.svg" class="bin-hover" alt="Delete" />
+                    </div>
+
                 </a>
+            </td>
             </td>
 
             {% endfor %}

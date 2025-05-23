@@ -128,3 +128,11 @@ td[width="5%"] .btn {
     /* Padding interno */
 
 }
+
+.icon_status {
+    width: 1.5rem;
+    /* Dimensione dell'icona */
+    height: 1.5rem;
+    /* Dimensione dell'icona */
+
+}

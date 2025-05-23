@@ -5,7 +5,8 @@
 
 #devices td {
     border: 1px solid #ddd;
-    padding: 8px;
+    min-height: 5rem;
+    padding: 1rem;
 }
 
 #devices th {

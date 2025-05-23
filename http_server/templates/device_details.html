@@ -18,8 +18,8 @@
                         <p><strong>Type:</strong> {{ dev_info.type_name }}</p>
                         <p><strong>Vendor:</strong> {{ dev_info.vendor }}</p>
                         <p><strong>Status:</strong> {{ 'Connected' if dev_info.connected else 'Disconnected' }}
-                            <img class="icon_result"
-                                src="/static/svg/{{ 'positive' if dev_info.connected else 'negative' }}.svg" />
+                            <img class="icon_status"
+                                src="/static/svg/{{ 'connected' if dev_info.connected else 'disconnected' }}.svg" />
                         </p>
                     </div>
                 </div>

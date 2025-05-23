@@ -421,3 +421,47 @@ input:checked+.slider:before {
   z-index: 1;
 
 }
+
+.bin-icon {
+  position: relative;
+  /* Necessario per posizionare le immagini in overlay */
+  width: 2rem;
+  /* Larghezza del contenitore */
+  height: 2rem;
+  /* Altezza del contenitore */
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.bin-default,
+.bin-hover {
+  width: 100%;
+  /* Riempi il contenitore */
+  height: 100%;
+  position: absolute;
+  /* Sovrapponi le immagini */
+  top: 0;
+  left: 0;
+  transition: opacity 0.2s ease;
+  /* Effetto fade */
+}
+
+.bin-default {
+  opacity: 1;
+  /* Visibile di default */
+}
+
+.bin-hover {
+  opacity: 0;
+  /* Nascosto di default */
+}
+
+/* Al hover, nascondi .bin-default e mostra .bin-hover */
+.bin-icon:hover .bin-default {
+  opacity: 0;
+}
+
+.bin-icon:hover .bin-hover {
+  opacity: 1;
+}

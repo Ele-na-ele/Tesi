@@ -16,6 +16,8 @@
     border-spacing: 0;
 }
 
+
+
 caption {
 
     font-size: 1.5rem;
@@ -106,4 +108,8 @@ caption {
     width: 40%;
     padding: 10px;
     margin: auto;
+}
+
+.table.scroll tr {
+    min-height: 5rem;
 }
