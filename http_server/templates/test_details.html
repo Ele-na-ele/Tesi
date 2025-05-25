@@ -41,19 +41,14 @@
 
 
             {% if complete_tests and complete_tests|length > 0 %}
-            {% set start_index = 1 %} <!--NOT WORKING-->
 
-            {% if active == true %}
-            {% set start_index = 0 %}
-            {% else %}
+            {% if active == false %}
             {% set completed = complete_tests[0] %}
             <div id="completed_test">
                 {% include 'completed_test.html' %}
             </div>
             {% endif %}
 
-            {% if (not active and complete_tests|length > 1) or (active) %}
-            {% set sliced_complete_tests = complete_tests[start_index:] %}
             <div id="previous_completed_tests">
                 <div class="table-container">
                     <div class="table scroll">
@@ -72,7 +67,7 @@
                                     </tr>
                                 </thead>
                             </div>
-                            {% for test in sliced_complete_tests %}
+                            {% for test in complete_tests %}
                             <tbody>
                                 <tr id="test-{{ test.instance_id }}" class="main-row">
                                     <td width="30%">{{ test.start_time }}</td>
@@ -122,8 +117,7 @@
                                 {% endfor %}
                             </tbody>
                         </table>
-
-                        {% endif %}
+                        
                         {% endif %}
 
                     </div>

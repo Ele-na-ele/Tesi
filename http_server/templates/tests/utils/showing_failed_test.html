@@ -7,8 +7,7 @@
         <div class="error-message">
             {% include "tests/" ~ completed.test_type_id ~ "/failed_" ~ completed.test_type_id ~ ".html" %}
             {% if completed.output_data and completed.output_data.error_message %}
-
-            <div class="result_details">Details: {{ completed.output_data.error_message }}</div><!--TODO...-->
+            <div class="result_details">Details: {{ completed.output_data.error_message }}</div><!--Unused so far-->
             {% endif %}
         </div>
     </div>

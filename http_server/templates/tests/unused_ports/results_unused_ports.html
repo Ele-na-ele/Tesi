@@ -1,28 +1,7 @@
-<div class="result-card">
-    {% if 'res' in completed.output_data and 'test_result' in completed.output_data.res %}
-    {% if completed.output_data.res.test_result == 'yes' %}
-    <div class="result">
-        <strong>Compliant <img class="icon_status" src="static/svg/positive.svg"></strong>
-    </div>
-
-    <div class="details">The device is ???</div>
-
-    {% elif completed.output_data.res.test_result == 'no' %}
-    <div class="result">
-        <strong>Not Compliant <img class="icon_status" src="static/svg/nonComplient.svg"></strong>
-    </div>
-    <div class="details">
-        The device is ??
-    </div>
-    {% else %}
-    <div>
-        <p>THERE IS SOMETHING WRONG</p>
-    </div>
-    {% endif %}
-    {% else %}
-    <div>
-        <p>THERE IS SOMETHING WRONG</p>
-    </div>
-    {% endif %}
-
-</div>
+{% if result == "compliant" %}
+    {{ "All the open ports on the device are used." }}
+{% elif result == "not_compliant" %}
+    {{ "Some ports of the device are open but not used." }}
+{% else %}
+    {{ "Generic Error" }}
+{% endif %}

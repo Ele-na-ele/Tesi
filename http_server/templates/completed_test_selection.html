@@ -1,9 +1,49 @@
+{% set final_test_status = "" %}
+{% set result_error = false %}
 {% if completed.status == "complete" %}
-{% include "tests/" ~ completed.test_type_id ~ "/results_" ~ completed.test_type_id ~ ".html" %}
+    {% set final_test_status = "complete" %}
+    {% set result = "" %}
+    {% if 'res' in completed.output_data and 'test_result' in completed.output_data.res %}
+        {% if completed.output_data.res.test_result == 'yes' %}
+            {% set result = "compliant" %}
+        {% elif completed.output_data.res.test_result == 'no' %}
+            {% set result = "not_compliant" %}
+        {% else %}
+            {% set result_error = true %}
+        {% endif %}
+    {% else %}
+        {% set result_error = true %}
+    {% endif %}
 {% elif completed.status == "failed" %}
-{% include "tests/utils/showing_failed_test.html" %}
+    {% set final_test_status = "failed" %}
 {% else %}
-<div id="error">
-<p>ERROR: unrecognized state</p>
+    {% set result_error = true %}
+{% endif %}
+
+
+{% if result_error == true %}
+{% include "tests/utils/generic_error.html" %}
+{% endif %}
+
+
+{% if final_test_status == "complete" %}
+<div class="result-card">
+    {% if result == "compliant" %}
+    <div class="result">
+        <strong>Compliant <img class="icon_status" src="static/svg/positive.svg"></strong>
+    </div>
+    {% endif %}
+    {% if result == "not_compliant" %}
+    <div class="result">
+        <strong>Not Compliant <img class="icon_status" src="static/svg/nonComplient.svg"></strong>
+    </div>
+    {% endif %}
+    <div class="details">
+        {% include "tests/" ~ completed.test_type_id ~ "/results_" ~ completed.test_type_id ~ ".html" %}
+    </div>
 </div>
+{% endif %}
+
+{% if final_test_status == "failed" %}
+{% include "tests/utils/showing_failed_test.html" %}
 {% endif %}
