@@ -1,102 +1,136 @@
 import configparser
+import random
+import traceback
+import time
 from DBDevices import DBDevices
 from DBTests import DBTests
-from Shell import Shell
-import json
-import subprocess
+import datetime
 
-# this file contains the code for handling a sample tests
 
 config_file = "/opt/mulini/config.ini"
-
 config = configparser.ConfigParser()
 config.read(config_file)
-
 db_file = config["DB"]["DBFile"]
-
 data_dir = config["DATA"]["DataDirectory"]
 
+
 def exec(test_info):
-    step_number = int(test_info.get("step_number"))
+    step_number = test_info.get("step_number")
     if step_number == 0:
-        # start the capture
-        start_sample_test(test_info)
+        step0(test_info)
     elif step_number == 1:
-        # stop the capture and save the file
-        stop_sample_test(test_info)
-    # ....
+        step1(test_info)
+    elif step_number == 2:
+        step2(test_info)
 
-    
 
-def start_sample_test(test_info):
-    instance_id = test_info["instance_id"]
-    dev_id = test_info["device_id"]
-    test_type = test_info["test_type"]
-    status = test_info["status"]
-    step_number = test_info["step_number"]
-    input_data = json.loads(test_info["input_data"])
-    print(input_data)
-    
-    # get the device interface and ip address
-    dbd = DBDevices()
-    dbd.connectDB(db_file)
-    dev_info = dbd.get_device_info(dev_id)
-    dbd.disconnectDB()
-    pcap_name = f"{data_dir}/test_{test_type}_{dev_id}_{instance_id}.pcap"
-    # the start sample test simply starts a tshark capture
-    # and saves the output to a file
-    # start the capture
-    shell = Shell()
-    # start the tshark and return the pid
-    #pid = shell.execute(f"sudo tshark -i {dev_info['interface']} -w {pcap_name} -f 'host {dev_info['ip']}' & echo $!")
-    tshark_proc = subprocess.Popen(f"sudo tshark -i {dev_info['interface']} -w {pcap_name} -f 'host {dev_info['ip']}'", shell=True)
-    
-    pid = tshark_proc.pid
-    print("HEEEEE")
-    #store input_data for the next step
-    next_input_data = {
-        "tshark_pid": pid,
-        "pcap_name": pcap_name
-    }
-    
-    output_data = {"status":"success","result":0,"expected_user_input":[{"type":"btn","msg":"Stop","id":"stop_capture","value":"stop"}]}
-    # update the test status in the database
-    dbt = DBTests()
-    dbt.connectDB(db_file)
-    dbt.update_test_info(instance_id, status="waiting", step_number = step_number+1, input_data = next_input_data,output_data=output_data)
-    dbt.disconnectDB()
-    return
 
-def stop_sample_test(test_info):
+def step0(test_info):
     
-    instance_id = test_info["instance_id"]
-    dev_id = test_info["device_id"]
-    test_type = test_info["test_type"]
-    status = test_info["status"]
-    step_number = test_info["step_number"]
-    input_data = json.loads(test_info["input_data"])
-    user_data = input_data.get("user_data",{})
+    """
+        Sample Test Step 0
+    """
+    print("Step 0 of Sample_Test: Started")
+    try:
+        dbt = DBTests()
+        dbt.connectDB(db_file)
+        step_number = test_info["step_number"]
+        instance_id = test_info["instance_id"]
+        status = test_info["status"]
+
+        next_step_number = step_number+1
+        next_input_data = {}
+        next_output_data = {}
+        dev_id = test_info["device_id"]    
+        next_input_data={}
+
+        time.sleep(10)  # Simulate some processing time
+
+        # update the test status in the database
+        dbt.update_test_info(instance_id=instance_id, status="pending", step_number=next_step_number,
+                             input_data=next_input_data, output_data=next_output_data)
+        dbt.disconnectDB()
+            
+    except Exception as e:
+        dbt.update_test_info(instance_id=instance_id, status="failed", step_number=next_step_number-1,
+                         input_data={}, output_data={},end_time=str(datetime.datetime.now().replace(microsecond=0)))
+        dbt.disconnectDB()
+        print("Generic error in Step 2 of Sample_Test:")
+        traceback.print_exc()
+    print("Step 0 of SampleTest: Finished")
+
+
+def step1(test_info):
     
-    pcap_name = input_data.get("pcap_name",None)
-    pid = input_data.get("tshark_pid",None)
+    """
+        Sample Test Step 0
+    """
+    print("Step 1 of Sample_Test: Started")
+    try:
+        dbt = DBTests()
+        dbt.connectDB(db_file)
+        step_number = test_info["step_number"]
+        instance_id = test_info["instance_id"]
+        status = test_info["status"]
+
+        next_step_number = step_number+1
+        next_input_data = {}
+        next_output_data = {}
+        dev_id = test_info["device_id"]    
+        next_input_data={}
+
+        time.sleep(5)  # Simulate some processing time
+
+        # update the test status in the database
+        dbt.update_test_info(instance_id=instance_id, status="pending", step_number=next_step_number,
+                             input_data=next_input_data, output_data=next_output_data)
+        dbt.disconnectDB()
+            
+    except Exception as e:
+        dbt.update_test_info(instance_id=instance_id, status="failed", step_number=next_step_number-1,
+                         input_data={}, output_data={},end_time=str(datetime.datetime.now().replace(microsecond=0)))
+        dbt.disconnectDB()
+        print("Generic error in Step 2 of Sample_Test:")
+        traceback.print_exc()
+    print("Step 1 of SampleTest: Finished")
+
+def step2(test_info):
     
-    # stop the tshark capture
-    shell = Shell()
-    # stop the tshark and return the pid
-    shell.execute(f"sudo kill {pid}")
-    #store input_data for the next step
-    
-    #analyze the pcap
-    # for now we just count the number of packets in the file
-    
-    num_packets = Shell.execute(f"sudo tshark -r {pcap_name} | wc -l")
-    #store the number of packets in the db
-    num_packets = int(num_packets)
-    output_data = {"status":"success","result":num_packets}
-    
-    # update the test status in the database
-    dbt = DBTests()
-    dbt.connectDB(db_file)
-    dbt.update_test_status(instance_id, "complete", step_number = step_number, input_data = json.dumps({}),output_data=json.dumps(output_data))
-    dbt.disconnectDB()
-    return
+    """
+        Sample Test Step 2
+    """
+    print("Step 2 of Sample_Test: Started")
+    try:
+        dbt = DBTests()
+        dbt.connectDB(db_file)
+        step_number = test_info["step_number"]
+        instance_id = test_info["instance_id"]
+        status = test_info["status"]
+
+        next_step_number = step_number
+        next_input_data = {}
+        next_output_data = {}
+        dev_id = test_info["device_id"]    
+        next_input_data={}
+
+        time.sleep(10)  # Simulate some processing time
+        if random.random() < 0.5:
+            next_output_data = {"return_code": "success", "step_number": next_step_number, "step_results": {},
+                            "res": {"test_result": "yes"}}
+        else:
+            next_output_data = {"return_code": "success", "step_number": next_step_number, "step_results": {},
+                            "res": {"test_result": "no"}}
+
+        # update the test status in the database
+        dbt.update_test_info(instance_id=instance_id, status="complete", step_number=next_step_number,
+                             input_data=next_input_data, output_data=next_output_data,end_time=str(datetime.datetime.now().replace(microsecond=0)))
+        dbt.disconnectDB()
+            
+    except Exception as e:
+        dbt.update_test_info(instance_id=instance_id, status="failed", step_number=next_step_number-1,
+                         input_data={}, output_data={},end_time=str(datetime.datetime.now().replace(microsecond=0)))
+        dbt.disconnectDB()
+        print("Generic error in Step 2 of Sample_Test:")
+        traceback.print_exc()
+    print("Step 2 of SampleTest: Finished")
+  

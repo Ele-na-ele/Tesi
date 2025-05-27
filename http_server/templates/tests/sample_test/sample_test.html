@@ -1,0 +1,15 @@
+
+{% set message = '' %}
+{% if active_test.step_number == 0 %}
+    {% set message = "I am probing the device." %}
+    {% include 'tests/utils/showing_user_message.html' %}
+{% elif active_test.step_number == 1 %}
+    {% set message = "I am sniffing the traffic." %}
+    {% include 'tests/utils/showing_user_message.html' %}
+{% elif active_test.step_number == 2 %}
+    {% set message = "I am processing the results. Please wait" %}
+    {% include 'tests/utils/showing_user_message.html' %}
+{% else %}
+    {% set message = "The device is currently processing the request." %}
+    {% include 'tests/utils/showing_user_message.html' %}
+{% endif %}

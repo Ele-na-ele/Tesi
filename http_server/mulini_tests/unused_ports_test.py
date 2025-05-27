@@ -255,12 +255,12 @@ def get_test_parameters(test_info):
 
 
         dbt.update_test_info(instance_id=instance_id, status="pending", step_number=next_step_number,
-                         input_data=next_input_data, output_data=next_output_data, start_time=str(datetime.datetime.now()))
+                         input_data=next_input_data, output_data=next_output_data, start_time=str(datetime.datetime.now().replace(microsecond=0)))
         dbt.disconnectDB()
 
     except Exception as e:
         dbt.update_test_info(instance_id=instance_id, status="failed", step_number=next_step_number-1,
-                         input_data="", output_data="",end_time=str(datetime.datetime.now()))
+                         input_data="", output_data="",end_time=str(datetime.datetime.now().replace(microsecond=0)))
         dbt.disconnectDB()
         print("Generic error in Step 0 of Unused_Ports Test:")
         traceback.print_exc()
@@ -348,7 +348,7 @@ def port_scanning(test_info):
         dbt.disconnectDB()
     except Exception as e:
         dbt.update_test_info(instance_id=instance_id, status="failed", step_number=next_step_number-1,
-                         input_data={}, output_data={},end_time=str(datetime.datetime.now()))
+                         input_data={}, output_data={},end_time=str(datetime.datetime.now().replace(microsecond=0)))
         dbt.disconnectDB()
         print("Generic error in Step 1 of Unused_Port Test:")
         traceback.print_exc()
@@ -460,7 +460,7 @@ def traffic_capture(test_info):
             
     except Exception as e:
         dbt.update_test_info(instance_id=instance_id, status="failed", step_number=next_step_number-1,
-                         input_data={}, output_data={},end_time=str(datetime.datetime.now()))
+                         input_data={}, output_data={},end_time=str(datetime.datetime.now().replace(microsecond=0)))
         dbt.disconnectDB()
         print("Generic error in Step 1 of Unused_Port Test:")
         traceback.print_exc()
@@ -521,13 +521,13 @@ def analyze_ports(test_info):
 
                 # update the test status in the database
         dbt.update_test_info(instance_id=instance_id, status="complete", step_number=next_step_number,
-                             input_data=next_input_data, output_data=next_output_data, end_time=str(datetime.datetime.now()))
+                             input_data=next_input_data, output_data=next_output_data, end_time=str(datetime.datetime.now().replace(microsecond=0)))
         dbt.disconnectDB()
             
 
     except Exception as e:
         dbt.update_test_info(instance_id=instance_id, status="failed", step_number=next_step_number-1,
-        input_data={}, output_data={},end_time=str(datetime.datetime.now()))
+        input_data={}, output_data={},end_time=str(datetime.datetime.now().replace(microsecond=0)))
         dbt.disconnectDB()
         print("Generic error in Step 3 of Unused_Port Test:")
         traceback.print_exc()

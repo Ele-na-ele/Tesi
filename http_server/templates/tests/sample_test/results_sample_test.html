@@ -1,0 +1,7 @@
+{% if result == "compliant" %}
+    {{ "The device is compliant. We have not found any issues." }}
+{% elif result == "not_compliant" %}
+    {{ "The device is not compliant. We detected some vulnerabilities." }}
+{% else %}
+    {{ "Generic Error" }}
+{% endif %}
