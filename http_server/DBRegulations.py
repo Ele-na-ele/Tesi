@@ -1,13 +1,15 @@
 from DatabaseConnection import DatabaseConnection
 import configparser
+from DBDevices import configure_device_attributes
 
 config_file = "/opt/mulini/config.ini"
 
 class DBRegulations(DatabaseConnection):
-    def __init__(self):
+    def __init__(self,debug=True):
         DatabaseConnection.__init__(self)
         config = configparser.ConfigParser()
         config.read(config_file)
+        self.debug = debug
 
     # get the list of all regulations
     def get_regulations_list(self):
@@ -47,6 +49,41 @@ class DBRegulations(DatabaseConnection):
     
         else:
             return None
+    
+    # enable a regulation by setting its 'enabled' field to 1
+    def enable_regulation(self, regulation_id):
+        query = """
+            UPDATE regulations
+            SET enabled = 1
+            WHERE regulation_id = ?;
+        """
+        self.executeSql(query, (regulation_id,))
+        
+    # FIX
+    def get_compatible_devices_for_regulation(self, regulation_id):
+        query = """
+            SELECT d.*, dt.category
+            FROM regulation_compatibility rc
+            JOIN devices d ON rc.dev_type = d.dev_type
+            JOIN device_types dt ON d.dev_type = dt.dev_type_id
+            WHERE rc.regulation = ? AND rc.compatible = 1;
+            
+        
+        
+        """
+        self.dictionaryCursor(True)
+        self.executeSql(query, (regulation_id,))
+        devices = []
+        for d in self.cur.fetchall():
+            d = dict(d)
+            print(d)
+            d = configure_device_attributes(d, debug=self.debug)
+            
+        return devices
+    
+    
+    
+    
     
 if __name__ == "__main__":
      #parse config file

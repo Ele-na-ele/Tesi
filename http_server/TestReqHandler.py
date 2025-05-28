@@ -1,6 +1,7 @@
 from DBTests import DBTests
-import time
 from DBDevices import DBDevices
+from DBRegulations import DBRegulations
+import time
 import json
 
 config_file = "/opt/mulini/config.ini"
@@ -10,6 +11,7 @@ class TestReqHandler():
         self.db_file = db_file
         self.dbd = DBDevices(debug=debug)
         self.dbt = DBTests()
+        self.dbr = DBRegulations()
         
     # handle exec request (on new tests)
     def handle_new_test_request(self,device_id,test_type,user_data=None):
@@ -289,18 +291,14 @@ class TestReqHandler():
     def check_regulation_status(self,regulation_id):
         return True, "Regulation status checked"
     
-    def handle_get_regulation_page(self):
+    def handle_get_regulations(self):
         # Get all regulations
-        self.dbt.connectDB(self.db_file)
-        regulations = self.dbt.get_all_regulations()
-        self.dbt.disconnectDB()
+        self.dbr.connectDB(self.db_file)
+        regulations = self.dbr.get_regulations_list()
+        self.dbr.disconnectDB()
         
         
         if not regulations:
-            return False, "No regulations found"
+            return []
         
-        message = {
-            "regulations": regulations
-        }
-        
-        return True, message
+        return regulations

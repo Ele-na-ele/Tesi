@@ -65,8 +65,8 @@ def compliance():
     return render_template('compliance.html')
 
 # regulations page
-@app.route('/regulations', methods=['GET', 'POST'])
-def regulations():
+@app.route('/regulations_static', methods=['GET', 'POST'])
+def regulations_static():
     return render_template('regulations.html')
 
 # regulations page
@@ -353,6 +353,13 @@ def edit_settings():
     
     return {"result":"success"}, 200
 
+# regulations page
+@app.route('/regulations', methods=['GET', 'POST'])
+def regulations():
+    
+    regulations = test_req_handler.handle_get_regulations()
+
+    return render_template('regulations.html',regulations=regulations)
 
 
 def init_server():
