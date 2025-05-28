@@ -207,6 +207,7 @@ class TestReqHandler():
         }
         return True, message
     
+    # handle the delete instance request for the instance_id: remove the instanced test
     def handle_delete_instance(self, instance_id):
         if instance_id is None:
             return False, "Instanced test not found"
@@ -246,7 +247,8 @@ class TestReqHandler():
         
         return True, "Device deleted"
 
-    def handle_start_regulation(self, device_id, regulation_id):
+    # start regulation check for a specific device
+    def handle_start_regulation(self, regulation_id, device_id):
         if device_id is None:
             return False, "Device not found"
         
@@ -259,12 +261,13 @@ class TestReqHandler():
         
         regulations_info = self.dbt.get_regulation_info(regulation_id)
         
-        for test in regulations_info["tests"]:
+        for test in regulations_info["associated_tests"]:
             self.handle_new_test_request(device_id, test)
         
         return True, "Regulations started"
         
     
+    # start a regulation check for all devices
     def handle_start_regulation_all(self,regulation_id):
         # Get all devices
         self.dbd.connectDB(self.db_file)
@@ -277,8 +280,11 @@ class TestReqHandler():
         for device in devices:
             device_id = device["device_id"]
             # Start regulations for each device
-            success, message = self.handle_start_regulation(device_id, regulation_id)
-            if not success:
-                return False, message
+            success, message = self.handle_start_regulation(regulation_id,device_id)
+            #if not success:
+            #    return False, message
         
         return True, "Regulations started for all devices"
+
+    def check_regulation_status(self,regulation_id):
+        return True, "Regulation status checked"

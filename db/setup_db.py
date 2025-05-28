@@ -83,7 +83,7 @@ table_definitions = {
     ],
     
     "regulations": [
-        "id INTEGER PRIMARY KEY AUTOINCREMENT",
+        "regulation_id TEXT PRIMARY KEY NOT NULL",
         "name TEXT NOT NULL",
         "full_name TEXT",
         "description TEXT",
@@ -93,11 +93,20 @@ table_definitions = {
     ],
     "regulations_tests": [
         "id INTEGER PRIMARY KEY AUTOINCREMENT",
-        "regulation_id INTEGER NOT NULL",
+        "regulation_id TEXT NOT NULL",
         "test_type TEXT NOT NULL",
-        "FOREIGN KEY (regulation_id) REFERENCES regulations(id)",
+        "FOREIGN KEY (regulation_id) REFERENCES regulations(regulation_id)",
         "FOREIGN KEY (test_type) REFERENCES test_types(test_type_id)"
-    ]
+    ],
+    "available_regulations": [
+        "id INTEGER PRIMARY KEY AUTOINCREMENT",
+        "regulation TEXT NOT NULL",
+        "dev_type TEXT",
+        "dev_category TEXT",
+        "FOREIGN KEY (dev_category) REFERENCES device_types(category)",
+        "FOREIGN KEY (dev_type) REFERENCES device_types(dev_type_id)",
+        "FOREIGN KEY (regulation) REFERENCES regulations(regulation_id)"
+    ],
 }
 
 #csv_folder = "/home/deangelis/Desktop/MULINI/github/mulini-app/defaults"
@@ -111,6 +120,7 @@ for table_name, columns in table_definitions.items():
 
     
     csv_filename = defaults_folder + f"/{table_name}.csv"
+    """
     with open(csv_filename, "r") as f:
         next(f)  # Skip the first line if it's a header
         lines = f.readlines()
@@ -121,7 +131,7 @@ for table_name, columns in table_definitions.items():
             insert_stmt = f"INSERT INTO {table_name} VALUES {values}"
             print(f"Executing: {insert_stmt}")
             #cursor.execute(insert_stmt)
-
+    """
     #read csv
     df = pd.read_csv(csv_filename, header=0, quotechar='"')
     for index, row in df.iterrows():
