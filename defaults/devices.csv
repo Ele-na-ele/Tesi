@@ -1,9 +1,10 @@
-dev_id,mac,name,custom_name,interface,dev_type,ip,dhcp_name,last_dhcp_date,custom_icon_path,mac_vendor
-1,2a:a9:0e:29:a1:a8,Google Pixel 3, Pixel 3,wlan0,google_pixel3,13.10.0.30,pixel3,2025-04-05 14:20:00,,Google Inc.
-2,c4:e7:ae:01:2d:2d,Meross SmartPlug MSS3035,Meross SmartPlug MSS3035,wlp2s0,meros_mss3035,10.42.0.227,xxxxxx,2000-01-01 12:00:00,,Meross Inc.
-3,aa:aa:aa:aa:aa:aa,Echo Dot 3,,wlan0,amazon_echo_dot_3,13.10.0.31,echo_dot_3,2025-04-05 14:20:00,,Amazon Inc.
-4,aa:aa:aa:aa:aa:ab,Teckin TC100,,wlan0,teckin_tc100,13.10.0.32,teckin_tc100,2025-04-05 14:20:00,,Teckin Inc.
-5,aa:aa:aa:aa:aa:ac,SmartThings Hub,,wlan0,samsung_smartthings_hub,13.10.0.33,smartthings_hub,2025-04-05 14:20:00,,Samsung Inc.
-6,90:9a:4a:61:a2:6e,Tapo C100,,wlx0022c0228169,tapo_c100,13.10.0.187,tapo_c100,2025-04-05 14:20:00,,TP-Link Inc.
-7,ec:75:0c:53:a8:f3,Da modificare,,wlx0022c0228169,tapo_l900,13.10.0.88,tapo_l900,2025-04-05 14:20:00,,TP-Link Inc.
-8,ec:75:0c:53:a8:f4,Tapo L900_E,,wlx28a1eb9a089a,tapo_l900,192.168.2.5,tapo_l900,2025-04-05 14:20:00,,TP-Link Inc.
+mac,name,custom_name,interface,dev_type,ip,dhcp_name,last_dhcp_date,custom_icon_path,mac_vendor,active
+3c:28:6d:20:a0:a3,Google Pixel 3,,wlx0022c0228169,google_pixel3,13.10.0.89,pixel3,2025-04-05 14:20:00,,Google Inc.,1
+c4:e7:ae:01:2d:2d,Meross SmartPlug MSS3035,,wlp2s0,meros_mss3035,10.42.0.227,xxxxxx,2000-01-01 12:00:00,,Meross Inc.,1
+aa:aa:aa:aa:aa:aa,Echo Dot 3,,wlan0,amazon_echo_dot_3,13.10.0.31,echo_dot_3,2025-04-05 14:20:00,,Amazon Inc.,1
+aa:aa:aa:aa:aa:ab,Teckin TC100,,wlan0,teckin_tc100,13.10.0.32,teckin_tc100,2025-04-05 14:20:00,,Teckin Inc.,1
+aa:aa:aa:aa:aa:ac,SmartThings Hub,,wlan0,samsung_smartthings_hub,13.10.0.33,smartthings_hub,2025-04-05 14:20:00,,Samsung Inc.,0
+90:9a:4a:61:a2:6e,Tapo C100,,wlx0022c0228169,tapo_c100,13.10.0.90,tapo_c100,2025-04-05 14:20:00,,TP-Link Inc.,1
+ec:75:0c:53:a8:f3,Da modificare,,wlx0022c0228169,tapo_l900,13.10.0.88,tapo_l900,2025-04-05 14:20:00,,TP-Link Inc.,0
+ec:75:0c:53:a8:f4,Tapo L900_E,,wlx28a1eb9a089a,tapo_l900,192.168.2.5,tapo_l900,2025-04-05 14:20:00,,TP-Link Inc.,1
+54:f1:5f:14:13:23,Ezviz C6N,,wlx0022c0228169,ezviz_c6n,13.10.0.92,ezviz_c6n,2025-04-05 14:20:00,,Ezviz Inc.,1

@@ -7,7 +7,7 @@ from threading import Thread
 import psutil
 from utils import get_mac_address,get_ip_address,get_wan_interface_iproute
 
-debug = True
+debug = False
 
 config_file = "/opt/mulini/config.ini"
 config = configparser.ConfigParser()
@@ -20,7 +20,7 @@ num_workers = int(config['TESTS']['DefaultNumWorkers'])
 dbdevices = DBDevices(debug=debug)
 
 test_manager = TestManager(db_file = db_file,num_workers = num_workers)
-test_req_handler = TestReqHandler(db_file = db_file)
+test_req_handler = TestReqHandler(db_file = db_file,debug=debug)
 
 app = Flask(__name__)
 

@@ -18,6 +18,7 @@ class DBTests(DatabaseConnection):
 
     # get the list of available tests for a specific device (check by category and device type) (Generic, NOT USED)
     def get_available_tests(self, device_id):
+        
         query = """
             SELECT DISTINCT tt.*
             FROM Devices d
@@ -28,6 +29,22 @@ class DBTests(DatabaseConnection):
                 OR at.dev_category = 'unknown'
             JOIN Test_types tt ON at.test_type = tt.test_type_id
             WHERE d.dev_id = ?;
+        """
+        # new query to include only allowed tests and exclude those that are not allowed for the device
+        query = """
+            SELECT DISTINCT tt.*
+            FROM Devices d
+            JOIN Device_types dt ON d.dev_type = dt.dev_type_id
+            JOIN Available_tests at
+                ON at.dev_type = d.dev_type 
+                OR at.dev_category = dt.category 
+                OR at.dev_category = 'unknown'
+            JOIN Test_types tt ON at.test_type = tt.test_type_id
+            WHERE d.dev_id = ? AND at.allowed = 1 AND NOT EXISTS (
+                SELECT 1 FROM Available_tests at2
+                WHERE at2.test_type = tt.test_type_id
+                AND (at2.dev_type = d.dev_type OR at2.dev_category = dt.category
+                AND at2.allowed = 0))
         """
         self.dictionaryCursor(True)
         res = self.executeSql(query, (device_id,))
@@ -175,7 +192,26 @@ class DBTests(DatabaseConnection):
                 OR at.dev_category = dt.category 
                 OR at.dev_category = 'unknown'
             JOIN Test_types tt ON at.test_type = tt.test_type_id
-            WHERE d.dev_id = ? 
+            WHERE d.dev_id = ?
+            AND NOT EXISTS ( SELECT 1 FROM instanced_tests it 
+                            WHERE it.device_id = ? AND it.test_type = tt.test_type_id );
+        """
+        # new query to include only allowed tests and exclude those that are not allowed for the device
+        query = """
+            SELECT DISTINCT tt.*
+            FROM Devices d
+            JOIN Device_types dt ON d.dev_type = dt.dev_type_id
+            JOIN Available_tests at
+                ON at.dev_type = d.dev_type 
+                OR at.dev_category = dt.category 
+                OR at.dev_category = 'unknown'
+            JOIN Test_types tt ON at.test_type = tt.test_type_id
+            WHERE d.dev_id = ? AND at.allowed = 1
+            AND NOT EXISTS (
+                SELECT 1 FROM Available_tests at2
+                WHERE at2.test_type = tt.test_type_id
+                AND (at2.dev_type = d.dev_type OR at2.dev_category = dt.category
+                AND at2.allowed = 0))
             AND NOT EXISTS ( SELECT 1 FROM instanced_tests it 
                             WHERE it.device_id = ? AND it.test_type = tt.test_type_id );
         """

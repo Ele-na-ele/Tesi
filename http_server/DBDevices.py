@@ -72,6 +72,7 @@ class DBDevices(DatabaseConnection):
                 SELECT *
                 FROM devices
                 LEFT JOIN device_types ON devices.dev_type = device_types.dev_type_id
+                WHERE devices.active = 1
                 ORDER BY dev_type DESC;
             """
 

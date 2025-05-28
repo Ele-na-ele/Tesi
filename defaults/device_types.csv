@@ -7,10 +7,10 @@ google_home_mini,Google Home Mini,Google,speaker,google-home.png
 tapo_plug_p100,TP-Link Tapo Plug P100,TP-Link,plug,other.png
 ezviz_plug,Ezviz Smart Plug,Ezviz,plug,other.png
 tapo_t100,TP-Link Tapo Camera T100,TP-Link,camera,other.png
-ezviz_c6n,Ezviz C6N,Ezviz,camera,other.png
+ezviz_c6n,Ezviz C6N,Ezviz,camera,ezviz_c6n.png
 teckin_tc100,Teckin TC100,Teckin,camera,teckin_tc100.png
-google_pixel4,Google Pixel 4,Google, android,pixel-phone.png
-google_pixel3,Google Pixel 3,Google, android,pixel-phone.png
+google_pixel4,Google Pixel 4,Google,android,google_pixel4.png
+google_pixel3,Google Pixel 3,Google,android,google_pixel3.png
 meros_mss3035,Meross SmartPlug MSS3035,Meross,plug,meross_mss3035.png
 samsung_smartthings_hub,Samsung SmartThings Hub,Samsung,hub,smartthings_hub.png
 tapo_c100,TP-Link Tapo C100,TP-Link,camera,tapo_c100.png

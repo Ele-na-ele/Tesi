@@ -14,7 +14,8 @@ config.read("/opt/mulini/config.ini")
 # get the device folder
 db_file = config["DB"]["DBFile"]
 log_file = config["DHCP"]["LogFile"]
-COOLDOWN_TIME = 3600
+
+COOLDOWN_TIME = 60
 
 def is_recently_processed(dev_mac,cooldown_time=COOLDOWN_TIME):
     # Check if the hardware address is already in the log and if it's within the cooldown period
@@ -44,16 +45,28 @@ def get_mac_vendor(dev_mac):
     else:
         return "Unknown Vendor"
     
-    
+
 # Function to identify the device
 def identify_device(dev_mac):
+    hardcoded_devices = {
+        "ec:75:0c:53:a8:f4": "tapo_l900",
+        "ec:75:0c:53:a8:f3": "tapo_l900",
+        "90:9a:4a:61:a2:6e": "tapo_c100",
+        "2a:a9:0e:29:a1:a8": "google_pixel3",
+        "54:f1:5f:14:13:23": "ezviz_c6n"
+        
+        # Add more hardcoded devices as needed
+    }
+    
     # perform device identification
     time.sleep(10)
     
-
     # collect traffic for some time and take all info...
     # then choose the type
-    device_type = "unknown_device"
+    if dev_mac in hardcoded_devices:
+        device_type = hardcoded_devices[dev_mac]
+    else:
+        device_type = "unknown_device"
     return device_type
     
 # Function to check if the MAC address is valid

@@ -6,9 +6,9 @@ import json
 config_file = "/opt/mulini/config.ini"
 
 class TestReqHandler():
-    def __init__(self,db_file):
+    def __init__(self,db_file,debug=True):
         self.db_file = db_file
-        self.dbd = DBDevices()
+        self.dbd = DBDevices(debug=debug)
         self.dbt = DBTests()
         
     # handle exec request (on new tests)
@@ -288,3 +288,19 @@ class TestReqHandler():
 
     def check_regulation_status(self,regulation_id):
         return True, "Regulation status checked"
+    
+    def handle_get_regulation_page(self):
+        # Get all regulations
+        self.dbt.connectDB(self.db_file)
+        regulations = self.dbt.get_all_regulations()
+        self.dbt.disconnectDB()
+        
+        
+        if not regulations:
+            return False, "No regulations found"
+        
+        message = {
+            "regulations": regulations
+        }
+        
+        return True, message

@@ -41,7 +41,8 @@ table_definitions = {
         "last_dhcp_date DATE",
         "custom_icon_path TEXT",
         "mac_vendor TEXT",
-        "FOREIGN KEY (dev_type) REFERENCES device_types(dev_type_id)",
+        "active INTEGER DEFAULT 1",
+        "FOREIGN KEY (dev_type) REFERENCES device_types(dev_type_id)"
     ],
     "device_types": [
         "dev_type_id TEXT PRIMARY KEY NOT NULL",
@@ -77,6 +78,7 @@ table_definitions = {
         "test_type TEXT NOT NULL",
         "dev_type TEXT",
         "dev_category TEXT",
+        "allowed INTEGER DEFAULT 1",
         "FOREIGN KEY (dev_category) REFERENCES device_types(category)",
         "FOREIGN KEY (dev_type) REFERENCES device_types(dev_type_id)",
         "FOREIGN KEY (test_type) REFERENCES test_types(test_type_id)"
@@ -103,6 +105,7 @@ table_definitions = {
         "regulation TEXT NOT NULL",
         "dev_type TEXT",
         "dev_category TEXT",
+        "allowed INTEGER DEFAULT 1",
         "FOREIGN KEY (dev_category) REFERENCES device_types(category)",
         "FOREIGN KEY (dev_type) REFERENCES device_types(dev_type_id)",
         "FOREIGN KEY (regulation) REFERENCES regulations(regulation_id)"
