@@ -80,9 +80,23 @@ table_definitions = {
         "FOREIGN KEY (dev_category) REFERENCES device_types(category)",
         "FOREIGN KEY (dev_type) REFERENCES device_types(dev_type_id)",
         "FOREIGN KEY (test_type) REFERENCES test_types(test_type_id)"
+    ],
+    
+    "regulations": [
+        "id INTEGER PRIMARY KEY AUTOINCREMENT",
+        "name TEXT NOT NULL",
+        "description TEXT",
+        "full_description TEXT",
+        "url TEXT NOT NULL",
+        "file_path TEXT NOT NULL",
+    ],
+    "regulations_tests": [
+        "id INTEGER PRIMARY KEY AUTOINCREMENT",
+        "regulation_id INTEGER NOT NULL",
+        "test_type TEXT NOT NULL",
+        "FOREIGN KEY (regulation_id) REFERENCES regulations(id)",
+        "FOREIGN KEY (test_type) REFERENCES test_types(test_type_id)"
     ]
-    
-    
 }
 
 #csv_folder = "/home/deangelis/Desktop/MULINI/github/mulini-app/defaults"

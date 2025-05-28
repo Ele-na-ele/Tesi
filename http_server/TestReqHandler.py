@@ -244,4 +244,41 @@ class TestReqHandler():
         self.dbd.delete_device(device_id)
         self.dbd.disconnectDB()
         
-        return True, "Device deleted"   
+        return True, "Device deleted"
+
+    def handle_start_regulation(self, device_id, regulation_id):
+        if device_id is None:
+            return False, "Device not found"
+        
+        if regulation_id is None:
+            return False, "Regulation not found"
+        
+        def_info = self.dbd.get_device_info(device_id)
+        if def_info is None:
+            return False, "Device not found"
+        
+        regulations_info = self.dbt.get_regulation_info(regulation_id)
+        
+        for test in regulations_info["tests"]:
+            self.handle_new_test_request(device_id, test)
+        
+        return True, "Regulations started"
+        
+    
+    def handle_start_regulation_all(self,regulation_id):
+        # Get all devices
+        self.dbd.connectDB(self.db_file)
+        devices = self.dbd.get_device_list()
+        self.dbd.disconnectDB()
+        
+        if not devices:
+            return False, "No devices found"
+        
+        for device in devices:
+            device_id = device["device_id"]
+            # Start regulations for each device
+            success, message = self.handle_start_regulation(device_id, regulation_id)
+            if not success:
+                return False, message
+        
+        return True, "Regulations started for all devices"

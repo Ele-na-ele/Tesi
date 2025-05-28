@@ -380,7 +380,31 @@ class DBTests(DatabaseConnection):
             WHERE device_id = ?;
         """
         self.executeSql(query, (device_id,))
+    
+    def get_regulation_info(self, regulation_id):
+        query = """
+            SELECT *
+            FROM regulations
+            WHERE id = ?;
+        """
+        self.dictionaryCursor(True)
+        self.executeSql(query, (regulation_id,))
+        regulation_info = self.cur.fetchone()
         
+        if regulation_info:
+            # Read the tests associated with the regulation and append as a list
+            query_tests = """
+                SELECT rt.test_type
+                FROM regulation_tests rt
+                WHERE rt.regulation_id = ?;
+            """
+            self.executeSql(query_tests, (regulation_id,))
+            tests = [str(row) for row in self.cur.fetchall()]
+            regulation_info["tests"] = tests
+            return dict(regulation_info)
+    
+        else:
+            return None
     
 if __name__ == "__main__":
      #parse config file
