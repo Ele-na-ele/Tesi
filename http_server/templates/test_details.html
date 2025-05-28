@@ -7,7 +7,7 @@
 {% include 'navbar.html' %}
 <div class="background">
     <div class="centered">
-        <h1>Test details</h1>
+        <div class="home-title">Test details</div>
         <div class="outline">
             {% if active_test %}
             <div class="tname">{{ active_test.type_name }}</div>
@@ -117,7 +117,7 @@
                                 {% endfor %}
                             </tbody>
                         </table>
-                        
+
                         {% endif %}
 
                     </div>

@@ -32,13 +32,45 @@
 }
 
 .centered {
-    margin: auto;
-    width: 1000px;
+    /* Centratura degli elementi figli */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+
+    margin: 0 auto;
+
+    box-sizing: border-box;
+
+    /* Comportamento responsive */
+    width: 90%;
+    /* Default per mobile (schermi piccoli) */
+    max-width: 1200px;
+    /* Larghezza massima su desktop */
+}
+
+/* Media query per desktop */
+@media (min-width: 992px) {
+    .centered {
+        width: 80%;
+        /* Puoi regolare questa percentuale */
+        max-width: 1200px;
+        /* Larghezza massima fissa */
+    }
+}
+
+/* Media query per schermi molto grandi */
+@media (min-width: 1400px) {
+    .centered {
+        width: 70%;
+        max-width: 1200px;
+    }
 }
 
 
-
 .navbar ul {
+
     width: 920px;
     padding: 0px 40px;
 }
@@ -49,6 +81,7 @@
     float: left;
     text-align: center;
 }
+
 
 .navbar li a {
     display: inline-block;
@@ -74,4 +107,39 @@
 
 .navbar li:hover {
     background-color: rgb(224, 224, 224);
+}
+
+/* Stile Mobile (schermi <= 768px) */
+@media (max-width: 768px) {
+    .navbar {
+        width: 100%;
+        /* occupa tutta la larghezza */
+
+        margin: 0;
+        position: fixed;
+        /* se vuoi che sia sempre visibile */
+        top: 0;
+        left: 0;
+        flex-direction: column;
+        /* allinea i link verticalmente */
+
+    }
+
+    .navbar-content {
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+}
+
+@media (min-width: 413px) {
+    .navbar {
+        width: 413px;
+        flex-direction: row;
+        position: static;
+
+    }
+
+    .content {
+        margin-top: 0;
+    }
 }

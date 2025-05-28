@@ -66,12 +66,16 @@
 }
 
 .config {
-    width: 40%;
+    width: 2rem;
     padding: 10px;
     margin: auto;
 }
 
-@media only screen and (max-width: 600px) {}
+.icon {
+    width: 4rem;
+    height: 4rem;
+    object-fit: contain;
+}
 
 caption {
 
@@ -112,23 +116,28 @@ table.scroll p {
 }
 
 .table {
-    width: 100%;
+    width: 90%;
     display: flex;
     justify-content: center;
-    margin: 0 auto;
+    word-break: break-word;
+    /* Testo va a capo */
 }
 
 .table.scroll {
     overflow-x: auto;
+    box-sizing: border-box;
     max-width: 100%;
+
+
+
 }
 
 #devices {
-    margin: 0 auto;
+
     /* Centra la tabella orizzontalmente */
     border-collapse: collapse;
-    width: auto;
-    /* Lascia che la tabella occupi solo lo spazio necessario */
+    width: 90%;
+
 }
 
 #devices th {
@@ -136,4 +145,62 @@ table.scroll p {
     text-align: center;
     vertical-align: middle;
     /* Allinea verticalmente al centro */
+}
+
+
+
+/* RESPONSIVE PER MOBILE */
+@media (max-width: 720px) {
+
+    .device-type,
+    .device-vendor {
+        display: none;
+    }
+
+    /* RIALLOCAZIONE SPAZIO */
+    #devices th:nth-child(1),
+    #devices td:nth-child(1) {
+        width: 5%;
+    }
+
+    #devices th:nth-child(2),
+    #devices td:nth-child(2) {
+        width: 20%;
+    }
+
+    #devices th:nth-child(3),
+    #devices td:nth-child(3) {
+        width: 30%;
+    }
+
+    #devices th:nth-child(6),
+    #devices td:nth-child(6) {
+        width: 15%;
+    }
+
+    #devices th:nth-child(7),
+    #devices td:nth-child(7) {
+        width: 15%;
+    }
+
+    .centered {
+
+        width: 100%
+    }
+
+
+}
+
+@media (max-width: 480px) {
+
+    #devices th,
+    #devices td {
+        padding: 8px 4px;
+        font-size: 14px;
+    }
+
+    .icon {
+        width: 3rem;
+        height: 3rem;
+    }
 }

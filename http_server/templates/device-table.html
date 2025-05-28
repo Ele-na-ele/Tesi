@@ -6,8 +6,8 @@
             <th width="5%" style="border-radius: 5px 0px 0px 0px;">Status</th>
             <th width="15%">Icon</th>
             <th width="15%">Name</th>
-            <th width="15%">Device Type</th>
-            <th width="10%">Vendor</th>
+            <th class="device-type" width="15%">Device Type</th>
+            <th class="device-vendor" width="10%">Vendor</th>
             <th width="5%">Details</th>
             <th width="5%" style="border-radius: 0px 5px 0px 0px;">Delate</th>
 
@@ -18,7 +18,7 @@
         <tr id="row-{{ d.dev_id }}">
             <td>
                 <div style="display: flex; justify-content: center;">
-                    <img class="icon" style="width: 45px; height: 45px;"
+                    <img class="config"
                         src="{% if d.connected %} static/svg/connected.svg {% else %} static/svg/disconnected.svg {% endif %}" />
                 </div>
             </td>
@@ -26,12 +26,13 @@
                 <img class="icon" src="{{ d.icon }}" />
             </td>
             <td>{{ d.name }}</td>
-            <td>{{ d.type_name }}</td>
-            <td> {% if d.vendor!="Unknown"%} {{ d.vendor }} {% elif d.mac_vendor != None %} {{ d.mac_vendor }}
+            <td class="device-type">{{ d.type_name }}</td>
+            <td class="device-vendor"> {% if d.vendor!="Unknown"%} {{ d.vendor }} {% elif d.mac_vendor != None %} {{
+                d.mac_vendor }}
                 {% else %} Unknown {% endif %}</td>
             <td class="table-image">
                 <a href="/manage_device?device_id={{ d.dev_id }}">
-                    <img src="static/config.png" class="config" alt="Config">
+                    <img src="static/config.png" class="config" alt="Details">
                 </a>
             <td class="table-image">
                 <a href="javascript:void(0);" onclick="confirmDelete('{{ d.dev_id }}')">
