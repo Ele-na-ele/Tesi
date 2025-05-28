@@ -13,6 +13,25 @@
   margin: 0px;
 }
 
+.centered {
+  /* Centratura degli elementi figli */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+
+  margin: 0 auto;
+
+  box-sizing: border-box;
+
+  /* Comportamento responsive */
+  width: 90%;
+  /* Default per mobile (schermi piccoli) */
+  max-width: 1000px;
+  /* Larghezza massima su desktop */
+}
+
 body {
   margin: 0px;
   background-color: var(--accent-color);
@@ -481,4 +500,13 @@ input:checked+.slider:before {
 
 .bin-icon:hover .bin-hover {
   opacity: 1;
+}
+
+.icon_status {
+  height: 1.2rem;
+  width: 1.2rem;
+  vertical-align: middle;
+  /* Aggiunto per migliorare l'allineamento */
+  flex-shrink: 0;
+  /* Previene ridimensionamento indesiderato */
 }
