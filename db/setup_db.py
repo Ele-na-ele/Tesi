@@ -3,7 +3,7 @@ import configparser
 import os
 import pwd
 import grp
-
+import pandas as pd
 #check for sudo permissions or return
 if os.geteuid() != 0:
     print("WARNING: This script must be run with root privileges.")
@@ -85,6 +85,7 @@ table_definitions = {
     "regulations": [
         "id INTEGER PRIMARY KEY AUTOINCREMENT",
         "name TEXT NOT NULL",
+        "full_name TEXT",
         "description TEXT",
         "full_description TEXT",
         "url TEXT NOT NULL",
@@ -109,8 +110,8 @@ for table_name, columns in table_definitions.items():
     cursor.execute(create_stmt)
 
     
-    csv_file = defaults_folder + f"/{table_name}.csv"
-    with open(csv_file, "r") as f:
+    csv_filename = defaults_folder + f"/{table_name}.csv"
+    with open(csv_filename, "r") as f:
         next(f)  # Skip the first line if it's a header
         lines = f.readlines()
         for line in lines:
@@ -118,9 +119,16 @@ for table_name, columns in table_definitions.items():
             values = [v if v != "NULL" else None for v in values]
             values = tuple(values)
             insert_stmt = f"INSERT INTO {table_name} VALUES {values}"
-            print(f"Executing query for table: {table_name}")
-            cursor.execute(insert_stmt)
+            print(f"Executing: {insert_stmt}")
+            #cursor.execute(insert_stmt)
 
+    #read csv
+    df = pd.read_csv(csv_filename, header=0, quotechar='"')
+    for index, row in df.iterrows():
+        values = tuple("" if pd.isna(v) or v is None else str(v) for v in row)
+        insert_stmt = f"INSERT INTO {table_name}{tuple(df.columns)} VALUES {values}"
+        print(f"Executing: {insert_stmt}")
+        cursor.execute(insert_stmt)
 
 # Commit changes and close connection
 conn.commit()
