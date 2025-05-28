@@ -23,13 +23,7 @@ test_manager = TestManager(db_file = db_file,num_workers = num_workers)
 test_req_handler = TestReqHandler(db_file = db_file)
 
 app = Flask(__name__)
-"""
-@app.route('/', methods=['GET'])
-def index():
-    #devs = devices.get()
-    return render_template('index.html',devices=devices)
 
-"""
 # index page
 @app.route('/', methods=['GET'])
 def index():
