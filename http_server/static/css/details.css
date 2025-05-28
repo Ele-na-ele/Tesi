@@ -26,7 +26,7 @@
     height: 1.2rem;
     width: 1.2rem;
     vertical-align: middle;
-    /* Aggiunto per migliorare l'allineamento */
+
     flex-shrink: 0;
     /* Previene ridimensionamento indesiderato */
 }
@@ -69,6 +69,13 @@
     /* Rimuove i margini predefiniti dei paragrafi */
     line-height: 1.3;
     /* Altezza di linea leggibile */
+}
+
+.device_info .btn {
+    position: relative;
+    display: flex;
+    margin-left: 200px;
+    margin-top: 100px;
 }
 
 /* Stile per le celle dei bottoni */
@@ -125,6 +132,7 @@ td[width="5%"] .btn {
 .table-container {
 
     padding: 2rem 0;
+
     /* Padding interno */
 
 }
