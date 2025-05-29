@@ -39,7 +39,12 @@
     </div>
     {% endif %}
     <div class="details">
+        {% if os.path.exists("./tests/" ~ completed.test_type_id ~ "/results_" ~ completed.test_type_id ~ ".html") %}
         {% include "tests/" ~ completed.test_type_id ~ "/results_" ~ completed.test_type_id ~ ".html" %}
+    {% else %}
+        {% include "tests/sample_test/results_sample_test.html" %}
+    {% endif %}
+
     </div>
 </div>
 {% endif %}

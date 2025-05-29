@@ -5,7 +5,13 @@
         <div class="failure-title"> Test Failed <img class="icon_status" src="/static/svg/negative.svg" alt="Failure" />
         </div>
         <div class="error-message">
+
+            {% if os.path.exists("./tests/" ~ completed.test_type_id ~ "/failed_" ~ completed.test_type_id ~ ".html") %}
             {% include "tests/" ~ completed.test_type_id ~ "/failed_" ~ completed.test_type_id ~ ".html" %}
+        {% else %}
+            {% include "tests/sample_test/failed_sample_test.html" %}
+        {% endif %}
+
             {% if completed.output_data and completed.output_data.error_message %}
             <div class="result_details">Details: {{ completed.output_data.error_message }}</div><!--Unused so far-->
             {% endif %}
