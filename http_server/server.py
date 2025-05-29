@@ -40,14 +40,13 @@ def index():
     return render_template('index.html',
                            devices=devices)
 
-# device page
-@app.route('/settings', methods=['GET', 'POST'])
-def settings():
-    return render_template('settings.html',num_workers=test_manager.get_num_workers(),max_workers=6)
+#@app.route('/settings', methods=['GET', 'POST'])
+#def settings():
+#    return render_template('settings.html',num_workers=test_manager.get_num_workers(),max_workers=6)
 
 # about page
-@app.route('/about', methods=['GET'])
-def about():
+@app.route('/settings', methods=['GET'])
+def settings():
     data = {}
     data["cpu"] = psutil.cpu_percent(interval=0.5)
     data["ram"] = psutil.virtual_memory().percent
@@ -59,12 +58,7 @@ def about():
     data["wan_mac"] = get_mac_address(data["wan_interface"])
     data["lan_mac"] = get_mac_address(data["lan_interface"])
     data["ip_address"] = get_ip_address(data["wan_interface"])
-    return render_template('about.html', data=data)
-
-# advanced page
-@app.route('/advanced', methods=['GET'])
-def advanced():
-    return render_template('advanced.html')
+    return render_template('settings.html', data=data)
 
 # compliance page
 @app.route('/compliance', methods=['GET', 'POST'])

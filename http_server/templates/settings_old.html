@@ -1,0 +1,53 @@
+{% include 'navbar.html' %}
+
+<div class="background">
+    <div class="centered">
+        <h2>Settings</h2>
+        <div class="outline">
+            <br>
+            <div style="max-width: 560px">
+                <form name="settings" action='/edit_settings' method='POST' style="padding: 0px 40px;">
+                    <label>Number of worker threads: </label>
+
+                    <br><br>
+                    <input type="number" name="num_workers" default="{{ num_workers }}" value="{{ num_workers }}" min="1" max="{{ max_workers }}" required>
+                    <br><br>
+                    <br><br>
+                    <div id="error-message" style="display:none; color:red; margin-bottom:10px;"></div>
+                    <input class="btn" style="margin: 0px;" value="Save Changes" onclick="submitForm();">
+                </form>
+            </div>
+            <br><br>
+        </div>
+    </div>|
+</div>
+
+{% include 'footer.html' %}
+
+<script>
+    function submitForm() {
+        event.preventDefault();
+        var form = document.forms['settings'];
+        var formData = new FormData(form);
+
+        // Disable the Save Changes button while waiting for response
+        document.querySelector('input.btn').disabled = true;
+
+        fetch(form.action, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            // handle the response data here
+        })
+        .finally(() => {
+            // Re-enable the Save Changes button after response
+            document.querySelector('input.btn').disabled = false;
+        })
+        .catch(error => {
+            document.getElementById('error-message').style.display = 'block';
+            document.getElementById('error-message').innerText = error.message || 'An unknown error occurred.';
+        });
+    }
+</script>
