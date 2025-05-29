@@ -1,0 +1,209 @@
+<link type="text/css" href="/static/css/details.css" rel="stylesheet" />
+<link type="text/css" href="/static/css/style.css" rel="stylesheet" />
+
+<link type="text/css" href="/static/css/compliance.css" rel="stylesheet" />
+
+{% include 'navbar.html' %}
+<div class="background">
+    <div class="centered">
+        <div class="home-title">Regulations and Standards</div>
+
+        <div class="modal-content">
+            <div class="outline">
+                <div class="sezione-switch">
+                    <div class="riga-superiore">
+                        <label class="switch">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                        <div class="nome-sezione">General Data Protection Regulation (GDPR)</div>
+                    </div>
+
+                    <div class="elenco">
+                        <div class="summary">
+
+                            <p>Summary</p>
+                            <ul>
+                                <li>Number of compliant devices: 3</li>
+                                <li>Devices under review: 1</li>
+                                <li>Non-compliant devices: 1</li>
+                            </ul>
+                        </div>
+                        <div class="device-requirements">
+                            <p>Devices requiring this regulation:
+
+                            </p>
+                            <ul>
+                                <li>iPhone <img class="icon_status" src="/static/svg/positive.svg"
+                                        alt="Positive Icon" /></li>
+                                <li>Pixel : running
+                                    <div class="loading-container">
+                                        <div class="loading-dots">
+                                            <div class="dot"></div>
+                                            <div class="dot"></div>
+                                            <div class="dot"></div>
+                                        </div>
+                                    </div>
+                                    <button class="btn">View</button>
+                                </li>
+                                <li>Webcam <img class="icon_status" src="/static/svg/positive.svg"
+                                        alt="Positive Icon" /></li>
+
+                                <!-- Dispositivi nascosti -->
+                                <li class="additional-device" style="display:none;">device 3 <img class="icon_status"
+                                        src="/static/svg/negative.svg" alt="Negative Icon" /></li>
+                                <li class="additional-device" style="display:none;">device 4 <img class="icon_status"
+                                        src="/static/demo/hourglass.png" alt="Waiting Icon" /></li>
+                            </ul>
+
+                            <!-- Toggle posizionato dopo l'elenco -->
+                            <div class="arrow-toggle" onclick="toggleDevices()">
+                                <span class="arrow-icon">▶</span>
+                                <span class="toggle-label">Show more</span>
+
+                            </div>
+                            <button class="btn start" onclick="static_test_all()">Test all devices</button>
+
+                        </div>
+                    </div>
+                    <br>
+                    <div class="toggle-container">
+                        <div class="toggle-header">
+                            <div class="arrow down"></div>
+                            <span>purpose of the regulation</span>
+                        </div>
+                        <div class="hidden-content">
+                            Striking a balance between digital innovation and fundamental privacy rights, while
+                            guaranteeing transparency and user empowerment.
+                            <br> <a href="/static/documents/regulation.pdf" download>Download the regulation here</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="sezione-switch">
+                    <div class="riga-superiore">
+                        <label class="switch">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                        <div class="nome-sezione">CRA</div>
+                    </div>
+
+                    <div class="elenco">
+                        <ul>
+                            <li>iPhone<img class="icon_status" src="/static/svg/positive.svg" alt="Positive Icon" />
+                            </li>
+                            <li>Pixel : running
+                                <div class="loading-container">
+                                    <div class="loading-dots">
+                                        <div class="dot"></div>
+                                        <div class="dot"></div>
+                                        <div class="dot"></div>
+                                    </div>
+                                </div>
+                                <button class="btn-running">View</button>
+                            </li>
+                            <li>Webcam <img class="icon_status" src="/static/svg/positive.svg" alt="Positive Icon" />
+
+                            </li>
+                            <li>device 3<img class="icon_status" src="/static/svg/negative.svg" alt="negative Icon" />
+                            </li>
+                            <li>device 4 <img class="icon_status" src="/static/demo/hourglass.png" alt="waiting Icon" />
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="toggle-container">
+                        <div class="toggle-header">
+                            <div class="arrow down"></div>
+                            <span>Regola</span>
+                        </div>
+                        <div class="hidden-content">
+                            Questo è il testo della regolamentazione associata a GDPR. Qui puoi inserire
+                            informazioni dettagliate riguardo alla conformità GDPR, come le politiche di protezione
+                            dei dati, i diritti degli utenti e altre informazioni pertinenti.
+                        </div>
+                    </div>
+                </div>
+                <div class="sezione-switch">
+                    <div class="riga-superiore">
+                        <label class="switch">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                        <div class="nome-sezione">ETSI EN 303 645 </div>
+                    </div>
+
+                    <div class="elenco">
+                        <ul>
+                            <li>test1</li>
+                            <li>test2</li>
+                            <li>test3</li>
+                            <li>test4</li>
+                        </ul>
+                    </div>
+                    <div class="toggle-container">
+                        <div class="toggle-header">
+                            <div class="arrow down"></div>
+                            <span>Regola</span>
+                        </div>
+                        <div class="hidden-content">
+                            Questo è il testo della regolamentazione associata a GDPR. Qui puoi inserire
+                            informazioni dettagliate riguardo alla conformità GDPR, come le politiche di protezione
+                            dei dati, i diritti degli utenti e altre informazioni pertinenti.
+                        </div>
+                    </div>
+                </div>
+                <script>
+                    const toggleContainers = document.querySelectorAll('.toggle-container');
+
+                    toggleContainers.forEach(container => {
+                        const arrow = container.querySelector('.arrow');
+                        const hiddenContent = container.querySelector('.hidden-content');
+
+                        container.addEventListener('click', () => {
+                            if (hiddenContent.style.display === 'none' || hiddenContent.style.display === '') {
+                                hiddenContent.style.display = 'block';
+                                arrow.classList.remove('down');
+                                arrow.classList.add('up');
+                            } else {
+                                hiddenContent.style.display = 'none';
+                                arrow.classList.remove('up');
+                                arrow.classList.add('down');
+                            }
+                        });
+                    });
+                </script>
+                <script>
+                    function toggleDevices() {
+                        const arrowToggle = document.querySelector('.elenco .arrow-toggle');
+                        const additionalDevices = document.querySelectorAll('.elenco .additional-device');
+                        const toggleLabel = document.querySelector('.elenco .toggle-label');
+                        const isActive = arrowToggle.classList.toggle('active');
+
+                        additionalDevices.forEach(device => {
+                            device.style.display = isActive ? 'list-item' : 'none';
+                        });
+                        toggleLabel.textContent = isActive ? "Show less" : "Show more";
+                    }
+                </script>
+
+                <script>
+                    function static_test_all() {
+                        console.log('Starting test for all devices...');
+                        fetch('/start_regulation?regulation_id=gdpr&devices=[3]', {
+                            method: 'GET',
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            alert('Test started for all devices!');
+                        })
+                        .catch(error => {
+                            alert('Error starting test: ' + error);
+                        });
+                    }
+                </script>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+{% include 'footer.html' %}

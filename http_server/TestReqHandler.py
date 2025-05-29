@@ -250,18 +250,22 @@ class TestReqHandler():
         return True, "Device deleted"
 
     # start regulation check for a specific device
-    def handle_start_regulation(self, regulation_id, device_id):
+    def handle_start_regulation_device(self, regulation_id, device_id):
         if device_id is None:
             return False, "Device not found"
         
         if regulation_id is None:
             return False, "Regulation not found"
         
+        self.dbd.connectDB(self.db_file)
         def_info = self.dbd.get_device_info(device_id)
+        self.dbd.disconnectDB()
         if def_info is None:
             return False, "Device not found"
         
-        regulations_info = self.dbt.get_regulation_info(regulation_id)
+        self.dbr.connectDB(self.db_file)
+        regulations_info = self.dbr.get_regulation_info(regulation_id)
+        self.dbr.disconnectDB()
         
         for test in regulations_info["associated_tests"]:
             self.handle_new_test_request(device_id, test)
@@ -270,19 +274,26 @@ class TestReqHandler():
         
     
     # start a regulation check for all devices
-    def handle_start_regulation_all(self,regulation_id):
-        # Get all devices
-        self.dbd.connectDB(self.db_file)
-        devices = self.dbd.get_device_list()
-        self.dbd.disconnectDB()
+    def handle_start_regulation(self,regulation_id,devices=None):
+        
+        
+        self.dbr.connectDB(self.db_file)
+        regulation_info = self.dbr.get_regulation_info(regulation_id)
+        if regulation_info is None:
+            return False, "Regulation not found"
+        
+        self.dbr.enable_regulation(regulation_id)
+        
         
         if not devices:
-            return False, "No devices found"
+            devices = self.dbr.get_compatible_devices_for_regulation(regulation_id)
+        
+        self.dbr.disconnectDB()
         
         for device in devices:
-            device_id = device["device_id"]
+            device_id = device["dev_id"]
             # Start regulations for each device
-            success, message = self.handle_start_regulation(regulation_id,device_id)
+            success, message = self.handle_start_regulation_device(regulation_id,device_id)
             #if not success:
             #    return False, message
         
@@ -302,9 +313,8 @@ class TestReqHandler():
         
         for regulation in regulations:
             compatible_devs = self.dbr.get_compatible_devices_for_regulation(regulation["regulation_id"])
-            if regulation.get("enabled", 0) == 0:
-                regulation["devices"] = compatible_devs
-            else:
+            regulation["devices"] = compatible_devs
+            if regulation.get("enabled", 0) == 1:
                 for dev in compatible_devs:
                     dev["status"] = self.dbr.get_regulation_status(regulation["regulation_id"], dev["dev_id"])
                 regulation["devices"] = compatible_devs

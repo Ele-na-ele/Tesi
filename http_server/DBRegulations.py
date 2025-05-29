@@ -1,6 +1,7 @@
 from DatabaseConnection import DatabaseConnection
 import configparser
 from DBDevices import configure_device_attributes
+import json
 
 config_file = "/opt/mulini/config.ini"
 
@@ -73,27 +74,27 @@ class DBRegulations(DatabaseConnection):
     # FIX
     def get_compatible_devices_for_regulation(self, regulation_id):
         query = """
-            SELECT d.*, dt.type_name,dt.vendor,dt.category,dt.icon_name
-            FROM regulations_compatibility rc
-            JOIN devices d
-                ON rc.device_type = d.dev_type
-                OR rc.dev_category = d.category 
+            SELECT d.dev_id, d.name, d.custom_name, d.custom_icon_path, d.dev_type, dt.icon_name
+            FROM regulation_compatibility rc
+            JOIN device_types dt
+                ON rc.dev_type = dt.dev_type_id
+                OR rc.dev_category = dt.category 
                 OR rc.dev_category = 'unknown'
-            JOIN device_types dt 
+            JOIN devices d
                 ON d.dev_type = dt.dev_type_id
             WHERE rc.compatible = 1 AND rc.regulation_id = ?
             AND NOT EXISTS (
                 SELECT 1 
-                FROM regulations_compatibility rc2
-                JOIN devices d2 
-                    ON rc2.device_type = d2.dev_type
-                    OR rc2.dev_category = d2.category 
+                FROM regulation_compatibility rc2
+                JOIN device_types dt2
+                    ON rc2.dev_type = dt2.dev_type_id
+                    OR rc2.dev_category = dt2.category 
                     OR rc2.dev_category = 'unknown'
-                JOIN device_types dt2 
+                JOIN devices d2 
                     ON d2.dev_type = dt2.dev_type_id
                 WHERE 
                     d2.dev_id = d.dev_id
-                    AND rc2.regulation_id = rc1.regulation_id
+                    AND rc2.regulation_id = rc.regulation_id
                     AND rc2.compatible = 0
             );
         """
@@ -103,7 +104,7 @@ class DBRegulations(DatabaseConnection):
         for d in self.cur.fetchall():
             d = dict(d)
             d = configure_device_attributes(d, debug=self.debug)
-            
+            devices.append(d)
         return devices
     
     
@@ -119,17 +120,20 @@ class DBRegulations(DatabaseConnection):
             test_status = []
             for test in tests:
                 query = """
-                    SELECT status,result
+                    SELECT status, output_data
                     FROM instanced_tests
                     WHERE device_id = ? AND test_type = ?;
                 """
                 self.dictionaryCursor(True)
                 self.executeSql(query, (device_id, test))
-                status = self.cur.fetchone()
-                if not status:
+                test_row = self.cur.fetchone()
+                if not test_row:
                     test_status.append("not_run")
                 else:
-                    test_status.append(status["status"])
+                    test_status.append(test_row["status"])
+                    if test_status == "complete":
+                        output_data = json.loads(test_row.get["output_data"])
+                        test_res.append("compliant" if output_data.get("res",{}).get("test_result","no")=="yes" else "non_compliant")
            
             if "failed" in test_status:
                 return "failed"

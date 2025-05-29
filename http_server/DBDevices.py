@@ -46,6 +46,8 @@ def configure_device_attributes(device_obj,connected_macs=None,debug=False):
         #set connected
         device_obj["connected"] = device_obj.get("mac") in connected_macs
     
+    #set name (if custom set that)
+    device_obj["name"] = device_obj.get("custom_name") if device_obj.get("custom_name","") != "" else device_obj.get("name")
     
     #set icon
     device_obj = set_device_icon(device_obj)
@@ -57,6 +59,9 @@ def configure_device_attributes(device_obj,connected_macs=None,debug=False):
     #set vendor
     if not device_obj.get("vendor",None):
         device_obj["vendor"] = device_obj.get("mac_vendor") if device_obj.get("mac_vendor",None) else 'unknown'
+        
+    
+        
         
     return device_obj
 

@@ -7,7 +7,7 @@ from threading import Thread
 import psutil
 from utils import get_mac_address,get_ip_address,get_wan_interface_iproute
 import os
-
+import json
 
 debug = False
 
@@ -74,7 +74,7 @@ def compliance():
 # regulations page
 @app.route('/regulations_static', methods=['GET', 'POST'])
 def regulations_static():
-    return render_template('regulations.html')
+    return render_template('regulations_static.html')
 
 # regulations page
 @app.route('/test_debug', methods=['GET'])
@@ -361,12 +361,58 @@ def edit_settings():
     return {"result":"success"}, 200
 
 # regulations page
-@app.route('/regulations', methods=['GET', 'POST'])
+@app.route('/regulations', methods=['GET'])
 def regulations():
+    regulations = test_req_handler.handle_get_regulations()
+    print("regulations: ", regulations)
+    return render_template('regulations.html',regulations=regulations)
+
+# regulations page
+@app.route('/start_regulation', methods=['GET'])
+def start_regulation():
+    if request.is_json:
+        req_data = request.get_json()
+    else:
+        req_data = request.args
+    
+    regulation_id = req_data.get('regulation_id', None)
+    devices_list = req_data.get('devices', [])
+    
+    if regulation_id is None:
+        return {"error":"You need to specify a regulation"}, 400
+    
+    try:
+        devices_list = list(json.loads(devices_list))
+    except:
+        return {"error": "devices must be a list"}, 400
+    
+    devices = []
+    for dev in devices_list:
+        # if it is a string or int, convert it to a list
+        if isinstance(dev, str) or isinstance(dev, int):
+            devices.append({"dev_id":dev})
+        else:
+            devices.append(dev)
+    
+    print("regulation_id: ", regulation_id)
+    print("devices: ", devices)
+    
+    # handle enable regulation
+    success, message = test_req_handler.handle_start_regulation(regulation_id,devices = devices)
+    print("success: ", success, "; message: ", message)
+    if not success:
+        return {"error": message}, 400
+    
+    return {"result":"success"}, 200
+
+    """
+    # get the updated regulations
     
     regulations = test_req_handler.handle_get_regulations()
-
+    print("regulations: ", regulations)
     return render_template('regulations.html',regulations=regulations)
+
+    """
 
 
 def init_server():

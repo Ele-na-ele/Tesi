@@ -1,4 +1,4 @@
-regulation,dev_type,dev_category,compatible
+regulation_id,dev_type,dev_category,compatible
 gdpr,,unknown,1
 cra,,unknown,1
 ccpa,,unknown,1

@@ -103,13 +103,13 @@ table_definitions = {
     ],
     "regulation_compatibility": [
         "id INTEGER PRIMARY KEY AUTOINCREMENT",
-        "regulation TEXT NOT NULL",
+        "regulation_id TEXT NOT NULL",
         "dev_type TEXT",
         "dev_category TEXT",
         "compatible INTEGER DEFAULT 1",
         "FOREIGN KEY (dev_category) REFERENCES device_types(category)",
         "FOREIGN KEY (dev_type) REFERENCES device_types(dev_type_id)",
-        "FOREIGN KEY (regulation) REFERENCES regulations(regulation_id)"
+        "FOREIGN KEY (regulation_id) REFERENCES regulations(regulation_id)"
     ],
 }
 

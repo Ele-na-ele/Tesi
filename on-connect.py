@@ -48,12 +48,14 @@ def get_mac_vendor(dev_mac):
 
 # Function to identify the device
 def identify_device(dev_mac):
+    default_type = "smartphone"
     hardcoded_devices = {
         "ec:75:0c:53:a8:f4": "tapo_l900",
         "ec:75:0c:53:a8:f3": "tapo_l900",
         "90:9a:4a:61:a2:6e": "tapo_c100",
         "2a:a9:0e:29:a1:a8": "google_pixel3",
-        "54:f1:5f:14:13:23": "ezviz_c6n"
+        "54:f1:5f:14:13:23": "ezviz_c6n",
+        "14:c1:4e:a2:f6:39":"google_home_mini",
         
         # Add more hardcoded devices as needed
     }
@@ -64,10 +66,9 @@ def identify_device(dev_mac):
     # collect traffic for some time and take all info...
     # then choose the type
     if dev_mac in hardcoded_devices:
-        device_type = hardcoded_devices[dev_mac]
-    else:
-        device_type = "unknown_device"
-    return device_type
+        return hardcoded_devices[dev_mac]
+    
+    return default_type
     
 # Function to check if the MAC address is valid
 def check_mac(dev_mac):

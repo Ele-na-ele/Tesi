@@ -1,0 +1,6 @@
+mac,name,custom_name,interface,dev_type,ip,dhcp_name,last_dhcp_date,custom_icon_path,mac_vendor,active
+c4:e7:ae:01:2d:2d,Meross SmartPlug MSS3035,,wlp2s0,meros_mss3035,10.42.0.227,xxxxxx,2000-01-01 12:00:00,,Meross Inc.,1
+aa:aa:aa:aa:aa:aa,Echo Dot 3,,wlan0,amazon_echo_dot_3,13.10.0.31,echo_dot_3,2025-04-05 14:20:00,,Amazon Inc.,1
+aa:aa:aa:aa:aa:ab,Teckin TC100,,wlan0,teckin_tc100,13.10.0.32,teckin_tc100,2025-04-05 14:20:00,,Teckin Inc.,1
+aa:aa:aa:aa:aa:ac,SmartThings Hub,,wlan0,samsung_smartthings_hub,13.10.0.33,smartthings_hub,2025-04-05 14:20:00,,Samsung Inc.,0
+ec:75:0c:53:a8:f4,Tapo L900_E,,wlx28a1eb9a089a,tapo_l900,192.168.2.5,tapo_l900,2025-04-05 14:20:00,,TP-Link Inc.,1
