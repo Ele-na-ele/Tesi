@@ -6,6 +6,8 @@ from TestReqHandler import TestReqHandler
 from threading import Thread
 import psutil
 from utils import get_mac_address,get_ip_address,get_wan_interface_iproute
+import os
+
 
 debug = False
 
@@ -23,6 +25,11 @@ test_manager = TestManager(db_file = db_file,num_workers = num_workers)
 test_req_handler = TestReqHandler(db_file = db_file,debug=debug)
 
 app = Flask(__name__)
+
+# context processor to pass os module to templates
+@app.context_processor
+def handle_context():
+    return dict(os=os)
 
 # index page
 @app.route('/', methods=['GET'])

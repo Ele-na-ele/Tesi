@@ -7,19 +7,13 @@ from multiprocessing.pool import ThreadPool
 from mulini_tests import local_connectivity_test
 from mulini_tests import unused_ports_test
 from mulini_tests import sample_test
-config_file = "/opt/mulini/config.ini"
-
 
 
 # THIS FUNCTIONM TAKES THE TEST INFO AND EXECUTES EVERYTHING: first you should set the status to running
 #function to execute the tests (step=0 by default means it is a new start, otherwise it means it is a step of an already running test)
 def exec_test(test_row,db_file):
     instance_id = test_row["instance_id"]
-    #device_id = test_row["device_id"]
     test_type = test_row["test_type"]
-    #status = test_row["status"]
-    #step_number = test_row["step_number"]
-    #input_data = test_row["input_data"]
     
     # update test status to running
     dbt = DBTests()
@@ -31,20 +25,13 @@ def exec_test(test_row,db_file):
     # this is important to avoid confusion with the previous steps
     dbt.update_test_info(instance_id=instance_id, status="running",output_data={})
     dbt.disconnectDB()
-
-    # check the test type and execute the corresponding function+
-    # after the test concludes it should update the status:
-        #   Set the status to (completed, waiting or pending)
-        #   Increment the step number
-        #   Set the output (if any)
-        #   Adjust the input data for the next step (if any) (e.g., the pcap file path or the tshark pid)
     
     if test_type == "local_connectivity":
         local_connectivity_test.exec(test_row)
     elif test_type == "unused_ports":
         unused_ports_test.exec(test_row)
     
-    elif test_type == "sample_test":
+    else:
         sample_test.exec(test_row)
     
     return
