@@ -72,7 +72,7 @@
                 })
                     .then(response => response.json())
                     .then(data => {
-                        if (data.success) {
+                        if (data.result === 'success') {
                             document.getElementById(`row-${devId}`).remove();
                             Swal.fire(
                                 'Deleted!',

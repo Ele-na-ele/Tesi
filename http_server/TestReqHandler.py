@@ -297,8 +297,16 @@ class TestReqHandler():
         regulations = self.dbr.get_regulations_list()
         self.dbr.disconnectDB()
         
-        
         if not regulations:
             return []
         
+        for regulation in regulations:
+            compatible_devs = self.dbr.get_compatible_devices_for_regulation(regulation["regulation_id"])
+            if regulation.get("enabled", 0) == 0:
+                regulation["devices"] = compatible_devs
+            else:
+                for dev in compatible_devs:
+                    dev["status"] = self.dbr.get_regulation_status(regulation["regulation_id"], dev["dev_id"])
+                regulation["devices"] = compatible_devs
+            
         return regulations

@@ -3,7 +3,7 @@ unknown_device,Unknown Device,Unknown,unknown,other.png
 kasa_bulb,TP-Link Kasa Bulb,TP-Link,light,bulb.png
 amazon_echo_dot_3,Amazon Echo Dot 3,Amazon,speaker,echodot.png
 amazon_echo_dot_4,Amazon Echo Dot 4,Amazon,speaker,echodot.png
-google_home_mini,Google Home Mini,Google,speaker,google-home.png
+google_home_mini,Google Home Mini,Google,speaker,google_home_mini.png
 tapo_plug_p100,TP-Link Tapo Plug P100,TP-Link,plug,other.png
 ezviz_plug,Ezviz Smart Plug,Ezviz,plug,other.png
 tapo_t100,TP-Link Tapo Camera T100,TP-Link,camera,other.png

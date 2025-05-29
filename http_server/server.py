@@ -296,12 +296,12 @@ def check_instance():
 # function to handle the delete of the device
 # TODO: remove all reference also in instanced tests and available tests
 # TODO: if tests active, take countermeasures
-@app.route('/delete_device', methods=['GET','POST'])
+@app.route('/delete_device', methods=['GET'])
 def delete_device():
     if request.is_json:
         req_data = request.get_json()
     else:
-        req_data = request.form
+        req_data = request.args
         
     device_id = req_data.get('device_id', None)
     if device_id is None:
