@@ -72,9 +72,14 @@ def compliance():
     return render_template('compliance.html')
 
 # regulations page
-@app.route('/regulations_static', methods=['GET', 'POST'])
+@app.route('/regulations_static', methods=['GET'])
 def regulations_static():
     return render_template('regulations_static.html')
+
+# cve page
+@app.route('/cve', methods=['GET'])
+def cve():
+    return render_template('cve.html')
 
 # regulations page
 @app.route('/test_debug', methods=['GET'])

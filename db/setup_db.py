@@ -85,7 +85,7 @@ table_definitions = {
     ],
     
     "regulations": [
-        "regulation_id TEXT PRIMARY KEY NOT NULL",
+        "regulation_id INTEGER PRIMARY KEY AUTOINCREMENT",
         "name TEXT NOT NULL",
         "full_name TEXT",
         "description TEXT",

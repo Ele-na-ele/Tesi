@@ -17,7 +17,7 @@ class DBRegulations(DatabaseConnection):
         query = """
             SELECT *
             FROM regulations r
-            ORDER BY r.name;
+            ORDER BY r.regulation_id;
         """
         self.dictionaryCursor(True)
         res = self.executeSql(query)

@@ -10,13 +10,17 @@
 
         <div class="modal-content">
             <div class="outline">
+
+
+                {% for r in regulations %}
                 <div class="sezione-switch">
                     <div class="riga-superiore">
                         <label class="switch">
-                            <input type="checkbox" checked>
+                            <input type="checkbox" {% if r.enabled%} {{ "checked" }} {% endif %}>
                             <span class="slider"></span>
                         </label>
-                        <div class="nome-sezione">General Data Protection Regulation (GDPR)</div>
+                        <div class="nome-sezione"> {{ r.full_name }}{% if r.full_name != r.name%} {{"("+r.name+")" }}{% endif %}
+                        </div>
                     </div>
 
                     <div class="elenco">
@@ -79,79 +83,8 @@
                         </div>
                     </div>
                 </div>
-                <div class="sezione-switch">
-                    <div class="riga-superiore">
-                        <label class="switch">
-                            <input type="checkbox" checked>
-                            <span class="slider"></span>
-                        </label>
-                        <div class="nome-sezione">CRA</div>
-                    </div>
+                {% endfor %}
 
-                    <div class="elenco">
-                        <ul>
-                            <li>iPhone<img class="icon_status" src="/static/svg/positive.svg" alt="Positive Icon" />
-                            </li>
-                            <li>Pixel : running
-                                <div class="loading-container">
-                                    <div class="loading-dots">
-                                        <div class="dot"></div>
-                                        <div class="dot"></div>
-                                        <div class="dot"></div>
-                                    </div>
-                                </div>
-                                <button class="btn-running">View</button>
-                            </li>
-                            <li>Webcam <img class="icon_status" src="/static/svg/positive.svg" alt="Positive Icon" />
-
-                            </li>
-                            <li>device 3<img class="icon_status" src="/static/svg/negative.svg" alt="negative Icon" />
-                            </li>
-                            <li>device 4 <img class="icon_status" src="/static/demo/hourglass.png" alt="waiting Icon" />
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="toggle-container">
-                        <div class="toggle-header">
-                            <div class="arrow down"></div>
-                            <span>Regola</span>
-                        </div>
-                        <div class="hidden-content">
-                            Questo è il testo della regolamentazione associata a GDPR. Qui puoi inserire
-                            informazioni dettagliate riguardo alla conformità GDPR, come le politiche di protezione
-                            dei dati, i diritti degli utenti e altre informazioni pertinenti.
-                        </div>
-                    </div>
-                </div>
-                <div class="sezione-switch">
-                    <div class="riga-superiore">
-                        <label class="switch">
-                            <input type="checkbox" checked>
-                            <span class="slider"></span>
-                        </label>
-                        <div class="nome-sezione">ETSI EN 303 645 </div>
-                    </div>
-
-                    <div class="elenco">
-                        <ul>
-                            <li>test1</li>
-                            <li>test2</li>
-                            <li>test3</li>
-                            <li>test4</li>
-                        </ul>
-                    </div>
-                    <div class="toggle-container">
-                        <div class="toggle-header">
-                            <div class="arrow down"></div>
-                            <span>Regola</span>
-                        </div>
-                        <div class="hidden-content">
-                            Questo è il testo della regolamentazione associata a GDPR. Qui puoi inserire
-                            informazioni dettagliate riguardo alla conformità GDPR, come le politiche di protezione
-                            dei dati, i diritti degli utenti e altre informazioni pertinenti.
-                        </div>
-                    </div>
-                </div>
                 <script>
                     const toggleContainers = document.querySelectorAll('.toggle-container');
 

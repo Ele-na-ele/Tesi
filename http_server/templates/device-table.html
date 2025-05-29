@@ -27,9 +27,7 @@
             </td>
             <td>{{ d.name }}</td>
             <td class="device-type">{{ d.type_name }}</td>
-            <td class="device-vendor"> {% if d.vendor!="Unknown"%} {{ d.vendor }} {% elif d.mac_vendor != None %} {{
-                d.mac_vendor }}
-                {% else %} Unknown {% endif %}</td>
+            <td class="device-vendor"> {{ d.vendor }}</td>
             <td class="table-image">
                 <a href="/manage_device?device_id={{ d.dev_id }}">
                     <img src="static/config.png" class="config" alt="Details">

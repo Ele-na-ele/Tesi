@@ -58,7 +58,7 @@ def configure_device_attributes(device_obj,connected_macs=None,debug=False):
         
     #set vendor
     if not device_obj.get("vendor",None):
-        device_obj["vendor"] = device_obj.get("mac_vendor") if device_obj.get("mac_vendor",None) else 'unknown'
+        device_obj["vendor"] = device_obj.get("vendor",device_obj.get("mac_vendor","unknown"))
         
     
         
