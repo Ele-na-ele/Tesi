@@ -375,14 +375,15 @@ def start_regulation():
         req_data = request.args
     
     regulation_id = req_data.get('regulation_id', None)
-    devices_list = req_data.get('devices', [])
+    devices_list = req_data.get('devices', "[]")
     
     if regulation_id is None:
         return {"error":"You need to specify a regulation"}, 400
     
     try:
         devices_list = list(json.loads(devices_list))
-    except:
+    except Exception as e:
+        print(e)
         return {"error": "devices must be a list"}, 400
     
     devices = []

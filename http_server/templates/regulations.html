@@ -16,7 +16,7 @@
                 <div class="sezione-switch">
                     <div class="riga-superiore">
                         <label class="switch">
-                            <input type="checkbox" {% if r.enabled%} {{ "checked" }} {% endif %}>
+                            <input type="checkbox" {% if r.enabled %} {{ "checked" }} {% endif %} onchange="handleRegulationToggle({{ r.regulation_id }}, this.checked)">
                             <span class="slider"></span>
                         </label>
                         <div class="nome-sezione"> {{ r.full_name }}{% if r.full_name != r.name%} {{"("+r.name+")" }}{% endif %}
@@ -25,61 +25,75 @@
 
                     <div class="elenco">
                         <div class="summary">
-
-                            <p>Summary</p>
-                            <ul>
-                                <li>Number of compliant devices: 3</li>
-                                <li>Devices under review: 1</li>
-                                <li>Non-compliant devices: 1</li>
-                            </ul>
+                            <p>{{ r.description }}</p>
                         </div>
-                        <div class="device-requirements">
-                            <p>Devices requiring this regulation:
+                        <br>
+                        <div id="regulation_div_{{ r.regulation_id }}" class="{% if not r.enabled %} {{ "hidden-content" }} {% endif %}">
+                            <div class="summary">
+                                <p>Summary</p>
+                                <ul>
+                                    <li>Devices under review: {{ r.n_review  }}</li>
+                                    <li>Compliant devices: {{ r.n_comp  }}</li>
+                                    <li>Non-compliant devices: {{ r.n_non_comp  }}</li>
+                                </ul>
+                            </div>
+                        
+                            <div class="device-requirements">
+                                <p>Devices requiring this regulation:
+                                </p>
+                                <ul>
+                                    {% for d in r.devices %}
+                                    <li id="li_{{loop.index0}}" {% if loop.index0 > 3 %} class="additional-device" style="display:none;" {% endif %}>
+                                        {{ d.name }}
+                                        {% if d.status != "" %}
+                                        <img class="icon_status"
+                                            src="/static/svg/negative.svg" alt="Negative Icon" />
+                                        {% endif %}
+                                    </li>
+                                    {% endfor %}
 
-                            </p>
-                            <ul>
-                                <li>iPhone <img class="icon_status" src="/static/svg/positive.svg"
-                                        alt="Positive Icon" /></li>
-                                <li>Pixel : running
-                                    <div class="loading-container">
-                                        <div class="loading-dots">
-                                            <div class="dot"></div>
-                                            <div class="dot"></div>
-                                            <div class="dot"></div>
+                                    <li>iPhone <img class="icon_status" src="/static/svg/positive.svg"
+                                            alt="Positive Icon" /></li>
+                                    <li>Pixel : running
+                                        <div class="loading-container">
+                                            <div class="loading-dots">
+                                                <div class="dot"></div>
+                                                <div class="dot"></div>
+                                                <div class="dot"></div>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <button class="btn">View</button>
-                                </li>
-                                <li>Webcam <img class="icon_status" src="/static/svg/positive.svg"
-                                        alt="Positive Icon" /></li>
+                                        <button class="btn">View</button>
+                                    </li>
+                                    <li>Webcam <img class="icon_status" src="/static/svg/positive.svg"
+                                            alt="Positive Icon" /></li>
 
-                                <!-- Dispositivi nascosti -->
-                                <li class="additional-device" style="display:none;">device 3 <img class="icon_status"
-                                        src="/static/svg/negative.svg" alt="Negative Icon" /></li>
-                                <li class="additional-device" style="display:none;">device 4 <img class="icon_status"
-                                        src="/static/demo/hourglass.png" alt="Waiting Icon" /></li>
-                            </ul>
+                                    <!-- Dispositivi nascosti -->
+                                    <li class="additional-device" style="display:none;">device 3 <img class="icon_status"
+                                            src="/static/svg/negative.svg" alt="Negative Icon" /></li>
+                                    <li class="additional-device" style="display:none;">device 4 <img class="icon_status"
+                                            src="/static/demo/hourglass.png" alt="Waiting Icon" /></li>
+                                </ul>
 
-                            <!-- Toggle posizionato dopo l'elenco -->
-                            <div class="arrow-toggle" onclick="toggleDevices()">
-                                <span class="arrow-icon">▶</span>
-                                <span class="toggle-label">Show more</span>
+                                <!-- Toggle posizionato dopo l'elenco -->
+                                <div class="arrow-toggle" onclick="toggleDevices()">
+                                    <span class="arrow-icon">▶</span>
+                                    <span class="toggle-label">Show more</span>
+
+                                </div>
+                                <button class="btn start" onclick="startRegulation({{ r.regulation_id }})">Test all devices</button>
 
                             </div>
-                            <button class="btn start">Test all devices</button>
-
                         </div>
                     </div>
                     <br>
                     <div class="toggle-container">
                         <div class="toggle-header">
                             <div class="arrow down"></div>
-                            <span>purpose of the regulation</span>
+                            <span>More details on the regulation</span>
                         </div>
                         <div class="hidden-content">
-                            Striking a balance between digital innovation and fundamental privacy rights, while
-                            guaranteeing transparency and user empowerment.
-                            <br> <a href="/static/documents/regulation.pdf" download>Download the regulation here</a>
+                            {{ r.full_description }}
+                            <br> <a href="{{ r.url }}" target="_blank">More about the regulation here</a>
                         </div>
                     </div>
                 </div>
@@ -116,6 +130,33 @@
                             device.style.display = isActive ? 'list-item' : 'none';
                         });
                         toggleLabel.textContent = isActive ? "Show less" : "Show more";
+                    }
+                </script>
+                <script>
+                    function handleRegulationToggle(reg_id, isChecked) {
+                        // take element and remove the class hidden-content
+                        const regulationDiv = document.getElementById("regulation_div_"+reg_id);
+                        if (isChecked) {
+                            regulationDiv.classList.remove('hidden-content');
+                        } else {
+                            regulationDiv.classList.add('hidden-content');
+                        }
+                    }
+                    function startRegulation(reg_id) {
+                        devices = [];
+                        // implement here for devices
+                        console.log("Starting test for regulation with ID: " + reg_id, "devices: " + devices);
+                        //
+                        fetch("/start_regulation?regulation_id="+reg_id, {
+                            method: 'GET',
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            alert('Test started for all devices!');
+                        })
+                        .catch(error => {
+                            alert('Error starting test: ' + error);
+                        });
                     }
                 </script>
             </div>
