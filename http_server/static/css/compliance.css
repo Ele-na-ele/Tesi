@@ -132,7 +132,7 @@ input:checked+.slider:before {
     /* Spazio per il punto personalizzato */
 }
 
-.elenco li::before {
+.elenco .elenco li::before {
     content: "•";
     position: absolute;
     left: 0;
@@ -145,6 +145,13 @@ li .btn {
     margin-left: 0.6rem;
     font-size: 0.8rem;
 }
+
+.elemento {
+    display: flex;
+
+}
+
+
 
 .btn.start {
     margin-left: 25rem;
@@ -167,7 +174,7 @@ li .btn {
 }
 
 .toggle-header {
-    text-size: 0.8rem;
+    font-size: 0.8rem;
     display: flex;
     /* Allinea orizzontalmente */
     align-items: center;
