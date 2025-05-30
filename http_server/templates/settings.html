@@ -5,12 +5,14 @@
 <div class="background">
     <div class="centered">
         <h2>Settings</h2>
+    
         <div class="outline" style="padding: 40px;">
 
             <div class="row">
                 <!-- <div style="padding: 20px 40px;"> -->
-                <div>
+                <div class="centered">
                     <h3 style="margin: 0px;">System</h3>
+                    <br>
                     <table id="devices">
                         <tr>
                             <td>CPU usage:</td>
@@ -24,15 +26,24 @@
                             <td>Disk space usage:</td>
                             <td>{{ data.get("disk")}}%</td>
                         </tr>
-                        <tr>
-                            <td>Worker threads:</td>
-                            <td> {{ data.get("num_workers")}}</td>
-                        </tr>
                     </table>
+                    <br><br>
+                    <div style="max-width: 300px">
+                            <form name="settings" action='/edit_settings' method='POST' style="padding: 0px 40px;">
+                                <label>Number of worker threads: </label>
+
+                                <br><br>
+                                <input type="number" step=1 name="num_workers" default="{{ data.get("num_workers") }}" value="{{ data.get("num_workers") }}" min="1" max="{{ data.get("max_workers") }}" required>
+                                <br><br>
+                                <input class="btn" style="margin: 0px;" value="Change" onclick="submitForm();">
+                            </form>
+                    </div>
+                    
                 </div>
                 <br><br>
-                <div>
+                <div class="centered">
                     <h3 style="margin: 0px;">Network</h3>
+                    <br>
                     <table id="devices">
                         <tr>
                             <td>WAN Interface:</td>
@@ -56,12 +67,37 @@
                         </tr>
                     </table>
                 </div>
-
-
             </div>
-
+            <br><br>
         </div>
     </div>
 </div>
 
+<script>
+    function submitForm() {
+        event.preventDefault();
+        var form = document.forms['settings'];
+        var formData = new FormData(form);
+
+        // Disable the Save Changes button while waiting for response
+        document.querySelector('input.btn').disabled = true;
+
+        fetch(form.action, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            // handle the response data here
+        })
+        .finally(() => {
+            // Re-enable the Save Changes button after response
+            document.querySelector('input.btn').disabled = false;
+        })
+        .catch(error => {
+            document.getElementById('error-message').style.display = 'block';
+            document.getElementById('error-message').innerText = error.message || 'An unknown error occurred.';
+        });
+    }
+</script>
 {% include 'footer.html' %}

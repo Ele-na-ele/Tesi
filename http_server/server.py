@@ -40,10 +40,6 @@ def index():
     return render_template('index.html',
                            devices=devices)
 
-#@app.route('/settings', methods=['GET', 'POST'])
-#def settings():
-#    return render_template('settings.html',num_workers=test_manager.get_num_workers(),max_workers=6)
-
 # about page
 @app.route('/settings', methods=['GET'])
 def settings():
@@ -53,6 +49,7 @@ def settings():
     data["disk"] = psutil.disk_usage('/').percent
         
     data["num_workers"] = test_manager.get_num_workers()
+    data["max_workers"] = 8
     data["wan_interface"] = get_wan_interface_iproute()
     data["lan_interface"] = config['DHCP']['Interfaces']
     data["wan_mac"] = get_mac_address(data["wan_interface"])
