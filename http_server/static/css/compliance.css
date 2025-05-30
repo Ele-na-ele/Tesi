@@ -360,6 +360,10 @@ li .btn {
     /* Necessario per le trasformazioni */
 }
 
+.regulation-details .hidden-content {
+    flex-direction: column;
+}
+
 .loading-container {
     text-align: center;
 }
