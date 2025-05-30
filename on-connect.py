@@ -23,12 +23,15 @@ def is_recently_processed(dev_mac,cooldown_time=COOLDOWN_TIME):
         with open(log_file, 'r') as f:
             lines = f.readlines()
             for line in lines:
-                stored_hw_addr, timestamp = line.strip().split(',')
-                # Convert timestamp back to float
-                timestamp = float(timestamp)
-                # Check if the current time minus the timestamp is less than the cooldown time
-                if stored_hw_addr == dev_mac and (time.time() - timestamp) < COOLDOWN_TIME:
-                    return True
+                try:
+                    stored_hw_addr, timestamp = line.strip().split(',')
+                    # Convert timestamp back to float
+                    timestamp = float(timestamp)
+                    # Check if the current time minus the timestamp is less than the cooldown time
+                    if stored_hw_addr == dev_mac and (time.time() - timestamp) < COOLDOWN_TIME:
+                        return True
+                except:
+                    continue
     return False
 
 def log_processed(dev_mac):
