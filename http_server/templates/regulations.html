@@ -49,15 +49,7 @@
                                     <li id="li_{{loop.index0}}" {% if loop.index0> MAX_DEVICES_DISPLAYED - 1 %}
                                         class="additional-device" style="display:none;" {% endif %}>
                                         {{ d.name }}
-                                        {% if d.status == "pending" %}
-                                        <div class="loading-container">
-                                            <div class="loading-dots">
-                                                <div class="dot"></div>
-                                                <div class="dot"></div>
-                                                <div class="dot"></div>
-                                            </div>
-                                        </div>
-                                        <!--<img class="icon_status" src="/static/demo/hourglass.png" alt="Waiting Icon" />-->
+                                        {% if d.status == "pending" %}<img class="icon_status" src="/static/demo/hourglass.png" alt="Waiting Icon" />
 
                                         {% elif d.status == "compliant" %} <img class="icon_status"
                                             src="/static/svg/positive.svg" alt="Positive Icon" /> <button class="btn"

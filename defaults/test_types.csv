@@ -4,6 +4,6 @@ unused_ports,Unused ports,4,Check used ports and open ports
 encrypted_traffic,Encrypted Traffic,3,Check if the device is using encrypted traffic or not
 dictionary_attack,Dictionary Attack,3,Check if the device is vulnerable to dictionary attacks
 tls_interception,TLS Interception,3,Check if the device is vulnerable to TLS interception
-dos_attack,DOS Attack,3,"Check if the device is vulnerable to DOS (TCP-Wi-Fi)"
+dos_attack,DOS Attack,3,"Check if the device is vulnerable to DOS (TCP, Wi-Fi)"
 reply_attack,Reply Attack,3,Check if the device is vulnerable to reply attacks
 recovery_test,Reliability Test,3,Check if the device is reliable after disconnections
