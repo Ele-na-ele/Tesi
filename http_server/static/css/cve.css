@@ -1,0 +1,122 @@
+.device-icon-cve {
+    width: 4.5rem;
+    /* Dimensione fissa o auto */
+    height: 4.5rem;
+    /* Dimensione fissa o auto */
+    object-fit: contain;
+    /* Mantiene proporzioni */
+    border-radius: 4px;
+}
+
+.icon-wrapper {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    padding: 1rem;
+    width: 3rem;
+    /* Dimensione fissa o auto */
+    height: 3rem;
+    background: #f2f2f2;
+    /* Colore base grigio */
+
+    box-shadow:
+        inset 2px 2px 4px rgba(0, 0, 0, 0.1),
+        inset -2px -2px 4px rgba(255, 255, 255, 0.7);
+
+    border: 1px solid #c0c0c0;
+
+}
+
+.device-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.elenco {
+    color: var(--primary-color);
+    font-size: 1rem;
+    margin-left: 2rem;
+}
+
+.device_info {
+    display: flex;
+    /* Abilita flexbox */
+    align-items: center;
+    /* Allinea verticalmente al centro */
+    gap: 20px;
+    /* Spazio tra gli elementi */
+    padding: 15px;
+    /* Spaziatura interna */
+    background-color: #f8f8f8;
+    /* Colore di sfondo leggero */
+    border-radius: 8px;
+    /* Bordi arrotondati */
+}
+
+.device-icon-cve {
+    width: 3rem;
+    /* Dimensione fissa per l'icona */
+
+}
+
+.device-name {
+    font-weight: bold;
+    font-size: 1.2em;
+    white-space: nowrap;
+    /* Impedisce il wrap del testo */
+}
+
+.icon_status {
+    width: 16px;
+    height: 16px;
+    vertical-align: middle;
+    margin-left: 5px;
+}
+
+div.device-name,
+div.device-name * {
+    display: inline !important;
+    float: none !important;
+    clear: none !important;
+}
+
+#cve_table {
+    font-family: Arial, Helvetica, sans-serif;
+    border-collapse: collapse;
+}
+
+#cve_table td {
+    border: 1px solid #ddd;
+    min-height: 5rem;
+    padding: 1rem;
+}
+
+#cve_table th {
+    padding: 1rem;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    text-align: left;
+    background-color: var(--accent-color);
+    color: white;
+}
+
+#cve_table tr:nth-child(even) {
+    background-color: #f2f2f2;
+}
+
+/* Effetto hover sulle righe */
+#device tr:not(:first-child):hover td {
+    background-color: #f5f5f5;
+}
+
+#cve_table .table-image {
+    text-align: center;
+    position: relative;
+}
+
+#cve_table {
+    width: 100%;
+    display: block;
+}

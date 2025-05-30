@@ -74,8 +74,8 @@
 .device_info .btn {
     position: relative;
     display: flex;
-    margin-left: 200px;
-    margin-top: 100px;
+    margin-left: 180px;
+    margin-top: 0px;
 }
 
 /* Stile per le celle dei bottoni */

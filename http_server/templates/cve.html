@@ -1,0 +1,210 @@
+<link type="text/css" href="/static/css/table.css" rel="stylesheet" />
+<link type="text/css" href="/static/css/compliance.css" rel="stylesheet" />
+<link type="text/css" href="/static/css/cve.css" rel="stylesheet" />
+
+{% include 'navbar.html' %}
+<div class="background">
+    <div class="centered">
+        <h1 class="home-title">Common Vulnerabilities and Exposures</h1>
+
+        <div class="modal-content">
+            <div class="outline">
+                <div class="sezione-switch">
+                    <div class="compliance-settings">
+                        <div class="device_info">
+                            <span class="icon-wrapper">
+                                <img class="device-icon-cve" src="static/icons/tapo_c100.png" />
+                            </span>
+                            <div class="device-name">taco_100
+
+                                <img class="icon_status" src="/static/svg/connected.svg" alt="Positive Icon" />
+
+                            </div>
+
+                            <div class="elenco">
+                                <ul>
+                                    <li>Number of registered attacks:<strong> 5 </strong></li>
+                                    <li>Highest Vulnerability level:<strong> 30%</strong><img class="icon_status"
+                                            src="/static/svg/allert.svg" /></li>
+                                    <li>Latest attack: <strong>1h ago</strong></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="table scoll">
+                            <table id="cve_table">
+                                <tbody>
+                                    <tr>
+                                        <th width="30%" style="border-radius: 8px 0px 0px 0px;">Exploitation</th>
+                                        <th width="30%">CVSS</th>
+                                        <th width="20%">Vulnerability</th>
+                                        <th width="20%" style="border-radius:  0px 8px 0px 0px;">Change</th>
+                                    </tr>
+
+                                    <tr style="background-color:  #ffeaea;">
+                                        <td><a href="https://euvd.enisa.europa.eu/" target="_blank"
+                                                rel="noopener noreferrer">CVE-2023-5678</a></td>
+                                        <td>Firmware vulnerability</td>
+                                        <td>40% <img class="icon_status" src="/static/svg/allert.svg"> </td>
+                                        <td>2023-10-15</td>
+                                    </tr>
+
+                                    <!-- Righe nascoste-->
+                                    <tr class="hidden-row" style="display: none;  background-color: #ffeaea;">
+                                        <td><a href="https://euvd.enisa.europa.eu/" target="_blank"
+                                                rel="noopener noreferrer">CVE-2023-5678</a></td>
+                                        <td>SQL Injection</td>
+                                        <td>30%</td>
+                                        <td>2023-11-02</td>
+                                    </tr>
+                                    <tr class="hidden-row" style="display: none; background-color:  #fffdea;">
+                                        <td>CVE-2023-9012</td>
+                                        <td>Cross-site Scripting</td>
+                                        <td>10% </td>
+                                        <td>2023-09-20</td>
+                                    </tr>
+                                    <tr class="hidden-row" style="display: none; background-color: #ffeaea;">
+                                        <td>CVE-2023-3456</td>
+                                        <td>Buffer Overflow</td>
+                                        <td>40% <img class="icon_status" src="/static/svg/allert.svg" /></td>
+                                        <td>2023-12-05</td>
+                                    </tr>
+                                    <tr class="hidden-row" style="display: none;">
+                                        <td>CVE-2023-3456</td>
+                                        <td>Buffer Overflow</td>
+                                        <td>10%</td>
+                                        <td>2023-12-05</td>
+                                    </tr>
+
+                                    <!-- Riga del toggle che occupa tutte le colonne -->
+                                    <tr class="toggle-row">
+                                        <td colspan="4" style="padding: 0;">
+                                            <div class="toggle-container">
+                                                <div class="toggle-header">
+                                                    <div class="arrow down"></div>
+                                                    <span>Show all vulnerabilities</span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+
+
+
+                    </div>
+                </div>
+
+                <div class="sezione-switch">
+                    <div class="compliance-settings">
+                        <div class="device_info">
+                            <span class="icon-wrapper">
+                                <img class="device-icon-cve" src="static/icons/google_pixel3.png" />
+                            </span>
+                            <div class="device-name">Google pixel 3
+
+                                <img class="icon_status" src="/static/svg/connected.svg" alt="Positive Icon" />
+
+                            </div>
+
+                            <div class="elenco">
+                                <ul>
+                                    <li>Number of registered attacks:<strong> 3 </strong></li>
+                                    <li>Highest Vulnerability level:<strong> 3%</strong>
+                                        <img class="icon_status" src="/static/secure2.png" />
+                                    </li>
+                                    <li>Latest attack: <strong>1 day ago</strong></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="table scoll">
+                            <table id="cve_table">
+                                <tbody>
+                                    <tr>
+                                        <th width="30%" style="border-radius: 8px 0px 0px 0px;">Exploitation</th>
+                                        <th width="30%">CVSS</th>
+                                        <th width="20%">Vulnerability </th>
+                                        <th width="20%" style="border-radius:  0px 8px 0px 0px;">Change</th>
+                                    </tr>
+
+                                    <tr>
+                                        <td>
+                                            <a href="https://euvd.enisa.europa.eu/" target="_blank"
+                                                rel="noopener noreferrer">CVE-2023-1234</a>
+                                        </td>
+                                        <td>Software vulnerability</td>
+                                        <td>3% <img class="icon_status" src="/static/secure2.png" /> </td>
+                                        <td>2023-10-15</td>
+                                    </tr>
+
+                                    <!-- Righe nascoste inizialmente -->
+                                    <tr class="hidden-row" style="display: none;">
+                                        <td> <a href="https://euvd.enisa.europa.eu/" target="_blank"
+                                                rel="noopener noreferrer">CVE-2023-5678</a></td>
+                                        <td>SQL Injection</td>
+                                        <td>1%</td>
+                                        <td>2023-11-02</td>
+                                    </tr>
+
+                                    <tr class="hidden-row" style="display: none;">
+                                        <td>CVE-2023-3456</td>
+                                        <td>Buffer Overflow</td>
+                                        <td>0.5%</td>
+                                        <td>2023-12-05</td>
+                                    </tr>
+
+                                    <!-- Riga del toggle che occupa tutte le colonne -->
+                                    <tr class="toggle-row">
+                                        <td colspan="4" style="padding: 0;">
+                                            <div class="toggle-container">
+                                                <div class="toggle-header">
+                                                    <div class="arrow down"></div>
+                                                    <span>Show all Vulnerabilities</span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    document.querySelectorAll('.toggle-container').forEach(toggle => {
+        toggle.addEventListener('click', () => {
+            // Trova la tabella genitore del toggle cliccato
+            const table = toggle.closest('table');
+            // Seleziona SOLO le righe nascoste all'interno di questa tabella
+            const hiddenRows = table.querySelectorAll('.hidden-row');
+            const arrow = toggle.querySelector('.arrow');
+            const span = toggle.querySelector('span');
+
+            // Verifica lo stato della prima riga nascosta (supponendo che siano tutte uguali)
+            const isHidden = hiddenRows.length > 0 && hiddenRows[0].style.display === 'none';
+
+            // Mostra/nascondi le righe
+            hiddenRows.forEach(row => {
+                row.style.display = isHidden ? 'table-row' : 'none';
+            });
+
+            // Aggiorna icona e testo
+            if (isHidden) {
+                arrow.classList.remove('down');
+                arrow.classList.add('up');
+                span.textContent = 'Hide all vulnerabilities';
+            } else {
+                arrow.classList.remove('up');
+                arrow.classList.add('down');
+                span.textContent = 'Show all vulnerabilities';
+            }
+        });
+    });
+</script>
+{% include 'footer.html' %}
