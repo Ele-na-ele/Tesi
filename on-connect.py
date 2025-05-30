@@ -220,7 +220,7 @@ def main(dev_mac, dev_ip, dev_name):
     
 if __name__ == "__main__":
     # if the mac is not passed-> Error
-    if len(sys.argv) < 5:
+    if len(sys.argv) < 4:
         print("Usage: python3 on-connect <device_mac> <device_ip> <device_name>")
         sys.exit(1)
     # if the ip is not passed, use None
