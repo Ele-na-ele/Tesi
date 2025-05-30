@@ -24,7 +24,10 @@
 
                     </div>
 
-                    <button class="btn">Download Certification</button>
+                    <form action="/download_device_report" method="get">
+                        <input type="hidden" name="device_id" value="{{ dev_info.dev_id }}">
+                        <button type="submit" class="btn">Download Report</button>
+                    </form>
 
                 </div>
 

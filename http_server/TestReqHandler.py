@@ -325,3 +325,22 @@ class TestReqHandler():
             regulation["n_non_comp"] = len([dev for dev in compatible_devs if dev.get("status","") == "non_compliant"])
             regulation["n_review"] = len([dev for dev in compatible_devs if dev.get("status","") in ["pending","failed","running"]])
         return regulations
+    
+    def handle_download_device_report(self,device_id):
+        self.dbd.connectDB(self.db_file)
+        dev_info = self.dbd.get_device_info(device_id)
+        self.dbd.disconnectDB()
+        
+        if dev_info is None:
+            return False, "Device not found"
+        
+        self.dbt.connectDB(self.db_file)
+        
+        # all completed (complete or failed) tests for the device (one per type)
+        complete_tests = self.dbt.get_complete_tests_limited(device_id)
+        self.dbt.disconnectDB()
+        message = {
+            "dev_info": dev_info,
+            "complete_tests":complete_tests
+        }
+        return True, message

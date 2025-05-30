@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect
+from flask import Flask, render_template, request, redirect, make_response
 import configparser
 from DBDevices import DBDevices
 from TestManager import TestManager
@@ -8,6 +8,8 @@ import psutil
 from utils import get_mac_address,get_ip_address,get_wan_interface_iproute
 import os
 import json
+from weasyprint import HTML
+import io
 
 debug = False
 
@@ -266,6 +268,37 @@ def manage_test():
                         complete_tests=complete_tests
                         )
     
+# function to handle the info of the test of specific type for specific device
+@app.route('/download_device_report', methods=['GET'])
+def download_device_report():
+    if request.is_json:
+        req_data = request.get_json()
+    else:
+        req_data = request.args
+
+    device_id = req_data.get('device_id', None)
+    if device_id is None:
+        return {"error":"You need to specify a device"}, 400
+    
+    
+    success, message = test_req_handler.handle_download_device_report(device_id)
+    
+    if not success:
+        return {"error": message}, 400
+    
+    dev_info = message["dev_info"]
+    complete_tests = message["complete_tests"]
+    rendered_html = render_template('device_report.html',dev_info = dev_info,complete_tests=complete_tests)
+    pdf_io = io.BytesIO()
+    HTML(string=rendered_html).write_pdf(pdf_io)
+    pdf_io.seek(0)
+    # Send PDF as downloadable file
+    response = make_response(pdf_io.read())
+    response.headers['Content-Type'] = 'application/pdf'
+    response.headers['Content-Disposition'] = 'attachment; filename="report.pdf"'
+    return response
+
+
 # function to handle periodical polling of the test status
 @app.route('/check_instance', methods=['GET'])
 def check_instance():

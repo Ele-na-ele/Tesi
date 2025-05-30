@@ -1,7 +1,7 @@
 regulation_id,test_type
 1,tls_interception
 1,dos_attack
-1,reply_attack
+1,replay_attack
 1,recovery_test
 2,encrypted_traffic
 2,dictionary_attack

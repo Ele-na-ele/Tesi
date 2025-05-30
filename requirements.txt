@@ -3,3 +3,4 @@ psutil
 pyshark
 scapy
 psutil
+weasyprint
