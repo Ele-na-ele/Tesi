@@ -114,7 +114,7 @@ def step2(test_info):
         next_input_data={}
 
         time.sleep(10)  # Simulate some processing time
-        if random.random() < 0.5:
+        if random.random() < 0.75: # Simulate a 75% chance of success
             next_output_data = {"return_code": "success", "step_number": next_step_number, "step_results": {},
                             "res": {"test_result": "yes"}}
         else:

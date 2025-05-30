@@ -1,3 +1,5 @@
+#!/usr/bin/python3
+
 # run this script as the device connects with dhcp.
 # fill the folder /devices/mac with the device's data and start the collection for that device (inform the main process with tcp)
 from socket import * 
@@ -6,6 +8,7 @@ import configparser
 import os
 import re
 import time
+import subprocess
 
 # read the configuration file
 config = configparser.ConfigParser()
@@ -51,7 +54,7 @@ def get_mac_vendor(dev_mac):
 
 # Function to identify the device
 def identify_device(dev_mac):
-    default_type = "smartphone"
+    default_type = "generic_smartphone"
     hardcoded_devices = {
         "ec:75:0c:53:a8:f4": "tapo_l900",
         "ec:75:0c:53:a8:f3": "tapo_l900",
@@ -59,6 +62,7 @@ def identify_device(dev_mac):
         "2a:a9:0e:29:a1:a8": "google_pixel3",
         "54:f1:5f:14:13:23": "ezviz_c6n",
         "14:c1:4e:a2:f6:39":"google_home_mini",
+        "fe:78:42:e0:72:4f":"realme_12_pro_plus"
         
         # Add more hardcoded devices as needed
     }
@@ -83,6 +87,35 @@ def check_mac(dev_mac):
         return True
     return False
 
+def get_interfaces():
+    result = subprocess.run(['ifconfig', '-a'], capture_output=True, text=True)
+    interfaces = []
+    for line in result.stdout.splitlines():
+        if line and not line[0].isspace():
+            # The interface name is the first token before a space or colon
+            iface = line.split()[0].split(':')[0]
+            interfaces.append(iface)
+    return interfaces
+
+def get_device_interface(dev_mac):
+    # Get the list of interfaces
+    interfaces = get_interfaces()
+    
+    # Check each interface for the device MAC address
+    for iface in interfaces:
+        try:
+            # Use the 'iw' command to check connected devices on the interface
+            cmd = f"iw dev {iface} station dump | grep Station | awk '{{print $2}}'"
+            output = subprocess.check_output(cmd, shell=True, text=True)
+            connected_macs = output.splitlines()
+            
+            if dev_mac in connected_macs:
+                return iface
+        except subprocess.CalledProcessError:
+            continue  # If the command fails, skip to the next interface
+    
+    return "unknown_interface"
+
 # Function to check if the device is already in the database
 def check_dev_in_db(cursor, dev_mac):
     # check if the device is already in the db
@@ -103,10 +136,11 @@ def fix_mac(dev_mac):
     return dev_mac
 
 
-def main(dev_mac, dev_ip, dev_name, interface):
-    print("Called script for device: ",dev_mac)
+def main(dev_mac, dev_ip, dev_name):
+    print("Called script for device: ",dev_mac)    
     dev_mac = fix_mac(dev_mac)
     
+
     # check if the device is a valid mac address
     if not check_mac(dev_mac):
         print("Invalid MAC address format. Exiting...")
@@ -122,6 +156,10 @@ def main(dev_mac, dev_ip, dev_name, interface):
     # log in the recently processed file
     print("Logging device...")
     log_processed(dev_mac)
+    
+    # assign device interface
+    interface =get_device_interface(dev_mac)
+    print("Device interface: ",interface)
     
     #check if the device is already in the db
     import sqlite3
@@ -150,6 +188,12 @@ def main(dev_mac, dev_ip, dev_name, interface):
         # perform device identification (this may take a while)
         dev_type= identify_device(dev_mac)
         
+        #check if dev_type is in the db
+        cursor.execute("SELECT dev_type_id FROM device_types WHERE dev_type_id=?", (dev_type,))
+        dev_type_exists = cursor.fetchone()
+        if not dev_type_exists:
+            dev_type = "unknown_device"
+        
         # Generate a unique device name based on the device type and count of devices with the same type
         cursor.execute("""
             SELECT dt.type_name, COUNT(d.mac) 
@@ -177,7 +221,7 @@ def main(dev_mac, dev_ip, dev_name, interface):
 if __name__ == "__main__":
     # if the mac is not passed-> Error
     if len(sys.argv) < 5:
-        print("Usage: python3 on-connect <device_mac> <device_ip> <device_name> <interface>")
+        print("Usage: python3 on-connect <device_mac> <device_ip> <device_name>")
         sys.exit(1)
     # if the ip is not passed, use None
-    main(sys.argv[1],sys.argv[2],sys.argv[3],sys.argv[4])
+    main(sys.argv[1],sys.argv[2],sys.argv[3])
