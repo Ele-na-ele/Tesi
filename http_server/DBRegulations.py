@@ -133,12 +133,12 @@ class DBRegulations(DatabaseConnection):
                     test_status.append("not_run")
                 else:
                     test_status.append(test_row["status"])
-                    if test_status == "complete":
-                        output_data = json.loads(test_row.get["output_data"])
+                    if test_row["status"] == "complete":
+                        output_data = json.loads(test_row["output_data"])
                         test_res.append("compliant" if output_data.get("res",{}).get("test_result","no")=="yes" else "non_compliant")
            
-            if device_id == 3:
-                print("status", test_status, "res", test_res)
+                if device_id == 3:
+                    print("status", test_status, "res", test_res)
             if "failed" in test_status:
                 return "failed"
             

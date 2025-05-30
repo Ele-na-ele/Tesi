@@ -2,7 +2,7 @@
 <link type="text/css" href="/static/css/style.css" rel="stylesheet" />
 
 <link type="text/css" href="/static/css/compliance.css" rel="stylesheet" />
-
+{% set MAX_DEVICES_DISPLAYED = 4 %}
 {% include 'navbar.html' %}
 <div class="background">
     <div class="centered">
@@ -43,7 +43,7 @@
                                 </p>
                                 <ul>
                                     {% for d in r.devices %}
-                                    <li id="li_{{loop.index0}}" {% if loop.index0 > 3 %} class="additional-device" style="display:none;" {% endif %}>
+                                    <li id="li_{{loop.index0}}" {% if loop.index0 > MAX_DEVICES_DISPLAYED - 1 %} class="additional-device" style="display:none;" {% endif %}>
                                         {{ d.name }}
                                         {% if d.status == "pending" %}  <img class="icon_status" src="/static/demo/hourglass.png" alt="Waiting Icon" />
                                         {% elif d.status == "compliant" %} <img class="icon_status" src="/static/svg/positive.svg" alt="Positive Icon" /> <button class="btn" onclick="window.location.href='/manage_device?device_id={{d.dev_id}}'">View</button>
@@ -62,15 +62,16 @@
                                     </li>
                                     {% endfor %}
                                 </ul>
-
+                                {% if r.devices|length > MAX_DEVICES_DISPLAYED %}
                                 <!-- Toggle posizionato dopo l'elenco -->
                                 <div class="arrow-toggle" onclick="toggleDevices({{r.regulation_id}})">
                                     <span class="arrow-icon">▶</span>
                                     <span class="toggle-label">Show more</span>
 
                                 </div>
-                                <button class="btn start" onclick="startRegulation({{ r.regulation_id }})">Test all devices</button>
+                                {% endif %}
 
+                                <button class="btn start" onclick="startRegulation({{ r.regulation_id }})">Test all devices</button>
                             </div>
                         </div>
                     </div>

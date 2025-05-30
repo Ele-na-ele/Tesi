@@ -363,7 +363,6 @@ def edit_settings():
 @app.route('/regulations', methods=['GET'])
 def regulations():
     regulations = test_req_handler.handle_get_regulations()
-    print("regulations: ", regulations)
     return render_template('regulations.html',regulations=regulations)
 
 # regulations page
@@ -393,9 +392,6 @@ def start_regulation():
             devices.append({"dev_id":dev})
         else:
             devices.append(dev)
-    
-    print("regulation_id: ", regulation_id)
-    print("devices: ", devices)
     
     # handle enable regulation
     success, message = test_req_handler.handle_start_regulation(regulation_id,devices = devices)
