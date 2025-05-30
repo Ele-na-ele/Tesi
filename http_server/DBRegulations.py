@@ -122,7 +122,9 @@ class DBRegulations(DatabaseConnection):
                 query = """
                     SELECT status, output_data
                     FROM instanced_tests
-                    WHERE device_id = ? AND test_type = ?;
+                    WHERE device_id = ? AND test_type = ?
+                    ORDER BY start_time DESC
+                    LIMIT 1;
                 """
                 self.dictionaryCursor(True)
                 self.executeSql(query, (device_id, test))
@@ -135,11 +137,13 @@ class DBRegulations(DatabaseConnection):
                         output_data = json.loads(test_row.get["output_data"])
                         test_res.append("compliant" if output_data.get("res",{}).get("test_result","no")=="yes" else "non_compliant")
            
+            if device_id == 3:
+                print("status", test_status, "res", test_res)
             if "failed" in test_status:
                 return "failed"
             
             # return running if atleast one test is running or if atleast a test is complete but not all
-            if "running" in test_status or (0 < test_status.count("complete") < len(tests)):
+            if "running" in test_status or (0 < test_status.count("complete") < len(test_status)):
                 return "running"    
             
             if (test_status.count("scheduled") + test_status.count("pending") + test_status.count("not_run")) == len(tests):

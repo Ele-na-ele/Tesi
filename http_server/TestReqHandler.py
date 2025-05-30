@@ -314,12 +314,14 @@ class TestReqHandler():
         for regulation in regulations:
             compatible_devs = self.dbr.get_compatible_devices_for_regulation(regulation["regulation_id"])
             regulation["devices"] = compatible_devs
-            if regulation.get("enabled", 0) == 1:
-                for dev in compatible_devs:
-                    dev["status"] = self.dbr.get_regulation_status(regulation["regulation_id"], dev["dev_id"])
-                regulation["devices"] = compatible_devs
+            
             for dev in compatible_devs:
-                regulation["n_comp"] = len([dev for dev in compatible_devs if dev.get("status","") == "compliant"])
-                regulation["n_non_comp"] = len([dev for dev in compatible_devs if dev.get("status","") == "non_compliant"])
-                regulation["n_review"] = len([dev for dev in compatible_devs if dev.get("status","") in ["pending","failed","running"]])
+                if regulation.get("enabled", 0) == 1:
+                    dev["status"] = self.dbr.get_regulation_status(regulation["regulation_id"], dev["dev_id"])
+                else:
+                    dev["status"] = "disabled"
+                    
+            regulation["n_comp"] = len([dev for dev in compatible_devs if dev.get("status","") == "compliant"])
+            regulation["n_non_comp"] = len([dev for dev in compatible_devs if dev.get("status","") == "non_compliant"])
+            regulation["n_review"] = len([dev for dev in compatible_devs if dev.get("status","") in ["pending","failed","running"]])
         return regulations
