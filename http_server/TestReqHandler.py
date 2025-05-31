@@ -302,6 +302,23 @@ class TestReqHandler():
     def check_regulation_status(self,regulation_id):
         return True, "Regulation status checked"
     
+    def get_regulation_attributes(self,regulation):
+        self.dbr.connectDB(self.db_file)
+        compatible_devs = self.dbr.get_compatible_devices_for_regulation(regulation["regulation_id"])
+        regulation["devices"] = compatible_devs
+        for dev in compatible_devs:
+            if regulation.get("enabled", 0) == 1:
+                dev["status"] = self.dbr.get_regulation_status(regulation["regulation_id"], dev["dev_id"])
+            else:
+                dev["status"] = "disabled"
+        self.dbr.disconnectDB()
+        
+        regulation["n_comp"] = len([dev for dev in compatible_devs if dev.get("status","") == "compliant"])
+        regulation["n_non_comp"] = len([dev for dev in compatible_devs if dev.get("status","") == "non_compliant"])
+        regulation["n_review"] = len([dev for dev in compatible_devs if dev.get("status","") in ["pending","failed","running"]])
+    
+        return regulation
+    
     def handle_get_regulations(self):
         # Get all regulations
         self.dbr.connectDB(self.db_file)
@@ -312,19 +329,32 @@ class TestReqHandler():
             return []
         
         for regulation in regulations:
-            compatible_devs = self.dbr.get_compatible_devices_for_regulation(regulation["regulation_id"])
-            regulation["devices"] = compatible_devs
+            regulation = self.get_regulation_attributes(regulation)
             
-            for dev in compatible_devs:
-                if regulation.get("enabled", 0) == 1:
-                    dev["status"] = self.dbr.get_regulation_status(regulation["regulation_id"], dev["dev_id"])
-                else:
-                    dev["status"] = "disabled"
-                    
-            regulation["n_comp"] = len([dev for dev in compatible_devs if dev.get("status","") == "compliant"])
-            regulation["n_non_comp"] = len([dev for dev in compatible_devs if dev.get("status","") == "non_compliant"])
-            regulation["n_review"] = len([dev for dev in compatible_devs if dev.get("status","") in ["pending","failed","running"]])
         return regulations
+    
+    def handle_check_regulation(self, regulation_id):
+        if regulation_id is None:
+            return False, "Regulation not found"
+        
+        self.dbr.connectDB(self.db_file)
+        regulation = self.dbr.get_regulation_info(regulation_id)
+        self.dbr.disconnectDB()
+        
+        if regulation is None:
+            return False, "Regulation not found"
+        
+        # Get the status of the regulation
+        regulation = self.get_regulation_attributes(regulation)
+        
+        message = {
+            "regulation": regulation
+        }
+        
+        return True, message
+    
+    
+    
     
     def handle_download_device_report(self,device_id):
         self.dbd.connectDB(self.db_file)

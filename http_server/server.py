@@ -74,7 +74,7 @@ def regulations_static():
 def cve():
     return render_template('cve.html')
 
-# regulations page
+# ONLY FOR DEBUG
 @app.route('/test_debug', methods=['GET'])
 def test_debug():
     req_data = request.args
@@ -431,14 +431,27 @@ def start_regulation():
     
     return {"result":"success"}, 200
 
-    """
-    # get the updated regulations
-    
-    regulations = test_req_handler.handle_get_regulations()
-    print("regulations: ", regulations)
-    return render_template('regulations.html',regulations=regulations)
+# function to handle periodical polling of the regulation status
+@app.route('/check_regulation', methods=['GET'])
+def check_regulation():
+    if request.is_json:
+        req_data = request.get_json()
+    else:
+        req_data = request.args
 
-    """
+    regulation_id = req_data.get('regulation_id', None)
+    
+    if regulation_id is None:
+        return {"error":"You need to specify the regulation"}, 400
+    
+    success, message = test_req_handler.handle_check_regulation(regulation_id)    
+    
+    if not success:
+        return {"error": message}, 400
+    
+    regulation = message["regulation"]
+    return render_template('regulation_device.html.html',
+                        regulation = regulation)
 
 
 def init_server():
