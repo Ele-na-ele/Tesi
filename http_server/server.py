@@ -451,7 +451,7 @@ def check_regulation():
     
     regulation = message["regulation"]
     return render_template('regulation_device.html',
-                        regulation = regulation)
+                        r = regulation)
 
 
 def init_server():
