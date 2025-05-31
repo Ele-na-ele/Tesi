@@ -450,7 +450,7 @@ def check_regulation():
         return {"error": message}, 400
     
     regulation = message["regulation"]
-    return render_template('regulation_device.html.html',
+    return render_template('regulation_device.html',
                         regulation = regulation)
 
 
