@@ -26,7 +26,7 @@ function pollTestStatus(forward = false) {
             return response.text();    
         })
         .then(html => {
-            console.log(html);
+            //console.log(html);
             document.getElementById("instanced_test").innerHTML = html;
         })
         .catch(error => {

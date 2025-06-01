@@ -11,7 +11,7 @@ import json
 from weasyprint import HTML
 import io
 
-debug = False
+debug = True
 
 config_file = "/opt/mulini/config.ini"
 config = configparser.ConfigParser()

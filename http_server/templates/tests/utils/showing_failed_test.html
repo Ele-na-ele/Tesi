@@ -6,7 +6,7 @@
         </div>
         <div class="error-message">
 
-            {% if os.path.exists("./tests/" ~ completed.test_type_id ~ "/failed_" ~ completed.test_type_id ~ ".html") %}
+            {% if os.path.exists("http_server/templates/tests/" ~ completed.test_type_id ~ "/failed_" ~ completed.test_type_id ~ ".html") %}
             {% include "tests/" ~ completed.test_type_id ~ "/failed_" ~ completed.test_type_id ~ ".html" %}
         {% else %}
             {% include "tests/sample_test/failed_sample_test.html" %}

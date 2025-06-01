@@ -2,7 +2,6 @@
 <link type="text/css" href="/static/css/style.css" rel="stylesheet" />
 
 <link type="text/css" href="/static/css/compliance.css" rel="stylesheet" />
-{% set MAX_DEVICES_DISPLAYED = 4 %}
 {% include 'navbar.html' %}
 <div class="background">
     <div class="centered">
@@ -16,7 +15,7 @@
                 <div class="sezione-switch">
                     <div class="riga-superiore">
                         <label class="switch">
-                            <input type="checkbox" {% if r.enabled %} {{ "checked" }} {% endif %}
+                            <input id="toggle_{{ r.regulation_id }}" type="checkbox" {% if r.enabled %} {{ "checked" }} {% endif %}
                                 onchange="handleRegulationToggle({{ r.regulation_id }}, this.checked)">
                             <span class="slider"></span>
                         </label>
@@ -30,66 +29,12 @@
                             <p>{{ r.description }}</p>
                         </div>
                         <br>
-                        <div id="regulation_div_{{ r.regulation_id }}" class="{% if not r.enabled %} {{ "
-                            hidden-content" }} {% endif %}">
-                            <div class="summary">
-                                <p>Summary</p>
-                                <ul>
-                                    <li>Devices under review: {{ r.n_review }}</li>
-                                    <li>Compliant devices: {{ r.n_comp }}</li>
-                                    <li>Non-compliant devices: {{ r.n_non_comp }}</li>
-                                </ul>
-                            </div>
 
-                            <div class="device-requirements">
-                                <p>Devices requiring this regulation:
-                                </p>
-                                <ul>
-                                    {% for d in r.devices %}
-                                    <li id="li_{{loop.index0}}" {% if loop.index0> MAX_DEVICES_DISPLAYED - 1 %}
-                                        class="additional-device" style="display:none;" {% endif %}>
-                                        {{ d.name }}
-                                        {% if d.status == "pending" %}<img class="icon_status"
-                                            src="/static/demo/hourglass.png" alt="Waiting Icon" />
+                    <div id="regulation_div_{{ r.regulation_id }}" class="{% if not r.enabled %} {{ "
+                        hidden-content" }} {% endif %}">
+                        {% include 'regulation_device.html' %}
+                    </div>
 
-                                        {% elif d.status == "compliant" %} <img class="icon_status"
-                                            src="/static/svg/positive.svg" alt="Positive Icon" /> <button class="btn"
-                                            onclick="window.location.href='/manage_device?device_id={{d.dev_id}}'">View</button>
-                                        {% elif d.status == "non_compliant" %} <img class="icon_status"
-                                            src="/static/svg/nonComplient.svg" alt="Negative Icon" /> <button
-                                            class="btn"
-                                            onclick="window.location.href='/manage_device?device_id={{d.dev_id}}'">View</button>
-                                        {% elif d.status == "failed" %} <img class="icon_status"
-                                            src="/static/svg/negative.svg" alt="Failed Icon" /> <button class="btn"
-                                            onclick="window.location.href='/manage_device?device_id={{d.dev_id}}'">View</button>
-                                        {% elif d.status == "running" %}
-                                        <div class="loading-container">
-                                            <div class="loading-dots">
-                                                <div class="dot"></div>
-                                                <div class="dot"></div>
-                                                <div class="dot"></div>
-                                            </div>
-                                        </div>
-
-                                        <button class="btn"
-                                            onclick="window.location.href='/manage_device?device_id={{d.dev_id}}'">View</button>
-                                        {% endif %}
-                                    </li>
-                                    {% endfor %}
-                                </ul>
-                                {% if r.devices|length > MAX_DEVICES_DISPLAYED %}
-                                <!-- Toggle posizionato dopo l'elenco -->
-                                <div class="arrow-toggle" onclick="toggleDevices({{r.regulation_id}})">
-                                    <span class="arrow-icon">▶</span>
-                                    <span class="toggle-label">Show more</span>
-
-                                </div>
-                                {% endif %}
-
-                                <button class="btn start" onclick="startRegulation({{ r.regulation_id }})">Test all
-                                    devices</button>
-                            </div>
-                        </div>
                     </div>
                     <br>
                     <div class="regulation-details">
@@ -167,6 +112,86 @@
                             });
                     }
                 </script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const pollingIntervals = {};
+    
+        function isVisibleByToggle(divId) {
+            const toggle = document.getElementById(`toggle_${divId}`);
+            if (!toggle) {
+                console.warn(`Toggle toggle_${divId} non trovato`);
+                return false;
+            }
+            return toggle.checked;
+        }
+    
+        function fetchRegulationContent(regId) {
+            const wasExpanded = Array.from(
+                document.querySelectorAll(`#regulation_div_${regId} .additional-device`)
+            ).some(el => el.style.display !== "none");
+    
+            fetch(`/check_regulation?regulation_id=${regId}`)
+                .then(response => {
+                    if (response.status === 200) return response.text();
+                    else throw new Error(`Errore ${response.status} dal server`);
+                })
+                .then(html => {
+                    const wrapper = document.getElementById(`regulation_div_${regId}`);
+                    if (wrapper) {
+                        wrapper.innerHTML = html;
+    
+                        if (wasExpanded) {
+                            document.querySelectorAll(`#regulation_div_${regId} .additional-device`)
+                                .forEach(el => el.style.display = "list-item");
+    
+                            const label = document.querySelector(`#regulation_div_${regId} .toggle-label`);
+                            const icon = document.querySelector(`#regulation_div_${regId} .arrow-icon`);
+                            if (label) label.textContent = "Show less";
+                            if (icon) icon.textContent = "▼";
+                        }
+                    }
+                })
+                .catch(err => {
+                    console.error("Polling error:", err);
+                });
+        }
+    
+        function managePolling() {
+            document.querySelectorAll("[id^='regulation_div_']").forEach(div => {
+                const idParts = div.id.split("_");
+                const divId = idParts[idParts.length - 1];
+    
+                const toggleExists = document.getElementById(`toggle_${divId}`);
+                if (!toggleExists) {
+                    console.warn(`Nessun toggle per regulation ${divId}`);
+                    return;
+                }
+    
+                if (isVisibleByToggle(divId)) {
+                    if (!pollingIntervals[divId]) {
+                        console.log(`Inizio polling per regulation ${divId}`);
+                        pollingIntervals[divId] = setInterval(() => {
+                            fetchRegulationContent(divId);
+                        }, 5000);
+                    }
+                    div.classList.remove("hidden-content");
+                } else {
+                    if (pollingIntervals[divId]) {
+                        console.log(`Stop polling per regulation ${divId}`);
+                        clearInterval(pollingIntervals[divId]);
+                        delete pollingIntervals[divId];
+                    }
+                    div.classList.add("hidden-content");
+                }
+            });
+        }
+    
+        setInterval(managePolling, 2000);
+        managePolling();
+    });
+    </script>
+
             </div>
         </div>
     </div>
