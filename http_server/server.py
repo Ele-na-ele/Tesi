@@ -42,6 +42,15 @@ def index():
     return render_template('index.html',
                            devices=devices)
 
+# function for periodical polling of the device list
+@app.route('/getDeviceList', methods=['GET'])
+def get_device_list():
+    dbdevices.connectDB(db_file)
+    devices = dbdevices.get_device_list()
+    dbdevices.disconnectDB()
+    return render_template('device-table.html',
+                           devices=devices)
+    
 # about page
 @app.route('/settings', methods=['GET'])
 def settings():
