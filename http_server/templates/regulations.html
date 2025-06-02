@@ -114,6 +114,11 @@
                 </script>
 
 <script>
+    function isArrowToggleActive(reg_id) {
+        const arrowToggle = document.querySelector("#regulation_div_" + reg_id + " .arrow-toggle");
+        return arrowToggle.classList.contains('active');
+    }
+
     document.addEventListener("DOMContentLoaded", function () {
         const pollingIntervals = {};
     
@@ -127,9 +132,7 @@
         }
     
         function fetchRegulationContent(regId) {
-            const wasExpanded = Array.from(
-                document.querySelectorAll(`#regulation_div_${regId} .additional-device`)
-            ).some(el => el.style.display !== "none");
+            const wasExpanded = isArrowToggleActive(regId);
     
             fetch(`/check_regulation?regulation_id=${regId}`)
                 .then(response => {
@@ -139,17 +142,31 @@
                 .then(html => {
                     const wrapper = document.getElementById(`regulation_div_${regId}`);
                     if (wrapper) {
-                        wrapper.innerHTML = html;
-    
+
                         if (wasExpanded) {
-                            document.querySelectorAll(`#regulation_div_${regId} .additional-device`)
-                                .forEach(el => el.style.display = "list-item");
-    
-                            const label = document.querySelector(`#regulation_div_${regId} .toggle-label`);
-                            const icon = document.querySelector(`#regulation_div_${regId} .arrow-icon`);
-                            if (label) label.textContent = "Show less";
-                            if (icon) icon.textContent = "▼";
+                            console.log("Toggle expanded")
+                            // Crea un contenitore temporaneo
+                            const tempDiv = document.createElement('div');
+                            tempDiv.innerHTML = html;
+
+                            const deviceRequirements = tempDiv.querySelector(".device-requirements");
+
+                            if (deviceRequirements) {
+                                const arrowToggle = deviceRequirements.querySelector(".arrow-toggle");
+                                const additionalDevices = deviceRequirements.querySelectorAll(".additional-device");
+                                const toggleLabel = deviceRequirements.querySelector(".toggle-label");
+
+                                if (arrowToggle) arrowToggle.classList.add("active");
+                                additionalDevices.forEach(el => el.style.display = "flex");
+                                if (toggleLabel) toggleLabel.textContent = "Show less";
+                            }
+
+                            // Sovrascrivi l'HTML aggiornato con quello modificato
+                            html = tempDiv.innerHTML;
                         }
+
+                        // Ora puoi inserire il nuovo HTML mantenendo lo stato espanso
+                        wrapper.innerHTML = html;
                     }
                 })
                 .catch(err => {
