@@ -116,6 +116,10 @@
 <script>
     function isArrowToggleActive(reg_id) {
         const arrowToggle = document.querySelector("#regulation_div_" + reg_id + " .arrow-toggle");
+        if (!arrowToggle) {
+            console.warn(`Arrow toggle for regulation ${reg_id} not found`);
+            return false;
+        }
         return arrowToggle.classList.contains('active');
     }
 

@@ -11,7 +11,7 @@ import json
 from weasyprint import HTML
 import io
 
-debug = True
+debug = False
 
 config_file = "/opt/mulini/config.ini"
 config = configparser.ConfigParser()
@@ -48,8 +48,9 @@ def get_device_list():
     dbdevices.connectDB(db_file)
     devices = dbdevices.get_device_list()
     dbdevices.disconnectDB()
-    return render_template('device-table.html',
-                           devices=devices)
+    return json.dumps(devices)
+    #return render_template('device-table.html',
+                           #devices=devices)
     
 # about page
 @app.route('/settings', methods=['GET'])

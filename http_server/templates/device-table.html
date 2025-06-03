@@ -13,9 +13,9 @@
 
         </tr>
 
-
+        <tbody id="device-table-body">
         {% for d in devices %}
-        <tr id="row-{{ d.dev_id }}">
+        <tr id="row-{{ d.dev_id }}" connected="{{ d.connected }}">
             <td>
                 <div style="display: flex; justify-content: center;">
                     <img class="config"
@@ -41,10 +41,10 @@
 
                 </a>
             </td>
-            </td>
-
-            {% endfor %}
+            </td>   
         </tr>
+        {% endfor %}
+        </tbody>
     </table>
 </div>
 <div class="fadeout"></div>
@@ -71,7 +71,10 @@
                     .then(response => response.json())
                     .then(data => {
                         if (data.result === 'success') {
-                            document.getElementById(`row-${devId}`).remove();
+                            row = document.getElementById(`row-${devId}`)
+                            if (row){
+                                row.remove();
+                            }
                             Swal.fire(
                                 'Deleted!',
                                 'Your device has been deleted.',
