@@ -321,10 +321,12 @@ class TestReqHandler():
     
     def handle_get_regulations(self):
         # Get all regulations
-        self.dbr.connectDB(self.db_file)
-        regulations = self.dbr.get_regulations_list()
-        self.dbr.disconnectDB()
-        
+        try:
+            self.dbr.connectDB(self.db_file)
+            regulations = self.dbr.get_regulations_list()
+            self.dbr.disconnectDB()
+        except:
+            return []
         if not regulations:
             return []
         
@@ -337,9 +339,12 @@ class TestReqHandler():
         if regulation_id is None:
             return False, "Regulation not found"
         
-        self.dbr.connectDB(self.db_file)
-        regulation = self.dbr.get_regulation_info(regulation_id)
-        self.dbr.disconnectDB()
+        try:
+            self.dbr.connectDB(self.db_file)
+            regulation = self.dbr.get_regulation_info(regulation_id)
+            self.dbr.disconnectDB()
+        except:
+            return False, "Error connecting to the database"
         
         if regulation is None:
             return False, "Regulation not found"

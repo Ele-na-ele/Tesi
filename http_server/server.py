@@ -45,10 +45,14 @@ def index():
 # function for periodical polling of the device list
 @app.route('/getDeviceList', methods=['GET'])
 def get_device_list():
-    dbdevices.connectDB(db_file)
-    devices = dbdevices.get_device_list()
-    dbdevices.disconnectDB()
-    return json.dumps(devices)
+    try:
+        dbdevices.connectDB(db_file)
+        devices = dbdevices.get_device_list()
+        dbdevices.disconnectDB()
+    except:
+        return {"error": "Server Internal Error"}, 500
+    
+    return json.dumps(devices), 200
     #return render_template('device-table.html',
                            #devices=devices)
     
