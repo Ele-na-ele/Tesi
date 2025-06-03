@@ -120,6 +120,7 @@ table.scroll p {
     display: flex;
     justify-content: center;
     word-break: break-word;
+    min-width: 1000px;
     /* Testo va a capo */
 }
 
@@ -188,6 +189,9 @@ table.scroll p {
         width: 100%
     }
 
+    .table {
+        min-width: none;
+    }
 
 }
 
@@ -202,5 +206,9 @@ table.scroll p {
     .icon {
         width: 3rem;
         height: 3rem;
+    }
+
+    .table {
+        min-width: none;
     }
 }
