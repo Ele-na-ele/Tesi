@@ -190,7 +190,7 @@ table.scroll p {
     }
 
     .table {
-        min-width: none;
+        min-width: 100%;
     }
 
 }
@@ -209,6 +209,12 @@ table.scroll p {
     }
 
     .table {
-        min-width: none;
+        min-width: 100%;
+    }
+}
+
+@media (max-width: 250px) {
+    .table {
+        min-width: 255px;
     }
 }
