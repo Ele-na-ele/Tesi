@@ -6,7 +6,9 @@ from multiprocessing.pool import ThreadPool
 
 from mulini_tests import local_connectivity_test
 from mulini_tests import unused_ports_test
+from mulini_tests import tls_intercept_test
 from mulini_tests import sample_test
+
 
 
 # THIS FUNCTIONM TAKES THE TEST INFO AND EXECUTES EVERYTHING: first you should set the status to running
@@ -30,7 +32,8 @@ def exec_test(test_row,db_file):
         local_connectivity_test.exec(test_row)
     elif test_type == "unused_ports":
         unused_ports_test.exec(test_row)
-    
+    elif test_type == "tls_interception":
+        tls_intercept_test.exec(test_row)
     else:
         sample_test.exec(test_row)
     

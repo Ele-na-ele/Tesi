@@ -237,6 +237,9 @@ def get_test_parameters(test_info):
         step_number = test_info["step_number"]
         instance_id = test_info["instance_id"]
         status = test_info["status"]
+        dbt.update_test_info(instance_id=instance_id, status="running",start_time=str(datetime.datetime.now()))
+
+
 
         next_step_number = step_number + 1
         next_input_data = {}
@@ -260,7 +263,7 @@ def get_test_parameters(test_info):
 
     except Exception as e:
         dbt.update_test_info(instance_id=instance_id, status="failed", step_number=next_step_number-1,
-                         input_data="", output_data="",end_time=str(datetime.datetime.now().replace(microsecond=0)))
+                         input_data={}, output_data={},end_time=str(datetime.datetime.now().replace(microsecond=0)))
         dbt.disconnectDB()
         print("Generic error in Step 0 of Unused_Ports Test:")
         traceback.print_exc()
@@ -279,6 +282,7 @@ def port_scanning(test_info):
         step_number = test_info["step_number"]
         instance_id = test_info["instance_id"]
         status = test_info["status"]
+        dbt.update_test_info(instance_id=instance_id, status="running")
 
         next_step_number = step_number
         next_input_data = {}
@@ -368,6 +372,7 @@ def traffic_capture(test_info):
         step_number = test_info["step_number"]
         instance_id = test_info["instance_id"]
         status = test_info["status"]
+        dbt.update_test_info(instance_id=instance_id, status="running")
 
         next_step_number = step_number
         next_input_data = {}
@@ -479,6 +484,7 @@ def analyze_ports(test_info):
         instance_id = test_info["instance_id"]
         status = test_info["status"]
         input_data = json.loads(test_info["input_data"])
+        dbt.update_test_info(instance_id=instance_id, status="running")
 
         next_step_number = step_number
         next_input_data = {}

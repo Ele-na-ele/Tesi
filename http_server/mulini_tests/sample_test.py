@@ -38,6 +38,9 @@ def step0(test_info):
         instance_id = test_info["instance_id"]
         status = test_info["status"]
 
+        dbt.update_test_info(instance_id=instance_id, status="running",start_time=str(datetime.datetime.now()))
+
+
         next_step_number = step_number+1
         next_input_data = {}
         next_output_data = {}
@@ -72,6 +75,7 @@ def step1(test_info):
         step_number = test_info["step_number"]
         instance_id = test_info["instance_id"]
         status = test_info["status"]
+        dbt.update_test_info(instance_id=instance_id, status="running")
 
         next_step_number = step_number+1
         next_input_data = {}
@@ -106,6 +110,8 @@ def step2(test_info):
         step_number = test_info["step_number"]
         instance_id = test_info["instance_id"]
         status = test_info["status"]
+        dbt.update_test_info(instance_id=instance_id, status="running")
+
 
         next_step_number = step_number
         next_input_data = {}

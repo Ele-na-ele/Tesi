@@ -178,6 +178,10 @@ def check_smartphone_connectivity(test_info):
         
         step_number = test_info["step_number"]
         instance_id = test_info["instance_id"]
+        dbt.update_test_info(instance_id=instance_id, status="running",start_time=str(datetime.datetime.now()))
+
+
+
         status = test_info["status"]
         
         next_step_number = step_number + 1
@@ -220,9 +224,13 @@ def start_capture(test_info):
     try:
         dbt = DBTests()
         dbt.connectDB(db_file)
+        
         step_number = test_info["step_number"]
         instance_id = test_info["instance_id"]
         status = test_info["status"]
+
+        dbt.update_test_info(instance_id=instance_id, status="running")
+
 
         next_step_number = step_number
         next_status = status
@@ -302,6 +310,7 @@ def stop_and_analyze(test_info):
         step_number = test_info["step_number"]
         instance_id = test_info["instance_id"]
         status = test_info["status"]
+        dbt.update_test_info(instance_id=instance_id, status="running")
 
         next_step_number = step_number
         next_status = status
