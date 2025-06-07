@@ -112,3 +112,13 @@ caption {
 .table.scroll tr {
     min-height: 5rem;
 }
+
+@media (max-width: 768px) {
+
+    .table.scroll td:nth-child(2),
+    .table.scroll th:nth-child(2) {
+        display: none;
+    }
+
+
+}

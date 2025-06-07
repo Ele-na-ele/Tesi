@@ -7,6 +7,14 @@
   --caption-background-color: rgb(204, 204, 204);
 }
 
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+
+
 /* Device Tables */
 * {
   padding: 0px;

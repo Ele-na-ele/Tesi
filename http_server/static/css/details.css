@@ -7,6 +7,30 @@
     /* Spazio tra immagine e testo */
     font-size: 1.2rem;
     /* Dimensione base del testo */
+    flex-wrap: wrap;
+
+}
+
+.device-name {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.noRunCard {
+    background-color: rgb(220, 220, 220, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: row;
+    width: 80%;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+    margin-bottom: 1rem;
+    border-radius: 8px 8px 8px 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+    border-color: black;
+
 
 }
 
@@ -32,9 +56,9 @@
 }
 
 .icon_details {
-    width: 10rem;
+    width: 7rem;
     /* 3 volte la dimensione del testo */
-    height: 10rem;
+    height: 7rem;
     /* Mantieni quadrato (o usa 'auto' per proporzioni originali) */
     object-fit: contain;
     /* Adatta l'immagine mantenendo proporzioni */
@@ -74,7 +98,7 @@
 .device_info .btn {
     position: relative;
     display: flex;
-    margin-left: 180px;
+    margin-left: 10rem;
     margin-top: 0px;
 }
 
@@ -143,4 +167,35 @@ td[width="5%"] .btn {
     height: 1.5rem;
     /* Dimensione dell'icona */
 
+}
+
+@media (max-width: 1000px) {
+    .device_info .btn {
+        margin-left: 0;
+
+    }
+}
+
+
+@media (max-width: 800px) {
+
+    .centered {
+        width: 100%;
+    }
+
+    .icon_details {
+        width: 4rem;
+        height: 4rem;
+        padding-left: 0px;
+    }
+
+    .noRunCard {
+        font-size: 1rem;
+        margin-top: 1rem;
+    }
+
+    .device_info .btn {
+        margin-left: 0;
+
+    }
 }
