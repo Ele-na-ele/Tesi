@@ -33,8 +33,9 @@
                 {% include 'instanced_test.html' %}
             </div>
 
-            <script src="/static/js/poll.js"></script>
-
+            {% if not disable_polling %}        
+                <script src="/static/js/poll.js"></script>
+            {% endif %}
 
 
             {% endif %}

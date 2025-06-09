@@ -98,6 +98,7 @@ def test_debug():
         step_number = 1
     test_type = req_data.get('test_type', "local_connectivity")
     status = req_data.get('status', "waiting")
+    device_id = 3
     
     active_test = {"instance_id":0,
                    "status":status,
@@ -108,8 +109,16 @@ def test_debug():
                    "debug":"true",
                    "test_type_id":test_type
                    }
-    complete_tests = []
-    return render_template('test_details.html',active_test = active_test, complete_tests=complete_tests)
+
+    
+    success, message = test_req_handler.handle_manage_test_request(device_id,test_type)    
+    
+    if not success:
+        return {"error": message}, 400
+    
+    complete_tests = message["complete_tests"]
+    
+    return render_template('test_details.html',active_test = active_test, complete_tests=complete_tests,disable_polling=True)
 
 
 
