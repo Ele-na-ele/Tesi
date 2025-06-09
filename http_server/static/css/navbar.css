@@ -2,8 +2,8 @@
     position: relative;
     width: 100%;
     height: 130px;
-    margin: auto;
     max-width: 1000px;
+    margin: auto;
 }
 
 .title h1,
@@ -96,9 +96,7 @@
 @media (max-width: 768px) {
     .navbar {
         width: 100%;
-        /* occupa tutta la larghezza */
 
-        margin: 0;
         position: fixed;
         /* se vuoi che sia sempre visibile */
         top: 0;

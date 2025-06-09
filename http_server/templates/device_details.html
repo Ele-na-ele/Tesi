@@ -9,7 +9,7 @@
 
         <div class="modal-content">
             <div class="outline">
-                <h2><strong>Name:</strong> {{ dev_info.name }}</h2>
+                <div class="device-name">Name: <strong>{{ dev_info.name }}</strong> </div>
 
 
                 <div class="device_info">
@@ -65,8 +65,10 @@
 
                 {% else %}
                 <div class="noRunTResponse">
-                    <img class="icon_noRunningTests" src="static/svg/noRunningTests.svg" />
-                    <span>No running tests at the moment.</span>
+                    <div class="noRunCard">
+                        <img class="icon_noRunningTests" src="static/svg/noRunningTests.svg" />
+                        <span>No running tests at the moment.</span>
+                    </div>
                 </div>
                 {% endif %}
 
