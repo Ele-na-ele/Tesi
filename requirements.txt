@@ -4,3 +4,4 @@ pyshark
 scapy
 psutil
 weasyprint
+hydra

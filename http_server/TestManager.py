@@ -7,6 +7,7 @@ from multiprocessing.pool import ThreadPool
 from mulini_tests import local_connectivity_test
 from mulini_tests import unused_ports_test
 from mulini_tests import tls_intercept_test
+from mulini_tests import dictionary_attacks_test
 from mulini_tests import sample_test
 
 
@@ -34,6 +35,8 @@ def exec_test(test_row,db_file):
         unused_ports_test.exec(test_row)
     elif test_type == "tls_interception":
         tls_intercept_test.exec(test_row)
+    elif test_type == "dictionary_attack":
+        dictionary_attacks_test.exec(test_row)
     else:
         sample_test.exec(test_row)
     
