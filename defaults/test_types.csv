@@ -2,8 +2,8 @@ test_type_id,type_name,num_steps,description
 local_connectivity,Local Connectivity,3,Check if device works with local Connectivity or only using the cloud
 unused_ports,Unused ports,4,Check used ports and open ports
 encrypted_traffic,Encrypted Traffic,3,Check if the device is using encrypted traffic or not
-dictionary_attack,Dictionary Attack,3,Check if the device is vulnerable to dictionary attacks
-tls_interception,TLS Interception,3,Check if the device is vulnerable to TLS interception
+dictionary_attack,Dictionary Attack,4,Check if the device is vulnerable to dictionary attacks
+tls_interception,TLS Interception,2,Check if the device is vulnerable to TLS interception
 dos_attack,DOS Attack,3,"Check if the device is vulnerable to DOS (TCP, Wi-Fi)"
 replay_attack,Replay Attack,3,Check if the device is vulnerable to replay attacks
 recovery_test,Reliability Test,3,Check if the device is reliable after disconnections

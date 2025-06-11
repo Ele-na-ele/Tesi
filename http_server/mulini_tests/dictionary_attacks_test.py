@@ -85,10 +85,10 @@ def port_scanning(test_info):
         dbd.disconnectDB()
 
         device_ip = dev_info['ip']
-        device_ip = "127.0.0.1" #per prova
+        #device_ip = "127.0.0.1" #per prova
 
         # Nmap command: scan all TCP ports with progress stats every 10 seconds
-        command = ["sudo", "nmap", "-sS", "-p 0-1000", "-sV", "--stats-every", "10s", device_ip] #-p-
+        command = ["sudo", "nmap", "-sS", "-p-", "-sV", "--stats-every", "10s", device_ip] #-p- #"-p 0-1000"
         print(command)
 
         #command=["ls"]
@@ -130,7 +130,6 @@ def port_scanning(test_info):
 
 
         next_input_data["services"]=services 
-        print(f"SONO IN NMAP {services}")
         next_input_data["services_compliance"]=services_compliance
         next_step_number = next_step_number + 1
         next_output_data = {"return_code": "success", "step_number": next_step_number, "step_results": {},
@@ -170,7 +169,6 @@ def credential_bruteforce(test_info,service_name):
     """
     Receives user input and starts port scanning
     """
-    print(f"SONO QUI: {service_name}")
     try:
         dbt = DBTests()
         dbt.connectDB(db_file)
@@ -190,7 +188,6 @@ def credential_bruteforce(test_info,service_name):
         next_input_data=input_data
         services=next_input_data["services"]
         services_compliance=next_input_data["services_compliance"]
-        print(f"SONO QUIIIII {service_name} and {services}")
         port_list = services[service_name]
 
         # get the device interface and ip address
@@ -201,7 +198,7 @@ def credential_bruteforce(test_info,service_name):
         dbd.disconnectDB()
 
         device_ip = dev_info['ip']
-        device_ip = "127.0.0.1" #per prova
+        #device_ip = "127.0.0.1" #per prova
         
         userlist="http_server/mulini_tests/username_list.txt" #TODO
         passlist="http_server/mulini_tests/password_list.txt" #TODO
@@ -264,7 +261,7 @@ def credential_bruteforce(test_info,service_name):
                     })
 
             except Exception as e:
-                print("[!] Errore durante l'esecuzione di Hydra:")
+                print("[!] Error during the execution of Hydra:")
                 traceback.print_exc()
 
         print(f"Step {next_step_number} ... con {services_compliance}")

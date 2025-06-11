@@ -1,0 +1,27 @@
+{% set message = '' %}
+{% if active_test.step_number == 0 %}
+    {% set eta = active_test.output_data.get("eta", "") %}
+    {% set message = "<p>We are scanning the ports of your device.</p><br>" %}
+    {% if eta %}
+        {% set message = message + "<p>Remaining time (TCP scanning): " ~ eta ~ " seconds</p><br>" %}
+    {% else %}
+        {% set message = message + "<p>Remaining time (TCP scanning): Unknown</p><br>" %}
+    {% endif %}
+{% elif active_test.step_number == 1 %}
+    {% set message = "We are looking for weak credentials. Please wait." %}
+{% elif active_test.step_number == 2 %}
+    {% set message = "We are looking for weak credentials. Please wait." %}
+{% elif active_test.step_number == 3 %}
+    {% set message = "We are looking for weak credentials. Please wait." %}
+{% elif active_test.step_number == 4 %}
+    {% set message = "I am processing the results. Please wait" %}
+{% else %}
+    {% set message = "The device is currently processing the request." %}
+{% endif %}
+
+{% if active_test.status == 'waiting' %}
+    {% set interactive = true %}
+    {% include 'tests/utils/waiting_user_action.html' %}
+{% else %}
+    {% include 'tests/utils/showing_user_message.html' %}
+{% endif %}

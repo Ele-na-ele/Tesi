@@ -1,0 +1,7 @@
+{% if result == "compliant" %}
+    {{ "The device correctly authenticate the servers it connect to." }}
+{% elif result == "not_compliant" %}
+    {{ "The device can connect to untrusted servers." }}
+{% else %}
+    {{ "Generic Error" }}
+{% endif %}

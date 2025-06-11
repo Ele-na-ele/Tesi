@@ -43,4 +43,3 @@ admin:superpass
 admin:qP9Yh1ELd9
 admin:qwerty
 admin:password123
-sara:sara

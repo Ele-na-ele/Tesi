@@ -1,0 +1,7 @@
+{% if result == "compliant" %}
+    {{ "The device is does not present any weak credentials." }}
+{% elif result == "not_compliant" %}
+    {{ "The device can be accessed through weak credentials." }}
+{% else %}
+    {{ "Generic Error" }}
+{% endif %}

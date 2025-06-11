@@ -1,0 +1,9 @@
+{% if active_test.step_number == 0 %}
+<div class="details">Issues with Step 0</div>
+{% if active_test.step_number == 1 %}
+<div class="details">Issues with Step 1</div>
+{% elif active_test.step_number == 2 %}
+<div class="details">Issues with Step 2</div>
+{% else %}
+<div class="details">An unexpected error occurred during <strong>step {{ completed.step_number }}</strong>.</div>
+{% endif %}

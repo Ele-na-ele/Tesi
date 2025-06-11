@@ -1,0 +1,18 @@
+
+{% set message = '' %}
+{% if active_test.step_number == 0 %}
+    {% set message = "We are resetting the connection on your device. Your device may not respond during this process." %}
+{% elif active_test.step_number == 1 %}
+    {% set message = "We are checking the authentication measures of your device." %}
+{% elif active_test.step_number == 2 %}
+    {% set message = "We are processing the results. Please wait" %}
+{% else %}
+    {% set message = "The device is currently processing the request." %}
+{% endif %}
+
+{% if active_test.status == 'waiting' %}
+    {% set interactive = true %}
+    {% include 'tests/utils/waiting_user_action.html' %}
+{% else %}
+    {% include 'tests/utils/showing_user_message.html' %}
+{% endif %}
