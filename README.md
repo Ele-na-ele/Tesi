@@ -53,4 +53,23 @@ sudo aa-complain /usr/sbin/dhcpd
 
 ---
 
-Refer to the project documentation for further details or troubleshooting.
+###  3. Configure CertifIoT Files
+
+#### 3.1 Create Configuration Directory
+
+```bash
+sudo mkdir -p /opt/mulini
+```
+
+#### 3.2 Copy Configuration Files
+
+```bash
+sudo cp config.ini on-connect.py /opt/mulini/
+sudo chmod +x /opt/mulini/on-connect.py
+```
+
+#### 3.3 Edit `config.ini`
+
+Open `config.ini` and modify paths, database settings, logging levels, or other project-specific parameters as needed.
+
+
