@@ -9,17 +9,14 @@ from DBDevices import DBDevices
 from DBTests import DBTests
 import datetime
 import os
-
-
+import sys
 
 config_file = "/opt/mulini/config.ini"
 config = configparser.ConfigParser()
 config.read(config_file)
 db_file = config["DB"]["DBFile"]
 data_dir = config["DATA"]["DataDirectory"]
-
-
-
+auxiliary_dir = config["TESTS"]["AuxiliaryTestsFolder"]
 
 
 
@@ -76,7 +73,7 @@ def startTCPReset(test_info):
 
 
         next_output_data = {}
-        command=f"sudo python3 {data_dir}/../http_server/mulini_tests/Auxiliary_Scripts/TCPreset.py {device_mac} {device_interface} {reset_time}"
+        command=f"sudo {sys.executable} {auxiliary_dir}/TCPreset.py {device_mac} {device_interface} {reset_time}"
         subprocess.run(command, shell=True, check=True)
         command=f"sudo iptables -t nat -I PREROUTING 1 -m mac --mac-source {device_mac} -i {device_interface} -p tcp -m tcp -j REDIRECT --to-ports 8080"
         subprocess.run(command, shell=True, check=True)

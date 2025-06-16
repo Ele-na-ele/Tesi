@@ -119,11 +119,7 @@ def log_packet(p):
     return p.show()
 
 
-
-
-
-if __name__ == "__main__":
-
+def run_tcp_reset():
     t = sniff(
         iface=iface,
         count=0,
@@ -131,5 +127,8 @@ if __name__ == "__main__":
         lfilter=is_packet_tcp_client_to_server(device_mac),
         timeout=reset_time,
         )
+    
 
+if __name__ == "__main__":
+    run_tcp_reset()
 
