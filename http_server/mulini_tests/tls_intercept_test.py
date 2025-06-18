@@ -115,10 +115,11 @@ def startMITMProxy(test_info):
 
         #log file mitmdump
         log_mitmdump = f"{data_dir}/log_test_{test_type}_{dev_id}_{instance_id}.txt"
-        mitdump_path=  f"{data_dir}/../http_server/mulini_tests/Auxiliary_Scripts/mitmdump"
+        mitdump_path=  f"{auxiliary_dir}/mitmdump"
 
         process = subprocess.Popen(
             [
+                "bash",
                 mitdump_path,
                 "--mode", "transparent",
                 "--tcp-hosts=.*",
