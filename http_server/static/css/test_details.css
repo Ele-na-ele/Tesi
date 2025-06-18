@@ -6,9 +6,9 @@
 
 .tname {
 
-    margin-left: 2rem;
+
     margin-bottom: 0.5rem;
-    margin-top: 2rem;
+
     font-family: inherit;
     font-size: 1.5rem;
     font-weight: bold;
@@ -37,7 +37,7 @@
 }
 
 .description {
-    margin-left: 2rem;
+
     font-size: 1rem;
     margin-bottom: 1rem;
 }
@@ -106,8 +106,6 @@
     margin: 0 auto;
     text-align: center;
 }
-
-
 
 .table-image .config {
     width: 2rem;
@@ -227,6 +225,10 @@
     position: relative;
     border: 1px solid #ddd;
 
+}
+
+table th:first-child {
+    text-align: center;
 }
 
 .sticky-caption {

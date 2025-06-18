@@ -214,8 +214,10 @@ table.scroll p {
     }
 
     .table {
-        min-width: 100%;
+        min-width: 120%;
+        margin-left: -2rem;
     }
+}
 }
 
 @media (max-width: 250px) {

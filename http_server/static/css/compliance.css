@@ -9,13 +9,6 @@
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
 }
 
-.outline {
-    width: 100%;
-    max-width: 800px;
-    min-width: 800px;
-}
-
-
 .switch {
     position: absolute;
     left: 0;

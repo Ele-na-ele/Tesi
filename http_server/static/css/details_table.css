@@ -120,5 +120,16 @@ caption {
         display: none;
     }
 
+    .outline {
+        padding: 1rem !important;
+        margin-left: 1rem !important;
+        margin-right: 1rem !important;
+    }
 
+
+}
+
+.table.scroll td:first-child {
+    text-align: center;
+    /* Allineamento al centro per la prima colonna */
 }
