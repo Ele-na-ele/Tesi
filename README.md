@@ -14,7 +14,7 @@ Follow these steps to set up the project:
 
 ```sh
 sudo apt update
-sudo apt install hostapd isc-dhcp-server sqlite3 python3-pip tshark
+sudo apt install hostapd isc-dhcp-server sqlite3 python3-pip tshark hydra iw
 pip3 install -r requirements.txt
 ```
 
