@@ -7,11 +7,12 @@ Follow these steps to set up the project:
 - **hostapd** (for access point functionality)
 - **isc-dhcp-server** (DHCP server)
 - **sqlite3**
+- **tshark**
 - **Python 3 requirements** (see [`requirements.txt`](requirements.txt) if available)
 
 ```sh
 sudo apt update
-sudo apt install hostapd isc-dhcp-server sqlite3 python3-pip
+sudo apt install hostapd isc-dhcp-server sqlite3 python3-pip tshark
 pip3 install -r requirements.txt
 ```
 
