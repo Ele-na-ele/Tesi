@@ -4,5 +4,4 @@ pyshark
 scapy
 psutil
 weasyprint
-hydra
 ifaddr

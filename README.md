@@ -8,6 +8,7 @@ Follow these steps to set up the project:
 - **isc-dhcp-server** (DHCP server)
 - **sqlite3**
 - **tshark**
+- **hydra** (for dictionary-based tests)
 - **Python 3 requirements** (see [`requirements.txt`](requirements.txt) if available)
 
 ```sh

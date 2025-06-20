@@ -222,6 +222,7 @@ def start_capture(test_info):
     """
     print("Step 1 of Local Connectivity: Started")
     try:
+        # connect to the database
         dbt = DBTests()
         dbt.connectDB(db_file)
         
@@ -229,6 +230,7 @@ def start_capture(test_info):
         instance_id = test_info["instance_id"]
         status = test_info["status"]
 
+        # update the test status in the database
         dbt.update_test_info(instance_id=instance_id, status="running")
 
 
