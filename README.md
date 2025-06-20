@@ -8,7 +8,8 @@ Follow these steps to set up the project:
 - **isc-dhcp-server** (DHCP server)
 - **sqlite3**
 - **tshark**
-- **hydra** (for dictionary-based tests)
+- **hydra** [OPTIONAL] (for dictionary-based tests)
+- **iw** (for wireless interfaces control)
 - **Python 3 requirements** (see [`requirements.txt`](requirements.txt) if available)
 
 ```sh
@@ -25,10 +26,10 @@ For each network, add the following lines inside the `subnet` block in `/etc/dhc
 
 ```dhcpd
 on commit {
-    set clip = binary-to-ascii(10, 8, ".", leased-address);
-    set clhw = binary-to-ascii(16, 8, ":", substring(hardware, 1, 6));
-    set dhcp_name = pick-first-value(option host-name, "unknown");
-    execute("/opt/mulini/on-connect.py",clhw,clip,dhcp_name);
+    set dev_ip = binary-to-ascii(10, 8, ".", leased-address);
+    set dev_mac = binary-to-ascii(16, 8, ":", substring(hardware, 1, 6));
+    set dev_dhcp_name = pick-first-value(option host-name, "unknown");
+    execute("/opt/mulini/on-connect.py",dev_mac,dev_ip,dev_dhcp_name);
 }
 ```
 
