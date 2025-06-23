@@ -1,57 +1,96 @@
 <link type="text/css" href="/static/css/details.css" rel="stylesheet" />
 <link type="text/css" href="/static/css/style.css" rel="stylesheet" />
 
+
+
 <link type="text/css" href="/static/css/compliance.css" rel="stylesheet" />
 {% include 'navbar.html' %}
 <div class="background">
     <div class="centered">
-        <div class="home-title">Regulations and Standards</div>
+        <div class="home-title">Your regulations</div>
 
         <div class="modal-content">
             <div class="outline">
 
-
-                {% for r in regulations %}
                 <div class="sezione-switch">
-                    <div class="riga-superiore">
-                        <label class="switch">
-                            <input id="toggle_{{ r.regulation_id }}" type="checkbox" {% if r.enabled %} {{ "checked" }} {% endif %}
-                                onchange="handleRegulationToggle({{ r.regulation_id }}, this.checked)">
-                            <span class="slider"></span>
-                        </label>
-                        <div class="nome-sezione"> {{ r.full_name }}{% if r.full_name != r.name%} {{"("+r.name+")" }}{%
-                            endif %}
+                    <div class="upload-regulation">
+                        <div class="upload">
+                            <div class="btn" onclick="openUploadSection()"> + </div>
+                            Upload your regulations
                         </div>
-                    </div>
+                        <div class="input">
+                            <div id="uploadSection" style="display:none;">
+                                <!-- form di upload -->
+                                <form action="/upload" method="post" enctype="multipart/form-data">
+                                    <input type="file" name="file" accept="application/pdf">
+                                    <button title="Upload" type="submit" class="upload-btn" title="Upload">
+                                        <img class="config" src="/static/svg/upload.svg" alt="Upload">
+                                    </button>
 
-                    <div class="elenco">
-                        <div class="summary">
-                            <p>{{ r.description }}</p>
-                        </div>
-                        <br>
-
-                    <div id="regulation_div_{{ r.regulation_id }}" class="{% if not r.enabled %} {{ "
-                        hidden-content" }} {% endif %}">
-                        {% include 'regulation_device.html' %}
-                    </div>
-
-                    </div>
-                    <br>
-                    <div class="regulation-details">
-                        <div class="toggle-container">
-                            <div class="toggle-header">
-                                <div class="arrow down"></div>
-                                <span>More details on the regulation</span>
+                                    </style>
+                                </form>
                             </div>
-                            <div class="hidden-content">
-                                {{ r.full_description }}
-                                <br> <a href="{{ r.url }}" target="_blank">More about the regulation here</a>
+                            <!-- Loading screen -->
+
+                            <div class="loadingScreen" id="loadingScreen">
+                                <div class="spinner">
+                                    <div class="dot1"></div>
+                                    <div class="dot2"></div>
+                                    <div class="dot3"></div>
+                                </div>
+                                <div class="loading-text">
+                                    Analyzing your regulation...
+                                </div>
                             </div>
+
+                            <script>
+                                const uploadForm = document.querySelector('form[action="/upload"]');
+                                const uploadSection = document.getElementById('uploadSection');
+                                const loadingScreen = document.getElementById('loadingScreen');
+                                if (uploadForm) {
+                                    uploadForm.addEventListener('submit', function () {
+                                        uploadSection.style.display = 'none';
+                                        loadingScreen.style.display = 'flex';
+                                    });
+                                }
+                            </script>
+                            <script>
+                                // Show loading screen on form submit
+                                document.querySelector('form[action="/upload"]').addEventListener('submit', function () {
+                                    document.getElementById('loadingScreen').style.display = 'flex';
+                                });
+                            </script>
+
                         </div>
+
+                        <script>
+                            function openUploadSection() {
+                                var uploadSection = document.getElementById("uploadSection");
+                                if (uploadSection.style.display === "none") {
+                                    uploadSection.style.display = "block";
+                                } else {
+                                    uploadSection.style.display = "none";
+                                }
+                            }
+                        </script>
                     </div>
+
                 </div>
-                {% endfor %}
+                {%set regulations = custom_regulations%}
+                {% set custom = true %}
+                {% include 'regulations-template.html' %}
 
+
+            </div>
+
+        </div>
+        <div class="home-title" style="margin-left: 7rem; margin-top:-6rem;">Default reguletions</div>
+        <div class="modal-content">
+            <div class="outline">
+
+                {%set regulations = default_regulations%}
+                {% set custom = false %}
+                {% include 'regulations-template.html' %}
                 <script>
                     const toggleContainers = document.querySelectorAll('.toggle-container');
 
@@ -113,105 +152,105 @@
                     }
                 </script>
 
-<script>
-    function isArrowToggleActive(reg_id) {
-        const arrowToggle = document.querySelector("#regulation_div_" + reg_id + " .arrow-toggle");
-        if (!arrowToggle) {
-            console.warn(`Arrow toggle for regulation ${reg_id} not found`);
-            return false;
-        }
-        return arrowToggle.classList.contains('active');
-    }
+                <script>
+                    function isArrowToggleActive(reg_id) {
+                        const arrowToggle = document.querySelector("#regulation_div_" + reg_id + " .arrow-toggle");
+                        if (!arrowToggle) {
+                            console.warn(`Arrow toggle for regulation ${reg_id} not found`);
+                            return false;
+                        }
+                        return arrowToggle.classList.contains('active');
+                    }
 
-    document.addEventListener("DOMContentLoaded", function () {
-        const pollingIntervals = {};
-    
-        function isVisibleByToggle(divId) {
-            const toggle = document.getElementById(`toggle_${divId}`);
-            if (!toggle) {
-                console.warn(`Toggle toggle_${divId} non trovato`);
-                return false;
-            }
-            return toggle.checked;
-        }
-    
-        function fetchRegulationContent(regId) {
-            const wasExpanded = isArrowToggleActive(regId);
-    
-            fetch(`/check_regulation?regulation_id=${regId}`)
-                .then(response => {
-                    if (response.status === 200) return response.text();
-                    else throw new Error(`Errore ${response.status} dal server`);
-                })
-                .then(html => {
-                    const wrapper = document.getElementById(`regulation_div_${regId}`);
-                    if (wrapper) {
+                    document.addEventListener("DOMContentLoaded", function () {
+                        const pollingIntervals = {};
 
-                        if (wasExpanded) {
-                            console.log("Toggle expanded")
-                            // Crea un contenitore temporaneo
-                            const tempDiv = document.createElement('div');
-                            tempDiv.innerHTML = html;
-
-                            const deviceRequirements = tempDiv.querySelector(".device-requirements");
-
-                            if (deviceRequirements) {
-                                const arrowToggle = deviceRequirements.querySelector(".arrow-toggle");
-                                const additionalDevices = deviceRequirements.querySelectorAll(".additional-device");
-                                const toggleLabel = deviceRequirements.querySelector(".toggle-label");
-
-                                if (arrowToggle) arrowToggle.classList.add("active");
-                                additionalDevices.forEach(el => el.style.display = "flex");
-                                if (toggleLabel) toggleLabel.textContent = "Show less";
+                        function isVisibleByToggle(divId) {
+                            const toggle = document.getElementById(`toggle_${divId}`);
+                            if (!toggle) {
+                                console.warn(`Toggle toggle_${divId} non trovato`);
+                                return false;
                             }
-
-                            // Sovrascrivi l'HTML aggiornato con quello modificato
-                            html = tempDiv.innerHTML;
+                            return toggle.checked;
                         }
 
-                        // Ora puoi inserire il nuovo HTML mantenendo lo stato espanso
-                        wrapper.innerHTML = html;
-                    }
-                })
-                .catch(err => {
-                    console.error("Polling error:", err);
-                });
-        }
-    
-        function managePolling() {
-            document.querySelectorAll("[id^='regulation_div_']").forEach(div => {
-                const idParts = div.id.split("_");
-                const divId = idParts[idParts.length - 1];
-    
-                const toggleExists = document.getElementById(`toggle_${divId}`);
-                if (!toggleExists) {
-                    console.warn(`Nessun toggle per regulation ${divId}`);
-                    return;
-                }
-    
-                if (isVisibleByToggle(divId)) {
-                    if (!pollingIntervals[divId]) {
-                        console.log(`Inizio polling per regulation ${divId}`);
-                        pollingIntervals[divId] = setInterval(() => {
-                            fetchRegulationContent(divId);
-                        }, 5000);
-                    }
-                    div.classList.remove("hidden-content");
-                } else {
-                    if (pollingIntervals[divId]) {
-                        console.log(`Stop polling per regulation ${divId}`);
-                        clearInterval(pollingIntervals[divId]);
-                        delete pollingIntervals[divId];
-                    }
-                    div.classList.add("hidden-content");
-                }
-            });
-        }
-    
-        setInterval(managePolling, 2000);
-        managePolling();
-    });
-    </script>
+                        function fetchRegulationContent(regId) {
+                            const wasExpanded = isArrowToggleActive(regId);
+
+                            fetch(`/check_regulation?regulation_id=${regId}`)
+                                .then(response => {
+                                    if (response.status === 200) return response.text();
+                                    else throw new Error(`Errore ${response.status} dal server`);
+                                })
+                                .then(html => {
+                                    const wrapper = document.getElementById(`regulation_div_${regId}`);
+                                    if (wrapper) {
+
+                                        if (wasExpanded) {
+                                            console.log("Toggle expanded")
+                                            // Crea un contenitore temporaneo
+                                            const tempDiv = document.createElement('div');
+                                            tempDiv.innerHTML = html;
+
+                                            const deviceRequirements = tempDiv.querySelector(".device-requirements");
+
+                                            if (deviceRequirements) {
+                                                const arrowToggle = deviceRequirements.querySelector(".arrow-toggle");
+                                                const additionalDevices = deviceRequirements.querySelectorAll(".additional-device");
+                                                const toggleLabel = deviceRequirements.querySelector(".toggle-label");
+
+                                                if (arrowToggle) arrowToggle.classList.add("active");
+                                                additionalDevices.forEach(el => el.style.display = "flex");
+                                                if (toggleLabel) toggleLabel.textContent = "Show less";
+                                            }
+
+                                            // Sovrascrivi l'HTML aggiornato con quello modificato
+                                            html = tempDiv.innerHTML;
+                                        }
+
+                                        // Ora puoi inserire il nuovo HTML mantenendo lo stato espanso
+                                        wrapper.innerHTML = html;
+                                    }
+                                })
+                                .catch(err => {
+                                    console.error("Polling error:", err);
+                                });
+                        }
+
+                        function managePolling() {
+                            document.querySelectorAll("[id^='regulation_div_']").forEach(div => {
+                                const idParts = div.id.split("_");
+                                const divId = idParts[idParts.length - 1];
+
+                                const toggleExists = document.getElementById(`toggle_${divId}`);
+                                if (!toggleExists) {
+                                    console.warn(`Nessun toggle per regulation ${divId}`);
+                                    return;
+                                }
+
+                                if (isVisibleByToggle(divId)) {
+                                    if (!pollingIntervals[divId]) {
+                                        console.log(`Inizio polling per regulation ${divId}`);
+                                        pollingIntervals[divId] = setInterval(() => {
+                                            fetchRegulationContent(divId);
+                                        }, 5000);
+                                    }
+                                    div.classList.remove("hidden-content");
+                                } else {
+                                    if (pollingIntervals[divId]) {
+                                        console.log(`Stop polling per regulation ${divId}`);
+                                        clearInterval(pollingIntervals[divId]);
+                                        delete pollingIntervals[divId];
+                                    }
+                                    div.classList.add("hidden-content");
+                                }
+                            });
+                        }
+
+                        setInterval(managePolling, 2000);
+                        managePolling();
+                    });
+                </script>
 
             </div>
         </div>

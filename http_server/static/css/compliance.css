@@ -405,3 +405,129 @@ li .btn {
     }
 
 }
+
+.btn {
+    display: inline-block;
+    /* Imposta il display a inline-block */
+    background-color: var(--accent-color);
+    border-radius: 4px;
+    border: none;
+    color: white;
+    padding: 0.2rem 1rem !important;
+    text-align: center;
+    text-decoration: none;
+    font-size: 1rem;
+    cursor: pointer;
+    white-space: nowrap;
+    /* Impedisce al testo di andare a capo */
+}
+
+.upload {
+    padding: 0rem;
+
+}
+
+#uploadSection form {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 10px;
+}
+
+#uploadSection input[type="file"] {
+    margin-left: 2rem;
+    width: 80%;
+    margin-top: 0px;
+    padding: 0.2rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+
+#uploadSection input[type="submit"] {
+    background-color: var(--accent-color);
+    color: white;
+    padding: 0.5rem 0.5rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    margin-top: 0.45rem;
+
+
+}
+
+
+.upload-regulation {
+    padding: 0rem;
+}
+
+.upload .btn {
+    margin-right: 1rem;
+    margin-left: 1rem;
+}
+
+.loadingScreen {
+    display: none;
+    justify-content: center;
+    align-items: center;
+    height: 60px;
+    flex-direction: column;
+}
+
+.spinner {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    height: 100%;
+}
+
+.spinner div {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #333;
+    animation: bounce 1.4s infinite both;
+}
+
+.spinner .dot1 {
+    animation-delay: -0.32s;
+}
+
+.spinner .dot2 {
+    animation-delay: -0.16s;
+}
+
+@keyframes bounce {
+
+    0%,
+    80%,
+    100% {
+        transform: scale(0.7);
+        opacity: 0.5;
+    }
+
+    40% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.config {
+    width: 2rem;
+    padding: 0px;
+    margin: auto;
+    border: collapse;
+}
+
+.table-image a:active .config {
+    transform: scale(1.1);
+    transition: transform 0.1s;
+}
+
+.table-image a:hover .config {
+    transform: scale(1.2);
+    opacity: 1;
+    filter:
+        drop-shadow(0 4px 6px rgba(0, 0, 0, 1)) brightness(-1);
+}

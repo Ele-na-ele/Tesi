@@ -416,7 +416,7 @@ def edit_settings():
 @app.route('/regulations', methods=['GET'])
 def regulations():
     regulations = test_req_handler.handle_get_regulations()
-    return render_template('regulations.html',regulations=regulations)
+    return render_template('regulations.html',custom_regulations=regulations, default_regulations=regulations)
 
 # regulations page
 @app.route('/start_regulation', methods=['GET'])

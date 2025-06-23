@@ -1,0 +1,46 @@
+{% for r in regulations %}
+{% if r.ready == false %}
+<!-- loading block -->
+{% else %}
+<div class="sezione-switch">
+    <div class="riga-superiore">
+        <label class="switch">
+            <input id="toggle_{{ r.regulation_id }}" type="checkbox" {% if r.enabled %} {{ "checked" }} {% endif %}
+                onchange="handleRegulationToggle({{ r.regulation_id }}, this.checked)">
+            <span class="slider"></span>
+        </label>
+        <div class="nome-sezione"> {{ r.full_name }}{% if r.full_name != r.name%}
+            {{"("+r.name+")"
+            }}{%
+            endif %}
+        </div>
+    </div>
+
+    <div class="elenco">
+        <div class="summary">
+            <p>{{ r.description }}</p>
+        </div>
+        <br>
+
+        <div id="regulation_div_{{ r.regulation_id }}" class="{% if not r.enabled %} {{ " hidden-content" }} {% endif
+            %}">
+            {% include 'regulation_device.html' %}
+        </div>
+
+    </div>
+    <br>
+    <div class="regulation-details">
+        <div class="toggle-container">
+            <div class="toggle-header">
+                <div class="arrow down"></div>
+                <span>More details on the regulation</span>
+            </div>
+            <div class="hidden-content">
+                {{ r.full_description }}
+                <br> <a href="{{ r.url }}" target="_blank">More about the regulation here</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endfor %}
