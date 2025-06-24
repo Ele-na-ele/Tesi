@@ -415,8 +415,8 @@ def edit_settings():
 # regulations page
 @app.route('/regulations', methods=['GET'])
 def regulations():
-    regulations = test_req_handler.handle_get_regulations()
-    return render_template('regulations.html',custom_regulations=regulations, default_regulations=regulations)
+    custom_regulations, default_regulations = test_req_handler.handle_get_regulations()
+    return render_template('regulations.html',custom_regulations=custom_regulations, default_regulations=default_regulations)
 
 # regulations page
 @app.route('/start_regulation', methods=['GET'])
@@ -445,10 +445,8 @@ def start_regulation():
             devices.append({"dev_id":dev})
         else:
             devices.append(dev)
-    
     # handle enable regulation
     success, message = test_req_handler.handle_start_regulation(regulation_id,devices = devices)
-    print("success: ", success, "; message: ", message)
     if not success:
         return {"error": message}, 400
     
@@ -476,6 +474,73 @@ def check_regulation():
     return render_template('regulation_device.html',
                         r = regulation)
 
+# handle uload of a custom regulation coming as PDF file
+@app.route('/upload_regulation', methods=['POST'])
+def upload_regulation():
+    if 'file' not in request.files:
+        return {"error": "No file part"}, 400
+    
+    file = request.files['file']
+    
+    if file.filename == '':
+        return {"error": "No selected file"}, 400
+    
+    if not file.filename.endswith('.pdf'):
+        return {"error": "File must be a PDF"}, 400
+    
+    try:
+        regulations_folder = config['DATA']['RegulationsFolder']
+    except KeyError:
+        current_path = os.path.dirname(os.path.abspath(__file__)) + "/"
+        regulations_folder = current_path + "../regulations"
+    
+    # save the file to the regulations folder
+    file_path = os.path.join(regulations_folder, file.filename)
+    file.save(file_path)
+    
+    # handle the upload of the regulation
+    #success, message = test_req_handler.handle_upload_regulation(file_path)
+    success, message = True, "Regulation uploaded successfully"
+    
+    if not success:
+        return {"error": message}, 400
+    
+    return {"result":"success"}, 200
+
+# handle download of a custom regulation
+@app.route('/download_regulation', methods=['GET'])
+def download_regulation():
+    if request.is_json:
+        req_data = request.get_json()
+    else:
+        req_data = request.args
+
+    regulation_id = req_data.get('regulation_id', None)
+    
+    if regulation_id is None:
+        return {"error":"You need to specify the regulation"}, 400
+    
+    success, message = test_req_handler.handle_check_regulation(regulation_id,extended_info=True)    
+    
+    if not success:
+        return {"error": message}, 400
+    
+    regulation = message["regulation"]
+    regulation_file = regulation.get('file_path', None)
+    print(regulation_file)
+    # read the file and send it as a response
+    try:
+        with open(regulation_file, 'rb') as f:
+            pdf_content = f.read()
+    except Exception as e:
+        print(e)
+        return {"error": str(e)}, 500
+    filename = regulation["name"] if regulation["name"] else regulation["full_name"] 
+    response = make_response(pdf_content)
+    response.headers['Content-Type'] = 'application/pdf'
+    response.headers['Content-Disposition'] = f'attachment; filename="{filename}.pdf"'
+    
+    return response
 
 def init_server():
     pass

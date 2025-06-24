@@ -8,12 +8,12 @@ config_file = "/opt/mulini/config.ini"
 class DBRegulations(DatabaseConnection):
     def __init__(self,debug=True):
         DatabaseConnection.__init__(self)
-        config = configparser.ConfigParser()
-        config.read(config_file)
+        self.config = configparser.ConfigParser()
+        self.config.read(config_file)
         self.debug = debug
 
     # get the list of all regulations
-    def get_regulations_list(self):
+    def get_regulations_list(self,extended_info = False):
         query = """
             SELECT *
             FROM regulations r
@@ -21,11 +21,11 @@ class DBRegulations(DatabaseConnection):
         """
         self.dictionaryCursor(True)
         res = self.executeSql(query)
-        regulations = [dict(d) for d in res]
+        regulations = [self.get_regulation_attributes(dict(r)) if extended_info else dict(r) for r in res]
         return regulations
 
     # get information on a regulation with all the tests associated with it    
-    def get_regulation_info(self, regulation_id):
+    def get_regulation_info(self, regulation_id, extended_info=True):
         query = """
             SELECT *
             FROM regulations
@@ -37,17 +37,20 @@ class DBRegulations(DatabaseConnection):
         
         if regulation_info:
             regulation_info = dict(regulation_info)
-            # Read the tests associated with the regulation and append as a list
-            query_tests = """
-                SELECT rt.test_type
-                FROM regulations_tests rt
-                WHERE rt.regulation_id = ?;
-            """
-            self.executeSql(query_tests, (regulation_id,))
-            tests = [str(row["test_type"]) for row in self.cur.fetchall()]
-            regulation_info["associated_tests"] = tests
-            return dict(regulation_info)
-    
+            if extended_info:
+                # Read the tests associated with the regulation and append as a list
+                query_tests = """
+                    SELECT rt.test_type
+                    FROM regulations_tests rt
+                    WHERE rt.regulation_id = ?;
+                """
+                self.executeSql(query_tests, (regulation_id,))
+                tests = [str(row["test_type"]) for row in self.cur.fetchall()]
+                regulation_info["associated_tests"] = tests
+                
+                regulation_info = self.get_regulation_attributes(regulation_info)
+            
+            return regulation_info
         else:
             return None
     
@@ -156,6 +159,36 @@ class DBRegulations(DatabaseConnection):
                     return "non_compliant"
             
             return "unknown"
+        
+    def get_regulation_attributes(self,regulation):
+        compatible_devs = self.get_compatible_devices_for_regulation(regulation["regulation_id"])
+        regulation["devices"] = compatible_devs
+        
+        #set display_name
+        if regulation.get("name","")!="":
+            regulation["display_name"] = regulation["name"].strip()
+            if regulation.get("full_name","") != "" and regulation.get("full_name","") != regulation["name"]:
+                regulation["display_name"] += " ("+regulation["full_name"].strip()+")"
+        else:
+            regulation["display_name"] = regulation["full_name"].strip() if regulation["full_name"] else "Unnamed Regulation"
+        
+        #set file_path
+        if regulation.get("file_name","") != "":
+            regulation["file_path"] = self.config["DATA"]["RegulationsDirectory"] + "/"+ regulation.get("file_name", "")
+        
+        #set status
+        for dev in compatible_devs:
+            if regulation.get("enabled", 0) == 1:
+                dev["status"] = self.get_regulation_status(regulation["regulation_id"], dev["dev_id"])
+            else:
+                dev["status"] = "disabled"
+        
+        #set device info
+        regulation["n_comp"] = len([dev for dev in compatible_devs if dev.get("status","") == "compliant"])
+        regulation["n_non_comp"] = len([dev for dev in compatible_devs if dev.get("status","") == "non_compliant"])
+        regulation["n_review"] = len([dev for dev in compatible_devs if dev.get("status","") in ["pending","failed","running"]])
+    
+        return regulation
     
 if __name__ == "__main__":
      #parse config file

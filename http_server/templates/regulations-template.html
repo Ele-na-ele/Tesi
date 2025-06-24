@@ -5,14 +5,10 @@
 <div class="sezione-switch">
     <div class="riga-superiore">
         <label class="switch">
-            <input id="toggle_{{ r.regulation_id }}" type="checkbox" {% if r.enabled %} {{ "checked" }} {% endif %}
-                onchange="handleRegulationToggle({{ r.regulation_id }}, this.checked)">
+            <input name="regulation_{{r.regulation_id}}" class="regulation-slider" type="checkbox" {% if r.enabled %} checked {% endif %} value="{{ r.regulation_id }}">
             <span class="slider"></span>
         </label>
-        <div class="nome-sezione"> {{ r.full_name }}{% if r.full_name != r.name%}
-            {{"("+r.name+")"
-            }}{%
-            endif %}
+        <div class="nome-sezione"> {{ r.display_name }}
         </div>
     </div>
 
@@ -22,8 +18,7 @@
         </div>
         <br>
 
-        <div id="regulation_div_{{ r.regulation_id }}" class="{% if not r.enabled %} {{ " hidden-content" }} {% endif
-            %}">
+        <div class="regulation_div {% if not r.enabled %} hidden-content {% endif %}" regulation_id="{{ r.regulation_id }}">
             {% include 'regulation_device.html' %}
         </div>
 
@@ -37,7 +32,11 @@
             </div>
             <div class="hidden-content">
                 {{ r.full_description }}
-                <br> <a href="{{ r.url }}" target="_blank">More about the regulation here</a>
+                {% if r.url %}
+                    <br> <a href="{{ r.url }}" target="_blank">More about the regulation here</a>
+                {% elif r.file_path %}
+                    <br> <a href="/download_regulation?regulation_id={{ r.regulation_id }}" target="_blank">View the regulation PDF</a>
+                {% endif %}
             </div>
         </div>
     </div>

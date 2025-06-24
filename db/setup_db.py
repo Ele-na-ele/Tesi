@@ -91,9 +91,12 @@ table_definitions = {
         "description TEXT",
         "full_description TEXT",
         "url TEXT NOT NULL",
-        "file_path TEXT NOT NULL",
-        "enabled INTEGER DEFAULT 0"
+        "file_name TEXT NOT NULL",
+        "enabled INTEGER DEFAULT 0",
+        "is_default INTEGER DEFAULT 1",
+        "custom_status TEXT"
     ],
+    
     "regulations_tests": [
         "id INTEGER PRIMARY KEY AUTOINCREMENT",
         "regulation_id TEXT NOT NULL",

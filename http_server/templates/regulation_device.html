@@ -1,59 +1,56 @@
 {% set MAX_DEVICES_DISPLAYED = 4 %}
-                            <div class="summary">
-                                <p>Summary</p>
-                                <ul>
-                                    <li>Devices under review: {{ r.n_review }}</li>
-                                    <li>Compliant devices: {{ r.n_comp }}</li>
-                                    <li>Non-compliant devices: {{ r.n_non_comp }}</li>
-                                </ul>
-                            </div>
+<div class="summary">
+    <p>Summary</p>
+    <ul>
+        <li>Devices under review: {{ r.n_review }}</li>
+        <li>Compliant devices: {{ r.n_comp }}</li>
+        <li>Non-compliant devices: {{ r.n_non_comp }}</li>
+    </ul>
+</div>
 
-                            <div class="device-requirements">
-                                <p>Devices requiring this regulation:
-                                </p>
-                                <ul>
-                                    {% for d in r.devices %}
-                                    <li id="li_{{loop.index0}}" {% if loop.index0> MAX_DEVICES_DISPLAYED - 1 %}
-                                        class="additional-device" style="display:none;" {% endif %}>
-                                        {{ d.name }}
-                                        {% if d.status == "pending" %}<img class="icon_status"
-                                            src="/static/demo/hourglass.png" alt="Waiting Icon" />
+<div class="device-requirements">
+    <p>Devices requiring this regulation:
+    </p>
+    <ul>
+        {% for d in r.devices %}
+        <li id="li_{{loop.index0}}" {% if loop.index0> MAX_DEVICES_DISPLAYED - 1 %}
+            class="additional-device" style="display:none;" {% endif %}>
+            {{ d.name }}
+            {% if d.status == "pending" %}<img class="icon_status"
+                src="/static/demo/hourglass.png" alt="Waiting Icon" />
 
-                                        {% elif d.status == "compliant" %} <img class="icon_status"
-                                            src="/static/svg/positive.svg" alt="Positive Icon" /> <button class="btn"
-                                            onclick="window.location.href='/manage_device?device_id={{d.dev_id}}'">View</button>
-                                        {% elif d.status == "non_compliant" %} <img class="icon_status"
-                                            src="/static/svg/nonComplient.svg" alt="Negative Icon" /> <button
-                                            class="btn"
-                                            onclick="window.location.href='/manage_device?device_id={{d.dev_id}}'">View</button>
-                                        {% elif d.status == "failed" %} <img class="icon_status"
-                                            src="/static/svg/negative.svg" alt="Failed Icon" /> <button class="btn"
-                                            onclick="window.location.href='/manage_device?device_id={{d.dev_id}}'">View</button>
-                                        {% elif d.status == "running" %}
-                                        <div class="loading-container">
-                                            <div class="loading-dots">
-                                                <div class="dot"></div>
-                                                <div class="dot"></div>
-                                                <div class="dot"></div>
-                                            </div>
-                                        </div>
+            {% elif d.status == "compliant" %} <img class="icon_status"
+                src="/static/svg/positive.svg" alt="Positive Icon" /> <button class="btn"
+                onclick="window.location.href='/manage_device?device_id={{d.dev_id}}'">View</button>
+            {% elif d.status == "non_compliant" %} <img class="icon_status"
+                src="/static/svg/nonComplient.svg" alt="Negative Icon" /> <button
+                class="btn"
+                onclick="window.location.href='/manage_device?device_id={{d.dev_id}}'">View</button>
+            {% elif d.status == "failed" %} <img class="icon_status"
+                src="/static/svg/negative.svg" alt="Failed Icon" /> <button class="btn"
+                onclick="window.location.href='/manage_device?device_id={{d.dev_id}}'">View</button>
+            {% elif d.status == "running" %}
+            <div class="loading-container">
+                <div class="loading-dots">
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+            </div>
 
-                                        <button class="btn"
-                                            onclick="window.location.href='/manage_device?device_id={{d.dev_id}}'">View</button>
-                                        {% endif %}
-                                    </li>
-                                    {% endfor %}
-                                </ul>
-                                {% if r.devices|length > MAX_DEVICES_DISPLAYED %}
-                                <!-- Toggle posizionato dopo l'elenco -->
-                                <div class="arrow-toggle" onclick="toggleDevices({{r.regulation_id}})">
-                                    <span class="arrow-icon">▶</span>
-                                    <span class="toggle-label">Show more</span>
-
-                                </div>
-                                {% endif %}
-
-                                <button class="btn start" onclick="startRegulation({{ r.regulation_id }})">Test all
-                                    devices</button>
-                            </div>
+            <button class="btn"
+                onclick="window.location.href='/manage_device?device_id={{d.dev_id}}'">View</button>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% if r.devices|length > MAX_DEVICES_DISPLAYED %}
+    <!-- Toggle posizionato dopo l'elenco -->
+    <div regulation_id="{{ r.regulation_id }}" class="arrow-toggle">
+        <span class="arrow-icon">▶</span>
+        <span class="toggle-label">Show more</span>
+    </div>
+    {% endif %}
+    <button class="btn start" value="{{ r.regulation_id }}">Test all devices</button>
+</div>
                         

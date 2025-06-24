@@ -5,3 +5,4 @@ scapy
 psutil
 weasyprint
 ifaddr
+pandas
