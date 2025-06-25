@@ -470,13 +470,7 @@ def upload_regulation():
     if 'file' not in request.files:
         return {"error": "No file part"}, 400
     
-    file = request.files['file']
-    
-    if file.filename == '':
-        return {"error": "No selected file"}, 400
-    
-    if not file.filename.endswith('.pdf'):
-        return {"error": "File must be a PDF"}, 400
+    pdf_file = request.files['file']
     
     try:
         regulations_folder = config['DATA']['RegulationsFolder']
@@ -484,9 +478,8 @@ def upload_regulation():
         current_path = os.path.dirname(os.path.abspath(__file__)) + "/"
         regulations_folder = current_path + "../regulations"
     
-    # save the file to the regulations folder
-    file_path = os.path.join(regulations_folder, file.filename)
-    file.save(file_path)
+    success, message, return_code = req_handler.handle_update_regulation(pdf_file,regulations_folder)
+    
     
     # handle the upload of the regulation
     #success, message = req_handler.handle_upload_regulation(file_path)

@@ -3,6 +3,7 @@ from DBDevices import DBDevices
 from DBRegulations import DBRegulations
 import time
 import json
+import os
 
 config_file = "/opt/mulini/config.ini"
 
@@ -61,9 +62,13 @@ class RequestHandler():
                 input_data = {
                     "user_data": user_data
                 }
-            # If the test is available and not already running, insert it into the instanced_tests table
-            # At the moment the test is added with status 'running' and step_number 1
-            self.dbt.insert_new_test(device_id, test_type, status='pending',input_data = json.dumps(input_data))
+            new_test = {
+                "device_id": device_id,
+                "test_type": test_type,
+                "status": "pending",
+                "input_data": json.dumps(input_data)
+            }
+            self.dbt.insert_new_instanced_test(new_test)
             self.dbt.disconnectDB()
             
         except Exception as e:
@@ -487,4 +492,26 @@ class RequestHandler():
             "dev_info": dev_info,
             "complete_tests":complete_tests
         }
+        return True, message, 200
+
+    def handle_update_regulation(self, pdf_file, regulations_folder):
+        
+        if pdf_file.filename == '':
+            return False, "No selected file", 400
+        
+        # only pdf files
+        if not pdf_file.filename.endswith('.pdf'):
+            return False, "File must be a PDF", 400
+        
+        # save the file to the regulations folder
+        file_path = os.path.join(regulations_folder, pdf_file.filename)
+        try:
+            pdf_file.save(file_path)
+        except Exception as e:
+            print(f"Error saving file: {e}")
+            return False, "Error saving file", 500
+        
+        
+
+        message = "File uploaded successfully"
         return True, message, 200

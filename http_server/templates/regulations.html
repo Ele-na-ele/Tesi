@@ -81,7 +81,7 @@
         document.querySelectorAll('.toggle-container').forEach(container => {
             const arrow = container.querySelector('.arrow');
             const hiddenContent = container.querySelector('.hidden-content');
-
+        
             container.addEventListener('click', () => {
                 if (hiddenContent.style.display === 'none' || hiddenContent.style.display === '') {
                     hiddenContent.style.display = 'flex';
@@ -157,6 +157,27 @@
             return arrowToggle.classList.contains('active');
         }
 
+        function addListenersRegulation(regulation_div) {
+            // add event listener to the arrow toggle
+            const arrowToggle = regulation_div.querySelector('.arrow-toggle');
+            if (arrowToggle) {
+                arrowToggle.addEventListener('click', toggleDevices);
+            } else {
+                console.warn(`Arrow toggle not found in regulation_div with id ${regulation_div.id}`);
+            }
+
+            // add event listener to the regulation slider
+            const regulationSlider = regulation_div.querySelector('.regulation-slider');
+            if (regulationSlider) {
+                regulationSlider.addEventListener('change', handleRegulationToggle);
+            } else {
+                console.warn(`Regulation slider not found in regulation_div with id ${regulation_div.id}`);
+            }
+
+            return regulation_div;
+
+        }
+
 
         function fetchRegulationContent(regId) {
             
@@ -191,7 +212,9 @@
                             }
                         }
                         // replace the old ul with the new one
-                        wrapper.querySelector('.device-requirements ul').innerHTML = tempDiv.querySelector('.device-requirements ul').innerHTML;
+                        //wrapper.querySelector('.device-requirements ul').innerHTML = tempDiv.querySelector('.device-requirements ul').innerHTML;
+                        wrapper.innerHTML = tempDiv.innerHTML;
+                        addListenersRegulation(wrapper);
                         
                     }
                 })

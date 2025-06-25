@@ -274,12 +274,19 @@ class DBTests(DatabaseConnection):
         return is_available
 
     # If the test is available and not already running, insert it into the instanced_tests table
-    def insert_new_test(self, device_id, test_type, status='pending', input_data={}):
+    def insert_new_instanced_test(self, new_test):
+        
+        device_id = new_test.get("device_id")
+        test_type = new_test.get("test_type")
+        status = new_test.get("status", "pending")
+        input_data = new_test.get("input_data", {})
+        
         if isinstance(input_data, dict):
             input_data = json.dumps(input_data)
+            
         query = """
-            INSERT INTO instanced_tests (device_id, test_type, start_time, step_number, status, input_data)
-            VALUES (?, ?, datetime('now'), 0, ?, ?);
+            INSERT INTO instanced_tests (device_id, test_type, step_number, status, input_data)
+            VALUES (?, ?, 0, ?, ?);
         """
         self.executeSql(query, (device_id, test_type, status, input_data))
         
