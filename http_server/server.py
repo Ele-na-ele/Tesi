@@ -1,8 +1,7 @@
 from flask import Flask, render_template, request, redirect, make_response
 import configparser
-from DBDevices import DBDevices
 from TestManager import TestManager
-from TestReqHandler import TestReqHandler
+from RequestHandler import RequestHandler
 from threading import Thread
 import psutil
 from utils import get_mac_address,get_ip_address,get_wan_interface_iproute
@@ -21,10 +20,9 @@ log_file = config['HTTP']['LogFile']
 db_file = config['DB']['DBFile']
 num_workers = int(config['TESTS']['DefaultNumWorkers'])
 
-dbdevices = DBDevices(debug=debug)
 
 test_manager = TestManager(db_file = db_file,num_workers = num_workers)
-test_req_handler = TestReqHandler(db_file = db_file,debug=debug)
+req_handler = RequestHandler(db_file = db_file,debug=debug)
 
 app = Flask(__name__)
 
@@ -36,26 +34,19 @@ def handle_context():
 # index page
 @app.route('/', methods=['GET'])
 def index():
-    dbdevices.connectDB(db_file)
-    devices = dbdevices.get_device_list()
-    dbdevices.disconnectDB()
+    _ , devices = req_handler.handle_get_device_list()
+    
     return render_template('index.html',
                            devices=devices)
 
 # function for periodical polling of the device list
 @app.route('/getDeviceList', methods=['GET'])
 def get_device_list():
-    try:
-        dbdevices.connectDB(db_file)
-        devices = dbdevices.get_device_list()
-        dbdevices.disconnectDB()
-    except:
-        return {"error": "Server Internal Error"}, 500
-    
+    result , devices = req_handler.handle_get_device_list()   
+    if not result:
+        return {"error": "Error loading devices"}, 500
     return json.dumps(devices), 200
-    #return render_template('device-table.html',
-                           #devices=devices)
-    
+
 # about page
 @app.route('/settings', methods=['GET'])
 def settings():
@@ -111,7 +102,7 @@ def test_debug():
                    }
 
     
-    success, message = test_req_handler.handle_manage_test_request(device_id,test_type)    
+    success, message = req_handler.handle_manage_test_request(device_id,test_type)    
     
     if not success:
         return {"error": message}, 400
@@ -134,7 +125,7 @@ def get_device_info():
     if not device_id:
         return {"error": "device_id is required"}, 400
 
-    success, message = test_req_handler.handle_get_available_tests(device_id)
+    success, message = req_handler.handle_get_available_tests(device_id)
     if not success:
         return {"error": message}, 400
     
@@ -153,11 +144,11 @@ def get_instanced_tests():
     if not device_id:
         return {"error": "device_id is required"}, 400
     
-    success, message = test_req_handler.handle_get_instanced_tests(device_id)
+    success, message, return_code = req_handler.handle_get_instanced_tests(device_id)
     if not success:
-        return {"error": message}, 400
+        return {"error": message}, return_code
     
-    return {"result": message}, 200
+    return {"result": message}, return_code
 
 #function to ask for instanced tests
 @app.route('/get_available_tests', methods=['POST'])
@@ -171,11 +162,11 @@ def get_available_tests():
     if not device_id:
         return {"error": "device_id is required"}, 400
 
-    success, message = test_req_handler.handle_get_available_tests(device_id)
+    success, message, return_code = req_handler.handle_get_available_tests(device_id)
     if not success:
-        return {"error": message}, 400
+        return {"error": message}, return_code
     
-    return {"result": message}, 200
+    return {"result": message}, return_code
 
 
 #function to start new test
@@ -195,10 +186,10 @@ def start_new_test():
     user_data = {key: request.args.get(key) for key in request.args if key not in ["instance_id", "step_number"]}
 
     # handle the request
-    success, message =  test_req_handler.handle_new_test_request(device_id,test_type,user_data=user_data)
+    success, message, return_code =  req_handler.handle_new_test_request(device_id,test_type,user_data=user_data)
     if not success:
-        return {"error": message}, 400
-    return {"result":message}, 200
+        return {"error": message}, return_code
+    return {"result":message}, return_code
 
 #function to exec test stpes for a device.
 # requires device_id and test_type OR test instance_id
@@ -230,10 +221,10 @@ def exec_test():
     user_data = {key: req_data.get(key) for key in req_data if key not in ["instance_id", "step_number","device_id","test_type"]}
     
     # handle the request
-    success, message =  test_req_handler.handle_exec_request(instance_id=instance_id,device_id=device_id,test_type=test_type, step_number=step_number,user_data=user_data)
+    success, message, return_code =  req_handler.handle_exec_request(instance_id=instance_id,device_id=device_id,test_type=test_type, step_number=step_number,user_data=user_data)
     if not success:
-        return {"error": message}, 400
-    return {"result":message}, 200
+        return {"error": message}, return_code
+    return {"result":message}, return_code
 
 # function to handle the device management (active, available and complete tests)
 @app.route('/manage_device', methods=['GET'])
@@ -247,16 +238,15 @@ def manage_device():
     if device_id is None:
         return {"error":"You need to specify a device"}, 400
     
-    success, message = test_req_handler.handle_manage_device_request(device_id)    
+    success, message, return_code = req_handler.handle_manage_device_request(device_id)    
     
     if not success:
-        return {"error": message}, 400
+        return {"error": message}, return_code
     
     dev_info = message["dev_info"]
     active_tests = message["active_tests"]
     available_tests = message["available_tests"]
     complete_tests = message["complete_tests"]
-    
     
     return render_template('device_details.html',
                         dev_info=dev_info,
@@ -279,10 +269,10 @@ def manage_test():
     if device_id is None or test_type is None:
         return {"error":"You need to specify a device and the test type"}, 400
     
-    success, message = test_req_handler.handle_manage_test_request(device_id,test_type)    
+    success, message, return_code = req_handler.handle_manage_test_request(device_id,test_type)    
     
     if not success:
-        return {"error": message}, 400
+        return {"error": message}, return_code
     
     active_test = message["active_test"]
     complete_tests = message["complete_tests"]
@@ -304,10 +294,10 @@ def download_device_report():
         return {"error":"You need to specify a device"}, 400
     
     
-    success, message = test_req_handler.handle_download_device_report(device_id)
+    success, message, return_code = req_handler.handle_download_device_report(device_id)
     
     if not success:
-        return {"error": message}, 400
+        return {"error": message}, return_code
     
     dev_info = message["dev_info"]
     complete_tests = message["complete_tests"]
@@ -335,10 +325,10 @@ def check_instance():
     if instance_id is None or instance_id is None:
         return {"error":"You need to specify the instanced test"}, 400
     
-    success, message = test_req_handler.handle_check_instance(instance_id)    
+    success, message, return_code = req_handler.handle_check_instance(instance_id)    
     
     if not success:
-        return {"error": message}, 400
+        return {"error": message}, return_code
     
     active_test = message["active_test"]
     return render_template('instanced_test.html',
@@ -360,11 +350,11 @@ def delete_device():
         return {"error":"You need to specify a device"}, 400
 
     # handle delete of the device
-    success, message = test_req_handler.handle_delete_device(device_id)
+    success, message, return_code = req_handler.handle_delete_device(device_id)
     if not success:
-        return {"error": message}, 400
+        return {"error": message}, return_code
     
-    return {"result":"success"}, 200
+    return {"result":"success"}, return_code
 
 
 
@@ -382,11 +372,11 @@ def delete_instance():
         return {"error":"You need to specify an instanced test"}, 400
 
     # delete the test
-    success, message = test_req_handler.handle_delete_instance(instance_id)
+    success, message, return_code = req_handler.handle_delete_instance(instance_id)
     if not success:
-        return {"error": message}, 400
+        return {"error": message}, return_code
     
-    return {"result":"success"}, 200
+    return {"result":"success"}, return_code
 
 
 
@@ -415,7 +405,7 @@ def edit_settings():
 # regulations page
 @app.route('/regulations', methods=['GET'])
 def regulations():
-    custom_regulations, default_regulations = test_req_handler.handle_get_regulations()
+    custom_regulations, default_regulations = req_handler.handle_get_regulations()
     return render_template('regulations.html',custom_regulations=custom_regulations, default_regulations=default_regulations)
 
 # regulations page
@@ -446,11 +436,11 @@ def start_regulation():
         else:
             devices.append(dev)
     # handle enable regulation
-    success, message = test_req_handler.handle_start_regulation(regulation_id,devices = devices)
+    success, message, return_code = req_handler.handle_start_regulation(regulation_id,devices = devices)
     if not success:
-        return {"error": message}, 400
+        return {"error": message}, return_code
     
-    return {"result":"success"}, 200
+    return {"result":"success"}, return_code
 
 # function to handle periodical polling of the regulation status
 @app.route('/check_regulation', methods=['GET'])
@@ -465,10 +455,10 @@ def check_regulation():
     if regulation_id is None:
         return {"error":"You need to specify the regulation"}, 400
     
-    success, message = test_req_handler.handle_check_regulation(regulation_id)    
+    success, message, return_code = req_handler.handle_check_regulation(regulation_id)    
     
     if not success:
-        return {"error": message}, 400
+        return {"error": message}, return_code
     
     regulation = message["regulation"]
     return render_template('regulation_device.html',
@@ -499,7 +489,7 @@ def upload_regulation():
     file.save(file_path)
     
     # handle the upload of the regulation
-    #success, message = test_req_handler.handle_upload_regulation(file_path)
+    #success, message = req_handler.handle_upload_regulation(file_path)
     success, message = True, "Regulation uploaded successfully"
     
     if not success:
@@ -507,7 +497,7 @@ def upload_regulation():
     
     return {"result":"success"}, 200
 
-# handle download of a custom regulation
+# handle download of a custom regulation, thos without a link
 @app.route('/download_regulation', methods=['GET'])
 def download_regulation():
     if request.is_json:
@@ -520,7 +510,7 @@ def download_regulation():
     if regulation_id is None:
         return {"error":"You need to specify the regulation"}, 400
     
-    success, message = test_req_handler.handle_check_regulation(regulation_id,extended_info=True)    
+    success, message = req_handler.handle_check_regulation(regulation_id,extended_info=True)    
     
     if not success:
         return {"error": message}, 400
