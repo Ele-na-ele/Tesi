@@ -503,10 +503,10 @@ def download_regulation():
     if regulation_id is None:
         return {"error":"You need to specify the regulation"}, 400
     
-    success, message = req_handler.handle_check_regulation(regulation_id,extended_info=True)    
+    success, message, return_code = req_handler.handle_check_regulation(regulation_id,extended_info=True)    
     
     if not success:
-        return {"error": message}, 400
+        return {"error": message}, return_code
     
     regulation = message["regulation"]
     regulation_file = regulation.get('file_path', None)

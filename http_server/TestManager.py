@@ -20,14 +20,14 @@ def exec_test(test_row,db_file):
     
     # update test status to running
     dbt = DBTests()
-    dbt.connectDB(db_file)
+    #dbt.connectDB(db_file)
     
     
-    test_row["status"] = "running"
+    #test_row["status"] = "running"
     # set status to running and clear the output data
     # this is important to avoid confusion with the previous steps
-    dbt.update_test_info(instance_id=instance_id, status="running",output_data={})
-    dbt.disconnectDB()
+    #dbt.update_test_info(instance_id=instance_id, status="running",output_data={})
+    #dbt.disconnectDB()
     
     if test_type == "local_connectivity":
         local_connectivity_test.exec(test_row)

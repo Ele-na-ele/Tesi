@@ -129,7 +129,8 @@ class RequestHandler():
         
         #check everything then set the req to pending with the new step number and input data
         try:
-            self.dbt.disconnectDB()
+            self.dbt.connectDB(self.db_file)
+            print("OK")
             self.dbt.update_test_info(instance_id, status="pending", step_number=step_number, input_data=json.dumps(input_data))
             self.dbt.disconnectDB()
         except Exception as e:
@@ -379,7 +380,13 @@ class RequestHandler():
         
                 # If the test is available and not already running, insert it into the instanced_tests table
                 # At the moment the test is added with status 'running' and step_number 1
-                self.dbt.insert_new_test(device_id, test_type, status='pending')
+                new_test = {
+                    "device_id": device_id,
+                    "test_type": test_type,
+                    "status": "pending",
+                    "step_number": 0,
+                }
+                self.dbt.insert_new_instanced_test(new_test)
             self.dbt.disconnectDB()
                 
         except Exception as e:
@@ -413,7 +420,7 @@ class RequestHandler():
         # for all devices, start the regulation
         for device in devices:
             # Start regulation for each device
-            _,_ = self.handle_start_regulation_device(regulation_id,device["dev_id"])
+            _,_,_ = self.handle_start_regulation_device(regulation_id,device["dev_id"])
         
         return True, "Regulations started for all devices", 200
     
@@ -511,7 +518,26 @@ class RequestHandler():
             print(f"Error saving file: {e}")
             return False, "Error saving file", 500
         
-        
-
         message = "File uploaded successfully"
+        
+        # get number of custom regulations
+        try:
+            self.dbr.connectDB(self.db_file)
+            custom_regulations = self.dbr.get_custom_regulations_count()
+            
+            regulation = {
+                "name":"Custom Regulation " + str(custom_regulations + 1),
+                "file_name": pdf_file.filename,
+                "enabled":0,
+                "is_default":0,
+                "custom_status":"pending"
+            }
+            self.dbr.insert_new_regulation(regulation)
+            self.dbr.disconnectDB()
+            
+        except Exception as e:
+            print(f"Error inserting regulation: {e}")
+            self.dbr.disconnectDB()
+            return False, "Error inserting regulation", 500
+        
         return True, message, 200

@@ -193,26 +193,30 @@ class DBRegulations(DatabaseConnection):
     def insert_new_regulation(self, regulation):
         name = regulation.get("name", "")
         full_name = regulation.get("full_name", "")
-        description = regulation.get("description", ""),
+        description = regulation.get("description","")
         full_description = regulation.get("full_description", "")
         url = regulation.get("url", "")
         file_name = regulation.get("file_name", "")
         enabled = regulation.get("enabled", 0)
         is_default = regulation.get("is_default", 0)
-        
+
         query = """
             INSERT INTO regulations (name, full_name, description, full_description, url, file_name, enabled, is_default)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?);
         """
-        self.executeSql(query, (name, full_name,
+        self.executeSql(query, (name, full_name, description, full_description, url, file_name, enabled, is_default))
+        
             
-            regulation.get("url", ""),
-            regulation.get("file_name", ""),
-            regulation.get("enabled", 0),
-            regulation.get("is_default", 1)
-        ))
-        self.commit()
-    
+    def get_custom_regulations_count(self):
+        query = """
+            SELECT COUNT(*) as count
+            FROM regulations
+            WHERE is_default = 0;
+        """
+        self.dictionaryCursor(True)
+        self.executeSql(query)
+        result = self.cur.fetchone()
+        return result["count"] if result else 0
     
 if __name__ == "__main__":
      #parse config file

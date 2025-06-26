@@ -179,9 +179,6 @@ def check_smartphone_connectivity(test_info):
         step_number = test_info["step_number"]
         instance_id = test_info["instance_id"]
         dbt.update_test_info(instance_id=instance_id, status="running",start_time=str(datetime.datetime.now()))
-
-
-
         status = test_info["status"]
         
         next_step_number = step_number + 1

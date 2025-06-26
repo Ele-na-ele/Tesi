@@ -279,6 +279,7 @@ class DBTests(DatabaseConnection):
         device_id = new_test.get("device_id")
         test_type = new_test.get("test_type")
         status = new_test.get("status", "pending")
+        step_number = int(new_test.get("step_number", 0))
         input_data = new_test.get("input_data", {})
         
         if isinstance(input_data, dict):
@@ -286,9 +287,9 @@ class DBTests(DatabaseConnection):
             
         query = """
             INSERT INTO instanced_tests (device_id, test_type, step_number, status, input_data)
-            VALUES (?, ?, 0, ?, ?);
+            VALUES (?, ?, ?, ?, ?);
         """
-        self.executeSql(query, (device_id, test_type, status, input_data))
+        self.executeSql(query, (device_id, test_type, step_number, status, input_data))
         
     # Update the test information in the instanced_tests table
     def update_test_info(self, instance_id, status=None, step_number=None, result=None,input_data=None,output_data = None,start_time=None, end_time=None):
