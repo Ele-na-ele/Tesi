@@ -541,3 +541,15 @@ class RequestHandler():
             return False, "Error inserting regulation", 500
         
         return True, message, 200
+    
+    def handle_delete_regulation(self, regulation_id):
+        try:
+            self.dbr.connectDB(self.db_file)
+            self.dbr.delete_regulation(regulation_id)
+            self.dbr.disconnectDB()
+        except Exception as e:
+            print(f"Error connecting to the database: {e}")
+            self.dbr.disconnectDB()
+            return False, "Error connecting to the database", 500
+        
+        return True, "Regulation deleted", 200

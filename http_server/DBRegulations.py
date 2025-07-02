@@ -217,6 +217,20 @@ class DBRegulations(DatabaseConnection):
         self.executeSql(query)
         result = self.cur.fetchone()
         return result["count"] if result else 0
+
+    def delete_regulation(self, regulation_id):
+        # Delete the regulation from the regulations table and its associated tests and compatibility
+        query = """
+            DELETE FROM regulations_tests
+            WHERE regulation_id = ?;
+            DELETE FROM regulation_compatibility
+            WHERE regulation_id = ?;
+            DELETE FROM regulations
+            WHERE regulation_id = ?;
+            
+        """
+        self.executeSql(query, (regulation_id,regulation_id,regulation_id))
+        
     
 if __name__ == "__main__":
      #parse config file

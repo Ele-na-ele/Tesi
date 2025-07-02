@@ -525,6 +525,26 @@ def download_regulation():
     
     return response
 
+@app.route('/delete_regulation', methods=['GET'])
+def delete_regulation():
+    if request.is_json:
+        req_data = request.get_json()
+    else:
+        req_data = request.args
+
+    regulation_id = req_data.get('regulation_id', None)
+    
+    if regulation_id is None:
+        return {"error":"You need to specify the regulation"}, 400
+    
+    success, message, return_code = req_handler.handle_delete_regulation(regulation_id)    
+    
+    if not success:
+        return {"error": message}, return_code
+    
+    return {"result":"success"}, return_code
+
+
 def init_server():
     pass
     
