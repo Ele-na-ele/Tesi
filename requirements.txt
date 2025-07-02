@@ -6,3 +6,4 @@ psutil
 weasyprint
 ifaddr
 pandas
+presidio_analyzer
