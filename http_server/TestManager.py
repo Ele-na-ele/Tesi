@@ -9,6 +9,7 @@ from mulini_tests import unused_ports_test
 from mulini_tests import tls_intercept_test
 from mulini_tests import dictionary_attacks_test
 from mulini_tests import sample_test
+from mulini_tests import personal_information_test
 
 
 
@@ -37,6 +38,8 @@ def exec_test(test_row,db_file):
         tls_intercept_test.exec(test_row)
     elif test_type == "dictionary_attack":
         dictionary_attacks_test.exec(test_row)
+    elif test_type == "personal_information":
+        personal_information_test.exec(test_row)
     else:
         sample_test.exec(test_row)
     
