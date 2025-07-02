@@ -501,7 +501,7 @@ class RequestHandler():
         }
         return True, message, 200
 
-    def handle_update_regulation(self, pdf_file, regulations_folder):
+    def handle_upload_regulation(self, pdf_file, regulations_folder):
         
         if pdf_file.filename == '':
             return False, "No selected file", 400

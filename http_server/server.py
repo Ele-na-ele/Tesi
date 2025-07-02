@@ -478,7 +478,7 @@ def upload_regulation():
         current_path = os.path.dirname(os.path.abspath(__file__)) + "/"
         regulations_folder = current_path + "../regulations"
     
-    success, message, return_code = req_handler.handle_update_regulation(pdf_file,regulations_folder)
+    success, message, return_code = req_handler.handle_upload_regulation(pdf_file,regulations_folder)
     
     
     # handle the upload of the regulation
