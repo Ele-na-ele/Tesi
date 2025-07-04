@@ -15,9 +15,15 @@ debug = True
 config_file = "/opt/mulini/config.ini"
 config = configparser.ConfigParser()
 config.read(config_file)
-listen_port = config['HTTP']['Port']
-log_file = config['HTTP']['LogFile']
-db_file = config['DB']['DBFile']
+
+try:
+    basic_folder = config['GENERAL']['BasicFolder']
+except:
+    basic_folder = os.path.dirname(os.path.abspath(__file__))
+    
+log_file = basic_folder + "/logs/" + config['HTTP']['LogFile']
+db_file = basic_folder + "/" + config['DB']['DBFile']
+listen_port = int(config['HTTP']['Port'])
 num_workers = int(config['TESTS']['DefaultNumWorkers'])
 
 
@@ -278,7 +284,8 @@ def manage_test():
     complete_tests = message["complete_tests"]
     return render_template('test_details.html',
                         active_test = active_test,
-                        complete_tests=complete_tests
+                        complete_tests=complete_tests,
+                        template_dir = basic_folder + "/http_server/templates"
                         )
     
 # function to handle the info of the test of specific type for specific device
@@ -332,8 +339,8 @@ def check_instance():
     
     active_test = message["active_test"]
     return render_template('instanced_test.html',
-                        active_test = active_test
-                        )
+                        active_test = active_test,
+                        template_dir = basic_folder + "/http_server/templates")
     
 # function to handle the delete of the device
 # TODO: remove all reference also in instanced tests and available tests
@@ -471,14 +478,8 @@ def upload_regulation():
         return {"error": "No file part"}, 400
     
     pdf_file = request.files['file']
-    
-    try:
-        regulations_folder = config['DATA']['RegulationsFolder']
-    except KeyError:
-        current_path = os.path.dirname(os.path.abspath(__file__)) + "/"
-        regulations_folder = current_path + "../regulations"
-    
-    success, message, return_code = req_handler.handle_upload_regulation(pdf_file,regulations_folder)
+    regulations_folder = basic_folder + "/regulations"
+    success, message, _ = req_handler.handle_upload_regulation(pdf_file,regulations_folder)
     
     
     # handle the upload of the regulation

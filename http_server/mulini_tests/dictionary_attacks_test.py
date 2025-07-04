@@ -15,8 +15,13 @@ from scapy.all import rdpcap, TCP, UDP, IP
 config_file = "/opt/mulini/config.ini"
 config = configparser.ConfigParser()
 config.read(config_file)
-db_file = config["DB"]["DBFile"]
-data_dir = config["DATA"]["DataDirectory"]
+try:
+    basic_folder = config['GENERAL']['BasicFolder']
+except KeyError:
+    basic_folder = os.path.dirname(os.path.abspath(__file__))
+    
+db_file = basic_folder + "/" + config['DB']['DBFile']
+data_dir = basic_folder + "/data"
 
 etc_re = re.compile(r"ETC: .*?\(([\d:]+) remaining\)")
 

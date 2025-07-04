@@ -5,7 +5,6 @@ import time
 import json
 import os
 
-config_file = "/opt/mulini/config.ini"
 
 class RequestHandler():
     def __init__(self,db_file,debug=True):
@@ -393,7 +392,8 @@ class RequestHandler():
             print(f"Error connecting to the database: {e}")
             self.dbt.disconnectDB()
             return False, "Error connecting to the database", 500
-        return True, "Regulations started"
+        
+        return True, "Regulations started", 200
         
     
     # start a regulation check for all devices

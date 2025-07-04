@@ -1,6 +1,6 @@
 from DatabaseConnection import DatabaseConnection
 from math import inf
-from os import remove
+import os
 import configparser
 import subprocess
 
@@ -108,7 +108,7 @@ class DBDevices(DatabaseConnection):
 
     def delete_custom_icon(self, device_id):
         filename = self.iconDir + "/custom-icons/" + device_id + '.png'
-        remove(filename)
+        os.remove(filename)
         self.update_device_info(device_id, custom_icon_path="NULL")
         
         
@@ -177,45 +177,16 @@ class DBDevices(DatabaseConnection):
 if __name__ == "__main__":
     config = configparser.ConfigParser()
     config.read(config_file)
-    db_file = config['DB']['DBFile']
+    try:
+        basic_folder = config['GENERAL']['BasicFolder']
+    except KeyError:
+        basic_folder = os.path.dirname(os.path.abspath(__file__))
+        
+    db_file = basic_folder + "/" + config['DB']['DBFile']
     
     
     dbd = DBDevices()
     dbd.connectDB(db_file)
-    """
-    d = dbd.loadDevices()
-    devs = d.get()
-    for d in devs:
-        print(d)
-    """
-    #d.getConnected()
-    """
-    d = Devices(defaultIconDir='tests/', shell=Shell(active=False))
-    d.connectDB("tests/moniotr.db.test")
-    d.loadDevices()
-    assert(len(d.get()) == 4)
-
-    d.loadLocations()
-    d.loadDestinations()
-
-    d.loadDeviceMetrics()
-    dev = d.devices['20:df:b9:ab:90:42']
-
-    d.block('20:df:b9:ab:90:42', 'www.google.com')
-    d.allow('20:df:b9:ab:90:42', 'www.google.com')
-
-    d.updateConnected()
-    connected = []
-    for dev in d.get():
-        if dev.connected:
-            connected.append(dev.mac_address)
-    assert(connected.sort() == d.getConnected().sort())
-    d.deactivate('20:df:b9:ab:90:42')
-    assert(d.devices['20:df:b9:ab:90:42'].activated == False)
-    d.activate('20:df:b9:ab:90:42')
-    assert(d.devices['20:df:b9:ab:90:42'].activated == True)
-    d.disconnectDB()
-    """
     
     print(dbd.get_device_list())
     get_all_connected()

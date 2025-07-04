@@ -1,5 +1,4 @@
 regulation_id,test_type
-1,tls_interception
 1,dos_attack
 1,replay_attack
 2,encrypted_traffic

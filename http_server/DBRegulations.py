@@ -1,7 +1,7 @@
 from DatabaseConnection import DatabaseConnection
 import configparser
 from DBDevices import configure_device_attributes
-import json
+import json, os
 
 config_file = "/opt/mulini/config.ini"
 
@@ -174,7 +174,11 @@ class DBRegulations(DatabaseConnection):
         
         #set file_path
         if regulation.get("file_name","") != "":
-            regulation["file_path"] = self.config["DATA"]["RegulationsDirectory"] + "/"+ regulation.get("file_name", "")
+            try:
+                basic_folder = self.config["GENERAL"]["BasicFolder"]
+            except:
+                basic_folder = os.path.dirname(os.path.abspath(__file__))
+            regulation["file_path"] = basic_folder + "/regulations/"+ regulation.get("file_name", "")
         
         #set status
         for dev in compatible_devs:
@@ -236,7 +240,14 @@ if __name__ == "__main__":
      #parse config file
     config = configparser.ConfigParser()
     config.read(config_file)
-    db_file = config['DB']['DBFile']
+    
+    try:
+        basic_folder = config['GENERAL']['BasicFolder']
+    except KeyError:
+        basic_folder = os.path.dirname(os.path.abspath(__file__))
+        
+    db_file = basic_folder + "/" + config['DB']['DBFile']
+    
     
     dbr = DBRegulations()
     dbr.connectDB(db_file)

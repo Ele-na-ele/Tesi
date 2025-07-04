@@ -13,8 +13,16 @@ if os.geteuid() != 0:
 #parse config file
 config = configparser.ConfigParser()
 config.read("/opt/mulini/config.ini")
-db_file = config['DB']['DBFile']
-defaults_folder = config['DB']['DefaultsFolder']
+try:
+    basic_folder = config['GENERAL']['BasicFolder']
+except KeyError:
+    basic_folder = os.path.dirname(os.path.abspath(__file__))
+    
+db_file = basic_folder + "/" + config['DB']['DBFile']
+data_dir = basic_folder + "/data"
+
+
+defaults_folder = basic_folder + "/defaults"
 
 # Remove the database file if it already exists
 if os.path.exists(db_file):

@@ -1,4 +1,5 @@
 import sqlite3
+import os
 
 
 class DatabaseConnection(object):
@@ -66,7 +67,12 @@ if __name__ == "__main__":
     #parse config file
     config = configparser.ConfigParser()
     config.read(config_file)
-    db_file = config['DB']['DBFile']
+    try:
+        basic_folder = config['GENERAL']['BasicFolder']
+    except KeyError:
+        basic_folder = os.path.dirname(os.path.abspath(__file__))
+        
+    db_file = basic_folder + "/" + config['DB']['DBFile']
     
     dbconn = DatabaseConnection()
     dbconn.connectDB(db_file)
