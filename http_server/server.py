@@ -479,17 +479,12 @@ def upload_regulation():
     
     pdf_file = request.files['file']
     regulations_folder = basic_folder + "/regulations"
-    success, message, _ = req_handler.handle_upload_regulation(pdf_file,regulations_folder)
-    
-    
-    # handle the upload of the regulation
-    #success, message = req_handler.handle_upload_regulation(file_path)
-    success, message = True, "Regulation uploaded successfully"
+    success, message, return_code = req_handler.handle_upload_regulation(pdf_file,regulations_folder)
     
     if not success:
-        return {"error": message}, 400
+        return {"error": message}, return_code
     
-    return {"result":"success"}, 200
+    return {"result":"success"}, return_code
 
 # handle download of a custom regulation, thos without a link
 @app.route('/download_regulation', methods=['GET'])
