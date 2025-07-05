@@ -2,7 +2,7 @@
 {% if r.ready == false %}
 <!-- loading block -->
 {% else %}
-<div class="sezione-switch">
+<div class="sezione-switch regulation-div" regulation_id="{{ r.regulation_id }}">
     <div class="riga-superiore">
         <label class="switch">
             <input name="regulation_{{r.regulation_id}}" class="regulation-slider" type="checkbox" {% if r.enabled %} checked {% endif %} value="{{ r.regulation_id }}">
@@ -18,7 +18,7 @@
         </div>
         <br>
 
-        <div class="regulation_div {% if not r.enabled %} hidden-content {% endif %}" regulation_id="{{ r.regulation_id }}">
+        <div class="regulation-content {% if not r.enabled %} hidden-content {% endif %}">
             {% include 'regulation_device.html' %}
         </div>
 

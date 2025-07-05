@@ -1,5 +1,5 @@
 {% set MAX_DEVICES_DISPLAYED = 4 %}
-<div class="summary">
+<div class="summary" enable_polling="{{ r.n_review > 0 or r.custom_status == 'running' or r.custom_status == 'pending' or r.custom_status == 'scheduled'}}">
     <p>Summary</p>
     <ul>
         <li>Devices under review: {{ r.n_review }}</li>

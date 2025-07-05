@@ -73,31 +73,10 @@
         const pollingIntervals = {};
         document.querySelector('#btn-open-upload').addEventListener('click', openUploadSection);
         document.querySelector('#btn-upload-form').addEventListener('click',  submitUploadForm);
-        // add event listener to all elems with class arrow-toggle -> listener is toggleDevices
-        document.querySelectorAll('.arrow-toggle').forEach(toggle => {
-            toggle.addEventListener('click', toggleDevices);
-        });
-        
-        document.querySelectorAll('.toggle-container').forEach(container => {
-            const arrow = container.querySelector('.arrow');
-            const hiddenContent = container.querySelector('.hidden-content');
-        
-            container.addEventListener('click', () => {
-                if (hiddenContent.style.display === 'none' || hiddenContent.style.display === '') {
-                    hiddenContent.style.display = 'flex';
-                    arrow.classList.remove('down');
-                    arrow.classList.add('up');
-                } else {
-                    hiddenContent.style.display = 'none';
-                    arrow.classList.remove('up');
-                    arrow.classList.add('down');
-                }
-            });
-        });
 
-        //add event listener for regulation-slider 
-        document.querySelectorAll('.regulation-slider').forEach(slider => {
-            slider.addEventListener('change', handleRegulationToggle);
+        //add listener for each regulation div
+        document.querySelectorAll('.regulation-div').forEach(div => {
+            addListenersRegulation(div);
         });
 
         //add event listener for start buttons
@@ -151,19 +130,18 @@
         function isArrowToggleActive(reg_id) {
             const arrowToggle = document.querySelector(`.arrow-toggle[regulation_id="${reg_id}"]`);
             if (!arrowToggle) {
-                console.warn(`Arrow toggle for regulation ${reg_id} not found`);
                 return false;
             }
             return arrowToggle.classList.contains('active');
         }
 
         function addListenersRegulation(regulation_div) {
-            // add event listener to the arrow toggle
-            const arrowToggle = regulation_div.querySelector('.arrow-toggle');
+            // add event listener to the arrow toggle (for devices)
+            const arrowToggle = regulation_div.querySelector('.regulation-content .arrow-toggle');
             if (arrowToggle) {
                 arrowToggle.addEventListener('click', toggleDevices);
             } else {
-                console.warn(`Arrow toggle not found in regulation_div with id ${regulation_div.id}`);
+                console.warn(`Arrow toggle not found in regulation-div with id ${regulation_div.id}`);
             }
 
             // add event listener to the regulation slider
@@ -173,6 +151,23 @@
             } else {
                 console.warn(`Regulation slider not found in regulation_div with id ${regulation_div.id}`);
             }
+
+            // add event listener for toggle-container
+            const container = regulation_div.querySelector('.toggle-container');
+            const arrow = container.querySelector('.arrow');
+            const hiddenContent = container.querySelector('.hidden-content');
+        
+            container.addEventListener('click', () => {
+                if (hiddenContent.style.display === 'none' || hiddenContent.style.display === '') {
+                    hiddenContent.style.display = 'flex';
+                    arrow.classList.remove('down');
+                    arrow.classList.add('up');
+                } else {
+                    hiddenContent.style.display = 'none';
+                    arrow.classList.remove('up');
+                    arrow.classList.add('down');
+                }
+            });
 
             return regulation_div;
 
@@ -190,7 +185,7 @@
                 })
                 .then(html => {
                     //const wrapper = document.getElementById(`regulation_div_${regId}`);
-                    const wrapper = document.querySelector(`.regulation_div[regulation_id="${regId}"]`);
+                    const wrapper = document.querySelector(`.regulation-div[regulation_id="${regId}"] .regulation-content`);
                     if (wrapper) {
                         //vecchio ul
                         const oldUl = wrapper.querySelector('.device-requirements ul');
@@ -214,7 +209,9 @@
                         // replace the old ul with the new one
                         //wrapper.querySelector('.device-requirements ul').innerHTML = tempDiv.querySelector('.device-requirements ul').innerHTML;
                         wrapper.innerHTML = tempDiv.innerHTML;
-                        addListenersRegulation(wrapper);
+        
+
+                        addListenersRegulation(wrapper.closest('.regulation-div'));
                         
                     }
                 })
@@ -223,42 +220,49 @@
                 });
         }
 
-        function managePolling() {
-            //document.querySelectorAll("[id^='regulation_div_']").forEach(div => {
-            document.querySelectorAll(".regulation_div").forEach(div => {
-                const regId = div.getAttribute("regulation_id");
-                var enabledStatus = false;
-                // get the toggle: the closest input checkbox with class regulation-slider, not inside the div
-                const enableSlider = div.closest('.sezione-switch').querySelector(`input[name="regulation_${regId}"].regulation-slider`);
-                
-                if (!enableSlider) {
-                    console.warn(`Nessun toggle per regulation ${regId}`);
-                }
-                sliderStatus = enableSlider.checked;
+        function checkPollingRegulation(regulationDiv){
+            const regId = regulationDiv.getAttribute("regulation_id");
+            if (!regId){
+                console.log(`No regulation_id found for div:`, regulationDiv);
+                return;
+            }
+            var enablePolling = regulationDiv.querySelector(".regulation-content .summary").getAttribute("enable_polling") == "True";
+            // get the toggle: the closest input checkbox with class regulation-slider, not inside the div
+            const enableSlider = regulationDiv.querySelector(".regulation-slider");
+            var enableStatus = true;
 
-                // poll only if the regulation toggle is checked
-                if (sliderStatus) {
-                    if (!pollingIntervals[regId]) {
-                        console.log(`Inizio polling per regulation ${regId}`);
-                        pollingIntervals[regId] = setInterval(() => {
-                            fetchRegulationContent(regId);
-                        }, 5000);
-                    }
-                    div.classList.remove("hidden-content");
-                } else {
-                    if (pollingIntervals[regId]) {
-                        console.log(`Stop polling per regulation ${regId}`);
-                        clearInterval(pollingIntervals[regId]);
-                        delete pollingIntervals[regId];
-                    }
-                    div.classList.add("hidden-content");
+            if (enableSlider) {
+                enableStatus = enableSlider.checked;
+            }
+            
+            enableStatus =  enableStatus && enablePolling;
+            console.log(enableStatus)
+
+            // poll only if the regulation toggle is checked
+            if (enableStatus) {
+                if (!pollingIntervals[regId]) {
+                    console.log(`Inizio polling per regulation ${regId}`);
+                    pollingIntervals[regId] = setInterval(() => {
+                        fetchRegulationContent(regId);
+                    }, 3000 + parseInt(regId)*10);
                 }
-            });
+                //div.classList.remove("hidden-content");
+            } else {
+                if (pollingIntervals[regId]) {
+                    console.log(`Stop polling per regulation ${regId}`);
+                    clearInterval(pollingIntervals[regId]);
+                    delete pollingIntervals[regId];
+                }
+                //div.classList.add("hidden-content");
+            }
         }
-        
-        setInterval(managePolling, 2000);
-        managePolling();
 
+        (function checkPolling(){
+            //document.querySelectorAll("[id^='regulation_div_']").forEach(div => {
+            document.querySelectorAll(".regulation-div").forEach(div => checkPollingRegulation(div));
+        })();
+        //checkPolling();
+        //setInterval(checkPolling, 500);
 
         function startRegulation(reg_id) {
             reg_id = this.value || reg_id;
@@ -274,6 +278,12 @@
                     if (data.error) {
                         alert(data.error);
                     } else {
+                        //set enable_polling attribute to True
+                        const regulationDiv = document.querySelector(`.regulation-div[regulation_id="${reg_id}"]`);
+                        const summaryDiv = regulationDiv.querySelector(".regulation-content .summary");
+                        if (summaryDiv)
+                            summaryDiv.setAttribute("enable_polling", "True");
+                        checkPollingRegulation(regulationDiv)
                         alert('Test started for all devices!');
                     }
                 })
@@ -282,8 +292,8 @@
                 });
         }
         function handleRegulationToggle() {
-            //take the element to toggle the visibility: the closest div with class regulation_div
-            regulationDiv = this.closest('.sezione-switch').querySelector('.regulation_div');
+            //take the element to toggle the visibility: the closest div with class regulation-content
+            regulationDiv = this.closest('.regulation-div').querySelector('.regulation-content');
             if (this.checked) {
                 regulationDiv.classList.remove('hidden-content');
             } else {
