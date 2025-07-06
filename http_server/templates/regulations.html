@@ -22,28 +22,33 @@
 
                             <!-- form di upload -->
                             <div id="uploadSection" style="display:none;">
-                                <form id="upload-form" action="/upload_regulation" method="post" enctype="multipart/form-data">
-                                    <input id="input-select-file" type="file" name="file" accept=".pdf,.doc,.docx,.txt" required>
+                                <!-- The language is strictly determined by the user's OS and cannot be changed for security reasons -->
+                                <form id="upload-form" action="/upload_regulation" method="post"
+                                    enctype="multipart/form-data">
+                                    <input id="input-select-file" type="file" name="file" accept=".pdf,.doc,.docx,.txt"
+                                        required>
                                     <button id="btn-upload-form" title="Upload" class="upload-btn" title="Upload">
                                         <img class="config" src="/static/svg/upload.svg" alt="Upload">
                                     </button>
                                 </form>
                             </div>
 
-                            <!-- Loading screen -->
-                            <div class="loadingScreen" id="loadingScreen">
+                            <!-- Loading screen (pdf being uploaded) -->
+                            <div class="loadingScreenUplaod" id="loadingScreenUpload">
                                 <div class="spinner">
                                     <div class="dot1"></div>
                                     <div class="dot2"></div>
                                     <div class="dot3"></div>
                                 </div>
                                 <div class="loading-text">
-                                    Analyzing your regulation...
+                                    Yor file is being uploaded...
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
+
+                {% include 'loading_regulations.html' %}
                 {%set regulations = custom_regulations%}
                 {% set custom = true %}
                 {% include 'regulations-template.html' %}
@@ -64,12 +69,12 @@
 </div>
 {% include 'footer.html' %}
 
-<script> 
+<script>
     document.addEventListener("DOMContentLoaded", function () {
         // Initialize the upload section and loading screen and listeners
         const uploadForm = document.querySelector('#upload-form');
         const uploadSection = document.getElementById('uploadSection');
-        const loadingScreen = document.getElementById('loadingScreen');
+        const loadingScreen = document.getElementById('loadingScreenUpload');
         const pollingIntervals = {};
         document.querySelector('#btn-open-upload').addEventListener('click', openUploadSection);
         document.querySelector('#btn-upload-form').addEventListener('click',  submitUploadForm);
@@ -83,17 +88,17 @@
         document.querySelectorAll('.btn.start').forEach(button => {
             button.addEventListener('click', startRegulation);
         });
-    
+
         function submitUploadForm(event) {
-            if(event)
+            if (event)
                 event.preventDefault();
             // check if a file is selected
-            const fileInput = uploadForm.querySelector('#input-select-file');    
+            const fileInput = uploadForm.querySelector('#input-select-file');
             if (!fileInput.files.length) {
                 alert('Please select a file to upload.');
                 return;
             }
-            
+
             const formData = new FormData(uploadForm);
             uploadSection.style.display = 'none';
             loadingScreen.style.display = 'flex';
@@ -101,22 +106,22 @@
                 method: 'POST',
                 body: formData
             })
-            .then(response => response.json())
-            .then(data => {
-                loadingScreen.style.display = 'none';
-                if (data.result=="success") {
-                    alert('Upload successful!');
-                    location.reload();
-                } else {
-                    alert(data.error || 'Upload failed.');
+                .then(response => response.json())
+                .then(data => {
+                    loadingScreen.style.display = 'none';
+                    if (data.result == "success") {
+                        alert('Upload successful!');
+                        location.reload();
+                    } else {
+                        alert(data.error || 'Upload failed.');
+                        uploadSection.style.display = 'block';
+                    }
+                })
+                .catch(error => {
+                    loadingScreen.style.display = 'none';
+                    alert('Error uploading file: ' + error);
                     uploadSection.style.display = 'block';
-                }
-        })
-            .catch(error => {
-                loadingScreen.style.display = 'none';
-                alert('Error uploading file: ' + error);
-                uploadSection.style.display = 'block';
-            });
+                });
         }
 
         function openUploadSection() {
@@ -175,7 +180,7 @@
 
 
         function fetchRegulationContent(regId) {
-            
+
             const wasExpanded = isArrowToggleActive(regId);
 
             fetch(`/check_regulation?regulation_id=${regId}`)
@@ -190,8 +195,8 @@
                         //vecchio ul
                         const oldUl = wrapper.querySelector('.device-requirements ul');
                         const tempDiv = document.createElement('div');
-                        tempDiv.innerHTML = html; 
-                        
+                        tempDiv.innerHTML = html;
+
                         if (wasExpanded) {
                             // nuovo ul
                             const deviceRequirements = tempDiv.querySelector(".device-requirements");
@@ -209,17 +214,14 @@
                         // replace the old ul with the new one
                         //wrapper.querySelector('.device-requirements ul').innerHTML = tempDiv.querySelector('.device-requirements ul').innerHTML;
                         wrapper.innerHTML = tempDiv.innerHTML;
-        
-
                         addListenersRegulation(wrapper.closest('.regulation-div'));
-                        
                     }
                 })
                 .catch(err => {
                     console.error("Polling error:", err);
                 });
         }
-
+      
         function checkPollingRegulation(regulationDiv){
             const regId = regulationDiv.getAttribute("regulation_id");
             if (!regId){
