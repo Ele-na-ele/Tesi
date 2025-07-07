@@ -5,7 +5,7 @@
 {% endif %}
 
 <div class="sezione-switch regulation-div" regulation_id="{{ r.regulation_id }}">
-    <div class="riga-superiore">
+    <div class="riga-superiore {% if r.is_default == 0 %} custom {% endif %}">
         {% if not LOADING %}
             <label class="switch">
                 <input name="regulation_{{r.regulation_id}}" class="regulation-slider" type="checkbox" {% if r.enabled %}

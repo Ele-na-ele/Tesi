@@ -167,6 +167,7 @@
                 });*/
                 container.addEventListener('click', () => {
                     isHidden = hiddenContent.classList.toggle('hide');
+                    hiddenContent.style.display = isHidden ? 'none' : 'block';
                     if(isHidden){
                         arrow.classList.remove('up');
                         arrow.classList.add('down');

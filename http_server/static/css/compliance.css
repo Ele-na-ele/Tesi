@@ -99,6 +99,31 @@ input:checked+.slider:before {
 
 }
 
+@media (max-width: 1000px) {
+
+    .riga-superiore {
+        display: flex;
+        flex-wrap: wrap;
+        /* Elementi vanno a capo */
+        gap: 10px;
+        /* Spazio tra gli elementi */
+    }
+
+    /* Sovrascrivi per .riga-superiore.custom (nowrap) */
+    .riga-superiore.custom {
+        flex-wrap: nowrap !important;
+        /* Forza nowrap */
+    }
+
+    /* Stile per il pulsante "Personalise" su schermi piccoli */
+    .btn.pers-custom-reg {
+        display: block;
+        margin-left: 0;
+        margin-top: 0.5rem;
+        width: 100%;
+    }
+}
+
 .elenco {
     margin-left: 82px;
     /* Allineato con il nome (50px switch + 12px margin) */
@@ -132,6 +157,20 @@ input:checked+.slider:before {
     left: 0;
 }
 
+@media (max-width: 750px) {
+    .elenco {
+        margin-left: 25px;
+        padding-left: 8px;
+    }
+
+    .toggle-container {
+
+        margin-left: 0;
+        /* Rimuove il margine sinistro per schermi piccoli */
+    }
+
+}
+
 li .btn {
     vertical-align: middle;
     line-height: 0.5rem;
@@ -148,8 +187,12 @@ li .btn {
 
 
 .btn.start {
-    margin-left: 25rem;
-    margin-top: -2rem;
+    display: block;
+    width: auto;
+    margin-top: 0.5rem;
+    margin-left: 25px;
+    order: 1;
+    /* Posizionalo dopo gli altri elementi */
 }
 
 .btn:hover {
@@ -193,16 +236,17 @@ li .btn {
     /* Micro-aggiustamento verticale */
 }
 
+.hide{
+    display: none;
+}
+
 .hidden-content {
+    display: none;
     margin-top: 8px;
     padding: 10px;
     background: #f5f5f5;
     border-radius: 4px;
 
-}
-
-.hide{
-    display: none;
 }
 
 /* bottne */
@@ -423,6 +467,22 @@ li .btn {
 .upload {
     padding: 0rem;
 
+}
+
+@media (max-width: 750px) {
+    .upload {
+        display: flex;
+        flex-direction: row;
+    }
+
+    .upload .btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        white-space: normal;
+        height: 100%;
+    }
 }
 
 #uploadSection form {
@@ -653,4 +713,94 @@ li .btn {
     margin-left: auto;
     margin-right: 1rem;
     display: block;
+}
+
+.btn.pers-custom-reg {
+    max-width: 9rem;
+    white-space: normal;
+    overflow-wrap: break-word;
+    text-align: center;
+    font-size: 0.8rem;
+    margin-left: auto;
+    margin-right: 1rem;
+    display: block;
+}
+
+@media (max-width: 750px) {
+    .btn.pers-custom-reg {
+        display: block;
+
+        margin-top: 0.5rem;
+        max-width: 100%;
+        height: 2rem;
+        margin-left: auto;
+        margin-right: 2rem;
+    }
+
+    .btn.start {
+        display: block;
+        width: 100%;
+        margin-top: 0.5rem;
+        /* Aggiunge spazio sopra il pulsante */
+        order: 1;
+        /* Posizionalo dopo gli altri elementi */
+    }
+
+}
+
+.regulation-content {
+    max-width: 90%;
+    width: 400px;
+    box-sizing: border-box;
+    overflow-x: auto;
+}
+
+.regulation-content table,
+.regulation-content ul {
+    max-width: 90%;
+    width: 700px;
+    box-sizing: border-box;
+    overflow-x: auto;
+    word-break: break-word;
+}
+
+@media (max-width: 750px) {
+    .btn.pers-custom-reg {
+        margin-right: 0;
+    }
+
+    .regulation-content {
+        padding: 0.5rem 0.2rem;
+        max-width: 300px;
+    }
+
+    .toggle-container {
+        margin-left: 18px;
+
+    }
+}
+
+@media (max-width: 500px) {
+
+    .regulation-content {
+        padding: 0.5rem 0.2rem;
+        max-width: 250px;
+    }
+}
+
+@media (max-width: 1000px) {
+    .device-requirements {
+        display: block;
+        /* Torna al flusso normale */
+        overflow: visible;
+    }
+
+    .btn.start {
+        width: auto;
+        /* Larghezza naturale */
+        margin: 0.5rem 0;
+    }
+
+    /* Se vuoi mantenere il pulsante a larghezza piena */
+    /* .btn.start { width: 100%; } */
 }

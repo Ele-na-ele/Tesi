@@ -294,6 +294,39 @@ label {
   transition: .4s;
 }
 
+@media (max-width: 720px) {
+  .switch {
+    width: 60px;
+    height: 34px;
+    min-width: 60px;
+    min-height: 34px;
+    max-width: 60px;
+    max-height: 34px;
+  }
+
+  .slider,
+  .slider.round {
+    width: 60px;
+    height: 34px;
+    min-width: 60px;
+    min-height: 34px;
+    max-width: 60px;
+    max-height: 34px;
+  }
+
+  .slider:before,
+  .slider.round:before {
+    width: 26px;
+    height: 26px;
+    left: 4px;
+    bottom: 4px;
+    min-width: 26px;
+    min-height: 26px;
+    max-width: 26px;
+    max-height: 26px;
+  }
+}
+
 input:checked+.slider {
   background-color: var(--accent-color);
 }
@@ -336,6 +369,13 @@ input:checked+.slider:before {
 
 }
 
+@media (max-width: 720px) {
+  .outline {
+    margin: 2px 5px;
+    padding: 1rem;
+    margin-bottom: 80px;
+  }
+}
 
 
 .noRunTResponse {
