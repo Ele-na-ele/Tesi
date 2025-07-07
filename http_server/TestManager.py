@@ -3,7 +3,6 @@ import multiprocessing as mp
 import time
 import json
 from multiprocessing.pool import ThreadPool
-
 from mulini_tests import local_connectivity_test
 from mulini_tests import unused_ports_test
 from mulini_tests import tls_intercept_test
@@ -12,23 +11,10 @@ from mulini_tests import sample_test
 from mulini_tests import personal_information_test
 
 
-
 # THIS FUNCTIONM TAKES THE TEST INFO AND EXECUTES EVERYTHING: first you should set the status to running
 #function to execute the tests (step=0 by default means it is a new start, otherwise it means it is a step of an already running test)
-def exec_test(test_row,db_file):
-    instance_id = test_row["instance_id"]
+def exec_test(test_row):
     test_type = test_row["test_type"]
-    
-    # update test status to running
-    dbt = DBTests()
-    #dbt.connectDB(db_file)
-    
-    
-    #test_row["status"] = "running"
-    # set status to running and clear the output data
-    # this is important to avoid confusion with the previous steps
-    #dbt.update_test_info(instance_id=instance_id, status="running",output_data={})
-    #dbt.disconnectDB()
     
     if test_type == "local_connectivity":
         local_connectivity_test.exec(test_row)
@@ -42,7 +28,6 @@ def exec_test(test_row,db_file):
         personal_information_test.exec(test_row)
     else:
         sample_test.exec(test_row)
-    
     return
 
 
@@ -65,7 +50,7 @@ class TestManager():
 
     def execute_test(self, test_row):
         # Execute a single test
-        exec_test(test_row,self.db_file)
+        exec_test(test_row)
 
     def set_num_workers(self, num_workers):
         print("Changing number of workers to: ",num_workers)
@@ -109,6 +94,5 @@ class TestManager():
                 self.dbt.update_test_info(test_row["instance_id"], status="scheduled")
                 self.dbt.disconnectDB()
                 # Execute the test in a separate process
-                #self.pool.apply_async(func=self.execute_test, args=(test_row,))
                 self.pool.apply_async(self.execute_test, args=(test_row,))
                 time.sleep(0.05)

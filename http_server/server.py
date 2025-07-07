@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request, redirect, make_response
 import configparser
 from TestManager import TestManager
+from LLMRegulationsManager import LLMRegulationsManager
 from RequestHandler import RequestHandler
 from threading import Thread
 import psutil
@@ -28,6 +29,7 @@ num_workers = int(config['TESTS']['DefaultNumWorkers'])
 
 
 test_manager = TestManager(db_file = db_file,num_workers = num_workers)
+llm_reg_manager = LLMRegulationsManager(db_file = db_file)
 req_handler = RequestHandler(db_file = db_file,debug=debug)
 
 app = Flask(__name__)
@@ -552,11 +554,15 @@ if __name__ == "__main__":
     with open(log_file, 'a') as log:
         log.write(f"HTTP server running on port {listen_port}\n")
         
-    #start the test manager
-    #test_manager.start()
-    
+    #start the test manager on a seprate thread
     tm_thread = Thread(target=test_manager.run)
     tm_thread.daemon = True
     tm_thread.start()
     
+    #start the LLM Regulation Parser
+    llm_reg_thread = Thread(target=llm_reg_manager.run)
+    llm_reg_thread.daemon = True
+    llm_reg_thread.start()
+    
+    # start the flask app
     app.run(debug=True, host='0.0.0.0', port=listen_port)

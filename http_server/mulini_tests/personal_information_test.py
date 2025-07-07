@@ -3,7 +3,7 @@ import json
 import os
 import subprocess
 import traceback
-import shutil  # Import necessario per sovrascrivere il file originale
+import shutil
 import datetime
 import re
 from presidio_analyzer import AnalyzerEngine
@@ -434,13 +434,13 @@ def stop_and_analyze(test_info):
         pcap_name = input_data["pcap_name"]
         tshark_pid = input_data["tshark_pid"]
 
-        if is_tshark_process(tshark_pid):  # Assicurati che tshark_pid sia definito
+        if is_tshark_process(tshark_pid):  # Check that the pid points to a tshark
             try:
                 proc = psutil.Process(tshark_pid)
                 if proc.is_running():
-                    proc.terminate()  # Tenta di terminare il processo
+                    proc.terminate()  # Try to terminate the process gracefully
                     try:
-                        proc.wait(timeout=20)  # Aspetta che il processo termini
+                        proc.wait(timeout=20)  # wait for termination
                     except psutil.TimeoutExpired:
                         print(f"Timeout: Process {tshark_pid} did not terminate in time.")
                         proc.kill()
@@ -455,7 +455,7 @@ def stop_and_analyze(test_info):
             print(f"Process with PID {tshark_pid} is not 'tshark'.")
 
         try:
-            os.waitpid(tshark_pid, 0)  # Rimuove il processo zombie
+            os.waitpid(tshark_pid, 0)  # Kill zombie process if exists
             print(f"Zombie process {tshark_pid} cleaned up.")
         except ChildProcessError:
             print(f"No zombie process to clean up for PID {tshark_pid}.")
@@ -467,7 +467,7 @@ def stop_and_analyze(test_info):
         next_output_data = dict()
         next_output_data["res"]=test_result 
 
-           #remove analyzed pcap
+        #remove analyzed pcap
         if os.path.exists(pcap_name):
             try:
                 os.remove(pcap_name)

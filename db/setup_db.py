@@ -102,7 +102,8 @@ table_definitions = {
         "file_name TEXT NOT NULL",
         "enabled INTEGER DEFAULT 0",
         "is_default INTEGER DEFAULT 1",
-        "custom_status TEXT"
+        "custom_status TEXT DEFAULT 'complete'",
+        "custom_message TEXT DEFAULT ''"
     ],
     
     "regulations_tests": [

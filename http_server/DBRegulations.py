@@ -203,12 +203,14 @@ class DBRegulations(DatabaseConnection):
         file_name = regulation.get("file_name", "")
         enabled = regulation.get("enabled", 0)
         is_default = regulation.get("is_default", 0)
-
+        custom_status = regulation.get("custom_status", "complete")
+        custom_message = regulation.get("custom_message", "")
+        
         query = """
-            INSERT INTO regulations (name, full_name, description, full_description, url, file_name, enabled, is_default)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+            INSERT INTO regulations (name, full_name, description, full_description, url, file_name, enabled, is_default, custom_status, custom_message)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
         """
-        self.executeSql(query, (name, full_name, description, full_description, url, file_name, enabled, is_default))
+        self.executeSql(query, (name, full_name, description, full_description, url, file_name, enabled, is_default, custom_status, custom_message))
         
             
     def get_custom_regulations_count(self):
@@ -234,7 +236,43 @@ class DBRegulations(DatabaseConnection):
             
         """
         self.executeSql(query, (regulation_id,regulation_id,regulation_id))
+    
+    def get_pending_regulations(self):
+        query = """
+            SELECT *
+            FROM regulations
+            WHERE custom_status = 'pending'
+        """
+        self.dictionaryCursor(True)
+        res = self.executeSql(query)
+        pending_regulations = [dict(d) for d in res]
+        return pending_regulations
+
+    
+    
+    # Update the regulation information based on the provided keyword arguments
+    def update_regulation_info(self, regulation_id, **kwargs):
+        accepted_keys = ["name", "full_name", "description", "full_description", "url", "file_name", "enabled", "is_default", "custom_status","custom_message"]
+        kwargs = {key: value for key, value in kwargs.items() if key in accepted_keys}
+        set_clause = ", ".join([f"{key} = ?" for key in kwargs.keys()])
+        values = list(kwargs.values())
+        values.append(regulation_id)
         
+        query = f"""
+            UPDATE regulations
+            SET {set_clause}
+            WHERE regulation_id = ?;
+        """
+        self.executeSql(query, tuple(values))
+
+    def reset_scheduled_running_regulations(self):
+        query = """
+            UPDATE regulations
+            SET custom_status = 'pending'
+            WHERE custom_status = 'scheduled' or custom_status = 'running';
+        """
+        self.executeSql(query)
+    
     
 if __name__ == "__main__":
      #parse config file

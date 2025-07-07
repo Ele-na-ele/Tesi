@@ -244,8 +244,6 @@ def get_test_parameters(test_info):
         status = test_info["status"]
         dbt.update_test_info(instance_id=instance_id, status="running",start_time=str(datetime.datetime.now()))
 
-
-
         next_step_number = step_number + 1
         next_input_data = {}
 
