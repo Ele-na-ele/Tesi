@@ -152,7 +152,7 @@
             const container = regulation_div.querySelector('.toggle-container');
             if(container){
                 const arrow = container.querySelector('.arrow');
-                const hiddenContent = container.querySelector('.regulation-details-text');
+                const hiddenContent = container.querySelector('.hidden-content');
                 /*
                 container.addEventListener('click', () => {
                     if (hiddenContent.style.display === 'none' || hiddenContent.style.display === '') {
@@ -166,7 +166,7 @@
                     }
                 });*/
                 container.addEventListener('click', () => {
-                    isHidden = hiddenContent.classList.toggle('hidden-content');
+                    isHidden = hiddenContent.classList.toggle('hide');
                     if(isHidden){
                         arrow.classList.remove('up');
                         arrow.classList.add('down');
@@ -198,7 +198,7 @@
                     const reg_div = document.querySelector(`.regulation-div[regulation_id="${regId}"]`);
                     const reg_content = reg_div.querySelector(".regulation-content");
                     const reg_header = reg_div.querySelector(".riga-superiore");
-                    const reg_more_details = reg_div.querySelector(".regulation-details-text");
+                    const reg_more_details = reg_div.querySelector(".hidden-content");
                     const tempDiv = document.createElement('div');
                     tempDiv.innerHTML = html;
                     
@@ -228,7 +228,7 @@
                         reg_header.innerHTML = tempDiv.querySelector('.riga-superiore').innerHTML;
                     }
                     if (reg_more_details) {
-                        reg_more_details.innerHTML = tempDiv.querySelector('.regulation-details-text').innerHTML;
+                        reg_more_details.innerHTML = tempDiv.querySelector('.hidden-content').innerHTML;
                     }
                     addListenersRegulation(reg_div);
                     checkPollingRegulation(reg_div);
@@ -313,9 +313,9 @@
             //take the element to toggle the visibility: the closest div with class regulation-content
             regulationDivDynamic = this.closest('.regulation-div').querySelector('.regulation-content-dynamic');
             if (this.checked) {
-                regulationDivDynamic.classList.remove('hidden-content');
+                regulationDivDynamic.classList.remove('hide');
             } else {
-                regulationDivDynamic.classList.add('hidden-content');
+                regulationDivDynamic.classList.add('hide');
             }
             checkPollingRegulation(this.closest('.regulation-div'))
         }

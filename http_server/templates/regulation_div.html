@@ -59,7 +59,7 @@
                 </div>
                 <br>
 
-                <div class="regulation-content-dynamic {% if not r.enabled %} hidden-content {% endif %}">
+                <div class="regulation-content-dynamic {% if not r.enabled %} hide {% endif %}">
                     {% set MAX_DEVICES_DISPLAYED = 4 %}
                     <div class="summary regulation-summary" enable_polling="{{ r.n_review > 0 or r.custom_status == 'running' or r.custom_status == 'pending' or r.custom_status == 'scheduled'}}">
                         <p>Summary</p>
@@ -132,7 +132,7 @@
                 <div class="arrow down"></div>
                 <span>More details on the regulation</span>
             </div>
-            <div class="hidden-content regulation-details-text">
+            <div class="hide hidden-content">
                 {{ r.full_description }}
                 {% if r.url %}
                 <br> <a href="{{ r.url }}" target="_blank">More about the regulation here</a>
