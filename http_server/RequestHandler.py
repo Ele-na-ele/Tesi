@@ -266,7 +266,7 @@ class RequestHandler():
         return True, message, 200
 
     # handle the periodical polling
-    def handle_check_instance(self,instance_id):
+    def handle_polling_instanced_test(self,instance_id):
         try:
             self.dbt.connectDB(self.db_file)
             active_test = self.dbt.get_test_info(instance_id=instance_id)
@@ -450,8 +450,7 @@ class RequestHandler():
         
         return custom_regulations, default_regulations
     
-    def handle_check_regulation(self, regulation_id, extended_info = True):
-
+    def handle_polling_regulation(self, regulation_id, extended_info = True):
         try:
             self.dbr.connectDB(self.db_file)
             regulation = self.dbr.get_regulation_info(regulation_id,extended_info=extended_info)
@@ -459,9 +458,9 @@ class RequestHandler():
                 return False, "Regulation not found", 400
             if extended_info:
                 regulation = self.dbr.get_regulation_attributes(regulation)
-                
             self.dbr.disconnectDB()
         except:
+            self.dbr.disconnectDB()
             return False, "Error connecting to the database", 500
     
         message = {

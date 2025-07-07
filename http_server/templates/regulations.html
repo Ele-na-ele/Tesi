@@ -1,10 +1,9 @@
 <link type="text/css" href="/static/css/details.css" rel="stylesheet" />
 <link type="text/css" href="/static/css/style.css" rel="stylesheet" />
-
-
-
 <link type="text/css" href="/static/css/compliance.css" rel="stylesheet" />
+
 {% include 'navbar.html' %}
+
 <div class="background">
     <div class="centered">
         <div class="home-title">Your Regulations</div>
@@ -41,27 +40,26 @@
                                     <div class="dot3"></div>
                                 </div>
                                 <div class="loading-text">
-                                    Yor file is being uploaded...
+                                    Your file is being uploaded...
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                {% include 'loading_regulations.html' %}
-                {%set regulations = custom_regulations%}
-                {% set custom = true %}
-                {% include 'regulations-template.html' %}
+                {% for r in custom_regulations %}
+                {% include 'regulation_div.html' %}
+                {% endfor %}
+
             </div>
 
         </div>
         <div class="home-title" style="margin-left: 7rem; margin-top:-6rem;">Default Regulations</div>
         <div class="modal-content">
             <div class="outline">
-
-                {%set regulations = default_regulations%}
-                {% set custom = false %}
-                {% include 'regulations-template.html' %}
+                {% for r in default_regulations %}
+                {% include 'regulation_div.html' %}
+                {% endfor %}
             </div>
         </div>
     </div>
@@ -84,10 +82,7 @@
             addListenersRegulation(div);
         });
 
-        //add event listener for start buttons
-        document.querySelectorAll('.btn.start').forEach(button => {
-            button.addEventListener('click', startRegulation);
-        });
+        
 
         function submitUploadForm(event) {
             if (event)
@@ -145,61 +140,75 @@
             const arrowToggle = regulation_div.querySelector('.regulation-content .arrow-toggle');
             if (arrowToggle) {
                 arrowToggle.addEventListener('click', toggleDevices);
-            } else {
-                console.warn(`Arrow toggle not found in regulation-div with id ${regulation_div.id}`);
             }
 
             // add event listener to the regulation slider
             const regulationSlider = regulation_div.querySelector('.regulation-slider');
             if (regulationSlider) {
                 regulationSlider.addEventListener('change', handleRegulationToggle);
-            } else {
-                console.warn(`Regulation slider not found in regulation_div with id ${regulation_div.id}`);
             }
 
             // add event listener for toggle-container
             const container = regulation_div.querySelector('.toggle-container');
-            const arrow = container.querySelector('.arrow');
-            const hiddenContent = container.querySelector('.hidden-content');
-        
-            container.addEventListener('click', () => {
-                if (hiddenContent.style.display === 'none' || hiddenContent.style.display === '') {
-                    hiddenContent.style.display = 'flex';
-                    arrow.classList.remove('down');
-                    arrow.classList.add('up');
-                } else {
-                    hiddenContent.style.display = 'none';
-                    arrow.classList.remove('up');
-                    arrow.classList.add('down');
-                }
+            if(container){
+                const arrow = container.querySelector('.arrow');
+                const hiddenContent = container.querySelector('.regulation-details-text');
+                /*
+                container.addEventListener('click', () => {
+                    if (hiddenContent.style.display === 'none' || hiddenContent.style.display === '') {
+                        hiddenContent.style.display = 'flex';
+                        arrow.classList.remove('down');
+                        arrow.classList.add('up');
+                    } else {
+                        hiddenContent.style.display = 'none';
+                        arrow.classList.remove('up');
+                        arrow.classList.add('down');
+                    }
+                });*/
+                container.addEventListener('click', () => {
+                    isHidden = hiddenContent.classList.toggle('hidden-content');
+                    if(isHidden){
+                        arrow.classList.remove('up');
+                        arrow.classList.add('down');
+                    } else {
+                        arrow.classList.remove('down');
+                        arrow.classList.add('up');
+                    }
+                });
+
+            }
+
+            //add event listener for start buttons
+            regulation_div.querySelectorAll('.btn.start').forEach(button => {
+                button.addEventListener('click', startRegulation);
             });
-
-            return regulation_div;
-
         }
 
 
         function fetchRegulationContent(regId) {
 
-            const wasExpanded = isArrowToggleActive(regId);
-
-            fetch(`/check_regulation?regulation_id=${regId}`)
+            const wasDeviceListExpanded = isArrowToggleActive(regId);
+            fetch(`/polling_regulation?regulation_id=${regId}`)
                 .then(response => {
                     if (response.status === 200) return response.text();
                     else throw new Error(`Errore ${response.status} dal server`);
                 })
                 .then(html => {
                     //const wrapper = document.getElementById(`regulation_div_${regId}`);
-                    const wrapper = document.querySelector(`.regulation-div[regulation_id="${regId}"] .regulation-content`);
-                    if (wrapper) {
+                    const reg_div = document.querySelector(`.regulation-div[regulation_id="${regId}"]`);
+                    const reg_content = reg_div.querySelector(".regulation-content");
+                    const reg_header = reg_div.querySelector(".riga-superiore");
+                    const reg_more_details = reg_div.querySelector(".regulation-details-text");
+                    const tempDiv = document.createElement('div');
+                    tempDiv.innerHTML = html;
+                    
+                    if (reg_content) {
                         //vecchio ul
-                        const oldUl = wrapper.querySelector('.device-requirements ul');
-                        const tempDiv = document.createElement('div');
-                        tempDiv.innerHTML = html;
-
-                        if (wasExpanded) {
+                        const oldUl = reg_content.querySelector('.device-requirements ul');
+                        
+                        if (wasDeviceListExpanded) {
                             // nuovo ul
-                            const deviceRequirements = tempDiv.querySelector(".device-requirements");
+                            const deviceRequirements = tempDiv.querySelector(".regulation-content .device-requirements");
                             if (deviceRequirements) {
                                 const arrowToggle = deviceRequirements.querySelector(".arrow-toggle");
                                 const additionalDevices = deviceRequirements.querySelectorAll(".additional-device");
@@ -213,9 +222,16 @@
                         }
                         // replace the old ul with the new one
                         //wrapper.querySelector('.device-requirements ul').innerHTML = tempDiv.querySelector('.device-requirements ul').innerHTML;
-                        wrapper.innerHTML = tempDiv.innerHTML;
-                        addListenersRegulation(wrapper.closest('.regulation-div'));
+                        reg_content.innerHTML = tempDiv.querySelector(".regulation-content").innerHTML;
                     }
+                    if (reg_header) {
+                        reg_header.innerHTML = tempDiv.querySelector('.riga-superiore').innerHTML;
+                    }
+                    if (reg_more_details) {
+                        reg_more_details.innerHTML = tempDiv.querySelector('.regulation-details-text').innerHTML;
+                    }
+                    addListenersRegulation(reg_div);
+                    checkPollingRegulation(reg_div);
                 })
                 .catch(err => {
                     console.error("Polling error:", err);
@@ -228,7 +244,7 @@
                 console.log(`No regulation_id found for div:`, regulationDiv);
                 return;
             }
-            var enablePolling = regulationDiv.querySelector(".regulation-content .summary").getAttribute("enable_polling") == "True";
+            var enablePolling = regulationDiv.querySelector(".regulation-content .regulation-summary").getAttribute("enable_polling") == "True";
             // get the toggle: the closest input checkbox with class regulation-slider, not inside the div
             const enableSlider = regulationDiv.querySelector(".regulation-slider");
             var enableStatus = true;
@@ -282,7 +298,7 @@
                     } else {
                         //set enable_polling attribute to True
                         const regulationDiv = document.querySelector(`.regulation-div[regulation_id="${reg_id}"]`);
-                        const summaryDiv = regulationDiv.querySelector(".regulation-content .summary");
+                        const summaryDiv = regulationDiv.querySelector(".regulation-content .regulation-summary");
                         if (summaryDiv)
                             summaryDiv.setAttribute("enable_polling", "True");
                         checkPollingRegulation(regulationDiv)
@@ -295,12 +311,13 @@
         }
         function handleRegulationToggle() {
             //take the element to toggle the visibility: the closest div with class regulation-content
-            regulationDiv = this.closest('.regulation-div').querySelector('.regulation-content');
+            regulationDivDynamic = this.closest('.regulation-div').querySelector('.regulation-content-dynamic');
             if (this.checked) {
-                regulationDiv.classList.remove('hidden-content');
+                regulationDivDynamic.classList.remove('hidden-content');
             } else {
-                regulationDiv.classList.add('hidden-content');
+                regulationDivDynamic.classList.add('hidden-content');
             }
+            checkPollingRegulation(this.closest('.regulation-div'))
         }
 
         function toggleDevices() {

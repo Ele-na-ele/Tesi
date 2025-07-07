@@ -1,0 +1,149 @@
+{% if r.custom_status != "" and r.custom_status != "complete" %}
+    {% set LOADING = true %}
+{% else %}
+    {% set LOADING = false %}
+{% endif %}
+
+<div class="sezione-switch regulation-div" regulation_id="{{ r.regulation_id }}">
+    <div class="riga-superiore">
+        {% if not LOADING %}
+            <label class="switch">
+                <input name="regulation_{{r.regulation_id}}" class="regulation-slider" type="checkbox" {% if r.enabled %}
+                    checked {% endif %} value="{{ r.regulation_id }}">
+                <span class="slider"></span>
+            </label>
+        {% endif %}
+
+        <div class="nome-sezione"> {{ r.display_name }}</div>
+        
+        {% if r.is_default == 0 %}
+            <button class="btn pers-custom-reg" data-regulation-id="{{ r.regulation_id }}">Edit Info</button>
+        {% endif %}
+    </div>
+
+    {% if LOADING %}
+        <div class="regulation-content">
+            <div class="elenco summary">
+                <p> {{ r.description }}</p>
+            </div>
+            <div class="regulation-content-dynamic">
+                <div class="summary regulation-summary" enable_polling="{{ r.n_review > 0 or r.custom_status == 'running' or r.custom_status == 'pending' or r.custom_status == 'scheduled'}}">
+                    {% if r.custom_status != 'failed' and r.custom_status != 'complete' %}
+                    <div class="loader-container" style="display: flex;">
+                        <div class="loader-cert">
+                            <div class="dot"></div>
+                            <div class="dot"></div>
+                            <div class="dot"></div>
+                            <div class="dot"></div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="loading-text">
+                    STATUS: {{ r.custom_status }}
+                    <div class="busy-text">
+                        message from the db
+                        <br> sample1: Our AI is analysing your file...
+                        <br> sample2: Our AI is creating your tests...
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="regulation-content">
+            <div class="elenco">
+                
+                <div class="summary">
+                    <p>{{ r.description }}</p>
+                </div>
+                <br>
+
+                <div class="regulation-content-dynamic {% if not r.enabled %} hidden-content {% endif %}">
+                    {% set MAX_DEVICES_DISPLAYED = 4 %}
+                    <div class="summary regulation-summary" enable_polling="{{ r.n_review > 0 or r.custom_status == 'running' or r.custom_status == 'pending' or r.custom_status == 'scheduled'}}">
+                        <p>Summary</p>
+                        <ul>
+                            <li>Devices under review: {{ r.n_review }}</li>
+                            <li>Compliant devices: {{ r.n_comp }}</li>
+                            <li>Non-compliant devices: {{ r.n_non_comp }}</li>
+                        </ul>
+                    </div>
+                    
+                    {% if r.devices|length > 0 %}
+                    <div class="device-requirements">
+                        <p>Devices requiring this regulation:
+                        </p>
+                        <ul>
+                            {% for d in r.devices %}
+                            <li id="li_{{loop.index0}}" {% if loop.index0> MAX_DEVICES_DISPLAYED - 1 %}
+                                class="additional-device" style="display:none;" {% endif %}>
+                                {{ d.name }}
+                                {% if d.status == "pending" %}<img class="icon_status"
+                                    src="/static/demo/hourglass.png" alt="Waiting Icon" />
+
+                                {% elif d.status == "compliant" %} <img class="icon_status"
+                                    src="/static/svg/positive.svg" alt="Positive Icon" /> <button class="btn"
+                                    onclick="window.location.href='/manage_device?device_id={{d.dev_id}}'">View</button>
+                                {% elif d.status == "non_compliant" %} <img class="icon_status"
+                                    src="/static/svg/nonComplient.svg" alt="Negative Icon" /> <button
+                                    class="btn"
+                                    onclick="window.location.href='/manage_device?device_id={{d.dev_id}}'">View</button>
+                                {% elif d.status == "failed" %} <img class="icon_status"
+                                    src="/static/svg/negative.svg" alt="Failed Icon" /> <button class="btn"
+                                    onclick="window.location.href='/manage_device?device_id={{d.dev_id}}'">View</button>
+                                {% elif d.status == "running" %}
+                                <div class="loading-container">
+                                    <div class="loading-dots">
+                                        <div class="dot"></div>
+                                        <div class="dot"></div>
+                                        <div class="dot"></div>
+                                    </div>
+                                </div>
+
+                                <button class="btn"
+                                    onclick="window.location.href='/manage_device?device_id={{d.dev_id}}'">View</button>
+                                {% endif %}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% if r.devices|length > MAX_DEVICES_DISPLAYED %}
+                        <!-- Toggle posizionato dopo l'elenco -->
+                        <div regulation_id="{{ r.regulation_id }}" class="arrow-toggle">
+                            <span class="arrow-icon">▶</span>
+                            <span class="toggle-label">Show more</span>
+                        </div>
+                        {% endif %}
+                        <button class="btn start" value="{{ r.regulation_id }}">Test all devices</button>
+                    </div>
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+
+    {% endif %}
+
+    <br>
+
+    <div class="regulation-details">
+        <div class="toggle-container">
+            <div class="toggle-header">
+                <div class="arrow down"></div>
+                <span>More details on the regulation</span>
+            </div>
+            <div class="hidden-content regulation-details-text">
+                {{ r.full_description }}
+                {% if r.url %}
+                <br> <a href="{{ r.url }}" target="_blank">More about the regulation here</a>
+                {% elif r.file_path %}
+                <br> <a href="/download_regulation?regulation_id={{ r.regulation_id }}" target="_blank">View the
+                    regulation PDF</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+
+

@@ -322,8 +322,8 @@ def download_device_report():
 
 
 # function to handle periodical polling of the test status
-@app.route('/check_instance', methods=['GET'])
-def check_instance():
+@app.route('/polling_instanced_test', methods=['GET'])
+def polling_instanced_test():
     if request.is_json:
         req_data = request.get_json()
     else:
@@ -334,7 +334,7 @@ def check_instance():
     if instance_id is None or instance_id is None:
         return {"error":"You need to specify the instanced test"}, 400
     
-    success, message, return_code = req_handler.handle_check_instance(instance_id)    
+    success, message, return_code = req_handler.handle_polling_instanced_test(instance_id)    
     
     if not success:
         return {"error": message}, return_code
@@ -452,8 +452,8 @@ def start_regulation():
     return {"result":"success"}, return_code
 
 # function to handle periodical polling of the regulation status
-@app.route('/check_regulation', methods=['GET'])
-def check_regulation():
+@app.route('/polling_regulation', methods=['GET'])
+def polling_regulation():
     if request.is_json:
         req_data = request.get_json()
     else:
@@ -464,13 +464,13 @@ def check_regulation():
     if regulation_id is None:
         return {"error":"You need to specify the regulation"}, 400
     
-    success, message, return_code = req_handler.handle_check_regulation(regulation_id)    
+    success, message, return_code = req_handler.handle_polling_regulation(regulation_id)    
     
     if not success:
         return {"error": message}, return_code
     
     regulation = message["regulation"]
-    return render_template('regulation_device.html',
+    return render_template('regulation_div.html',
                         r = regulation)
 
 # handle uload of a custom regulation coming as PDF file
@@ -501,7 +501,7 @@ def download_regulation():
     if regulation_id is None:
         return {"error":"You need to specify the regulation"}, 400
     
-    success, message, return_code = req_handler.handle_check_regulation(regulation_id,extended_info=True)    
+    success, message, return_code = req_handler.handle_polling_regulation(regulation_id,extended_info=True)    
     
     if not success:
         return {"error": message}, return_code

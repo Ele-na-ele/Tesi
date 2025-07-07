@@ -102,7 +102,7 @@ table_definitions = {
         "file_name TEXT NOT NULL",
         "enabled INTEGER DEFAULT 0",
         "is_default INTEGER DEFAULT 1",
-        "custom_status TEXT DEFAULT 'complete'",
+        "custom_status TEXT CHECK(custom_status IN ('','pending', 'running', 'complete','scheduled', 'failed'))",
         "custom_message TEXT DEFAULT ''"
     ],
     

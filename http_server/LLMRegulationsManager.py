@@ -30,14 +30,13 @@ class LLMRegulationsManager():
             self.dbr.connectDB(self.db_file)
             self.dbr.update_regulation_info(regulation_row["regulation_id"], custom_status="running")
             self.dbr.disconnectDB()
+            print("Regulation status updated to 'running'")
         except Exception as e:
             print("ERROR updating regulation status: ", e)
             return
-        
-        print("HERE goes the regulation LLM Parsing")
-        
-        for t in range(30):
-            print("Waiting for regulation to finish: ", regulation_row["regulation_id"], " - ", t)
+        a = 0
+        for i in range(20):
+            a = a + 1
             time.sleep(1)
         print("Regulation finished: ", regulation_row["regulation_id"])
         
@@ -87,15 +86,17 @@ class LLMRegulationsManager():
                 continue
 
             for regulation_row in pending_regulations:
+                print("Pending_reg:", len(pending_regulations))
                 # Mark the regulation as 'scheduled' in the database to avoid re-fetching it
                 try:
                     self.dbr.connectDB(self.db_file)
                     self.dbr.update_regulation_info(regulation_row["regulation_id"], custom_status="scheduled")
+                    print("Regulation marked as scheduled: ", regulation_row["regulation_id"])
                     self.dbr.disconnectDB()
                 except Exception as e:
                     print("ERROR: ",e)
                     continue
                 self.pool.apply_async(self.execute_regulation, args=(regulation_row,))
-                time.sleep(0.05) # small delay between regulations
+                time.sleep(0.1) # small delay between regulations
 
-            time.sleep(0.25)  # Small delay to avoid busy waiting
+            time.sleep(0.5)  # Small delay to avoid busy waiting

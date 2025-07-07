@@ -17,7 +17,7 @@ function pollTestStatus(forward = false) {
     const statusText = document.getElementById("statusText");
     if(statusText && !forward && statusText.textContent.trim() === "waiting") return;
     const instanceID = document.getElementById("instance_id").value;
-    const url = `/check_instance?instance_id=${instanceID}`;
+    const url = `/polling_instanced_test?instance_id=${instanceID}`;
     fetch(url)
         .then(response => {
             if (!response.ok) {
