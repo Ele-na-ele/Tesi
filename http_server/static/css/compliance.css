@@ -24,6 +24,7 @@
 }
 
 .slider {
+    width: 60px !important;
     position: absolute;
     cursor: pointer;
     top: 0;
@@ -109,10 +110,14 @@ input:checked+.slider:before {
         /* Spazio tra gli elementi */
     }
 
-    /* Sovrascrivi per .riga-superiore.custom (nowrap) */
-    .riga-superiore.custom {
+    .riga-superiore {
         flex-wrap: nowrap !important;
         /* Forza nowrap */
+    }
+
+    .riga-superiore.custom {
+        flex-wrap: wrap !important;
+        /* Permette agli elementi di andare a capo */
     }
 
     /* Stile per il pulsante "Personalise" su schermi piccoli */
@@ -158,10 +163,19 @@ input:checked+.slider:before {
 }
 
 @media (max-width: 750px) {
+
     .elenco {
         margin-left: 25px;
         padding-left: 8px;
     }
+
+    .toggle-container {
+        margin-left: 18.4px !important;
+    }
+
+
+
+
 
     .toggle-container {
 
@@ -236,7 +250,7 @@ li .btn {
     /* Micro-aggiustamento verticale */
 }
 
-.hide{
+.hide {
     display: none;
 }
 
@@ -730,11 +744,12 @@ li .btn {
     .btn.pers-custom-reg {
         display: block;
 
-        margin-top: 0.5rem;
+        margin-top: 0.3rem;
         max-width: 100%;
         height: 2rem;
-        margin-left: auto;
-        margin-right: 2rem;
+        margin-left: 0px;
+        margin-right: 0px;
+
     }
 
     .btn.start {
@@ -748,59 +763,61 @@ li .btn {
 
 }
 
-.regulation-content {
+.regulation-title {
+    font-size: 1.7rem;
+    font-weight: bold;
+    color: #333;
+    text-align: center;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.regulation-content-dynamic {
     max-width: 90%;
     width: 400px;
     box-sizing: border-box;
     overflow-x: auto;
 }
 
-.regulation-content table,
-.regulation-content ul {
+.regulation-content-dynamic table,
+.regulation-content-dynamic ul {
     max-width: 90%;
     width: 700px;
     box-sizing: border-box;
     overflow-x: auto;
     word-break: break-word;
-}
 
-@media (max-width: 750px) {
-    .btn.pers-custom-reg {
+    @media 20ax-wn.pers-custom-reg {
         margin-right: 0;
     }
 
-    .regulation-content {
-        padding: 0.5rem 0.2rem;
-        max-width: 300px;
-    }
-
-    .toggle-container {
-        margin-left: 18px;
-
-    }
+    .regulation-conding: 0.5rem 0.230m;
+    max-width: 300px;
 }
 
-@media (max-width: 500px) {
-
-    .regulation-content {
+/* Responsive adjustment for .regulation-content-dynamic on small screens */
+@media (max-width: 540px) {
+    .regulation-content-dynamic {
         padding: 0.5rem 0.2rem;
-        max-width: 250px;
+        width: 250px;
     }
+
 }
 
+
+
+/* Responsive adjustment for .device-requirements and .btn.start on small screens */
 @media (max-width: 1000px) {
     .device-requirements {
         display: block;
-        /* Torna al flusso normale */
-        overflow: visible;
+        /* Normal flow: visible */
     }
 
     .btn.start {
         width: auto;
-        /* Larghezza naturale */
-        margin: 0.5rem 0;
+        /* Larghezza adattata */
     }
-
-    /* Se vuoi mantenere il pulsante a larghezza piena */
-    /* .btn.start { width: 100%; } */
 }
+
+/* 

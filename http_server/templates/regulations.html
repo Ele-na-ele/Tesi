@@ -6,11 +6,11 @@
 
 <div class="background">
     <div class="centered">
-        <div class="home-title">Your Regulations</div>
 
+        <div class="home-title"> Regulations</div>
         <div class="modal-content">
             <div class="outline">
-
+                <div class="regulation-title">Your Regulations</div>
                 <div class="sezione-switch">
                     <div class="upload-regulation">
                         <div class="upload">
@@ -51,19 +51,19 @@
                 {% include 'regulation_div.html' %}
                 {% endfor %}
 
-            </div>
 
-        </div>
-        <div class="home-title" style="margin-left: 7rem; margin-top:-6rem;">Default Regulations</div>
-        <div class="modal-content">
-            <div class="outline">
-                {% for r in default_regulations %}
-                {% include 'regulation_div.html' %}
-                {% endfor %}
+
+
+                <div class="regulation-title">Default Regulations</div>
+                <div class="modal-content">
+
+                    {% for r in default_regulations %}
+                    {% include 'regulation_div.html' %}
+                    {% endfor %}
+                </div>
             </div>
         </div>
     </div>
-</div>
 </div>
 {% include 'footer.html' %}
 
@@ -75,14 +75,14 @@
         const loadingScreen = document.getElementById('loadingScreenUpload');
         const pollingIntervals = {};
         document.querySelector('#btn-open-upload').addEventListener('click', openUploadSection);
-        document.querySelector('#btn-upload-form').addEventListener('click',  submitUploadForm);
+        document.querySelector('#btn-upload-form').addEventListener('click', submitUploadForm);
 
         //add listener for each regulation div
         document.querySelectorAll('.regulation-div').forEach(div => {
             addListenersRegulation(div);
         });
 
-        
+
 
         function submitUploadForm(event) {
             if (event)
@@ -150,7 +150,7 @@
 
             // add event listener for toggle-container
             const container = regulation_div.querySelector('.toggle-container');
-            if(container){
+            if (container) {
                 const arrow = container.querySelector('.arrow');
                 const hiddenContent = container.querySelector('.hidden-content');
                 /*
@@ -168,7 +168,7 @@
                 container.addEventListener('click', () => {
                     isHidden = hiddenContent.classList.toggle('hide');
                     hiddenContent.style.display = isHidden ? 'none' : 'block';
-                    if(isHidden){
+                    if (isHidden) {
                         arrow.classList.remove('up');
                         arrow.classList.add('down');
                     } else {
@@ -202,11 +202,11 @@
                     const reg_more_details = reg_div.querySelector(".hidden-content");
                     const tempDiv = document.createElement('div');
                     tempDiv.innerHTML = html;
-                    
+
                     if (reg_content) {
                         //vecchio ul
                         const oldUl = reg_content.querySelector('.device-requirements ul');
-                        
+
                         if (wasDeviceListExpanded) {
                             // nuovo ul
                             const deviceRequirements = tempDiv.querySelector(".regulation-content .device-requirements");
@@ -238,10 +238,10 @@
                     console.error("Polling error:", err);
                 });
         }
-      
-        function checkPollingRegulation(regulationDiv){
+
+        function checkPollingRegulation(regulationDiv) {
             const regId = regulationDiv.getAttribute("regulation_id");
-            if (!regId){
+            if (!regId) {
                 console.log(`No regulation_id found for div:`, regulationDiv);
                 return;
             }
@@ -253,8 +253,8 @@
             if (enableSlider) {
                 enableStatus = enableSlider.checked;
             }
-            
-            enableStatus =  enableStatus && enablePolling;
+
+            enableStatus = enableStatus && enablePolling;
             console.log(enableStatus)
 
             // poll only if the regulation toggle is checked
@@ -263,7 +263,7 @@
                     console.log(`Inizio polling per regulation ${regId}`);
                     pollingIntervals[regId] = setInterval(() => {
                         fetchRegulationContent(regId);
-                    }, 3000 + parseInt(regId)*10);
+                    }, 3000 + parseInt(regId) * 10);
                 }
                 //div.classList.remove("hidden-content");
             } else {
@@ -276,7 +276,7 @@
             }
         }
 
-        (function checkPolling(){
+        (function checkPolling() {
             //document.querySelectorAll("[id^='regulation_div_']").forEach(div => {
             document.querySelectorAll(".regulation-div").forEach(div => checkPollingRegulation(div));
         })();
