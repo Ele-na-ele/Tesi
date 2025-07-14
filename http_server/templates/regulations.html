@@ -263,7 +263,7 @@
                     console.log(`Inizio polling per regulation ${regId}`);
                     pollingIntervals[regId] = setInterval(() => {
                         fetchRegulationContent(regId);
-                    }, 3000 + parseInt(regId) * 10);
+                    }, 3000);
                 }
                 //div.classList.remove("hidden-content");
             } else {
