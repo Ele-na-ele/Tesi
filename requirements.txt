@@ -7,3 +7,8 @@ weasyprint
 ifaddr
 pandas
 presidio_analyzer
+langgraph
+langchain
+langchain_mistralai
+langchain_google_genai
+langchain_openai

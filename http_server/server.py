@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, make_response
+from flask import Flask, render_template, request, redirect, make_response, jsonify
 import configparser
 from TestManager import TestManager
 from LLMRegulationsManager import LLMRegulationsManager
@@ -10,6 +10,7 @@ import os
 import json
 from weasyprint import HTML
 import io
+import subprocess
 
 debug = True
 
@@ -262,6 +263,63 @@ def manage_device():
                         available_tests=available_tests,
                         complete_tests=complete_tests,
                         )
+
+
+# function to handle the device management (active, available and complete tests)
+@app.route('/llm_compliance', methods=['GET'])
+def llm_compliance():
+    if request.is_json:
+        req_data = request.get_json()
+    else:
+        req_data = request.args
+    
+    device_id = req_data.get('device_id', None)
+    if device_id is None:
+        return {"error":"You need to specify a device"}, 400
+    
+    success, message, return_code = req_handler.handle_manage_device_request(device_id)    
+    
+    if not success:
+        return {"error": message}, return_code
+    
+    dev_info = message["dev_info"]
+    
+    return render_template('llm_compliance_check.html',
+                        dev_info=dev_info
+                        )
+
+
+@app.route('/send_text', methods=['POST'])
+def send_text():
+    data = request.get_json()
+    provision = data.get('message', '')
+    
+    print(f"User sent message: {provision}")
+
+    # Comando per eseguire lo script in background (su Linux/macOS)
+    cmd = ["/home/sara/Scrivania/MULINI/mulini-app/.venv/bin/python", "/home/sara/Scrivania/MULINI/mulini-app/http_server/mulini_tests/reactive_compliance_agent.py", provision]
+
+    # Avvia il processo in background senza bloccare Flask
+    subprocess.Popen(cmd) #, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+
+    return jsonify({"message": "Message received!"}), 200
+
+
+@app.route('/get_llm_response')
+def get_llm_response():
+    chunk_id = request.args.get('id', type=int)
+    chunk_file = f"chunk_{chunk_id}.txt"
+    if os.path.exists(chunk_file):
+        with open(chunk_file, "r", encoding="utf-8") as f:
+            content = f.read()
+        try:
+            os.remove(chunk_file)
+        except Exception as e:
+            print(f"Cannot remove {chunk_file}: {e}")
+        return jsonify({"content": content})
+    else:
+        return jsonify({"content": ""})
+
 
 # function to handle the info of the test of specific type for specific device
 @app.route('/manage_test', methods=['GET'])
