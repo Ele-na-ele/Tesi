@@ -100,6 +100,14 @@ input:checked+.slider:before {
 
 }
 
+.switch-title {
+    display: flex;
+    align-items: center;
+    /* allinea verticalmente al centro */
+    gap: 10px;
+    /* spazio tra gli elementi */
+}
+
 @media (max-width: 1000px) {
 
     .riga-superiore {
@@ -589,13 +597,6 @@ li .btn {
     transition: transform 0.1s;
 }
 
-.table-image a:hover .config {
-    riga-superiore transform: scale(1.2);
-    opacity: 1;
-    filter:
-        drop-shadow(0 4px 6px rgba(0, 0, 0, 1)) brightness(-1);
-}
-
 .loadingScreenUplaod {
     display: none;
     padding: 1.5rem;
@@ -622,7 +623,17 @@ li .btn {
 
 }
 
+.center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+
 .loader-container {
+
+    align-items: center;
+    justify-content: center;
     width: 100px;
     height: 100px;
     position: relative;
@@ -661,36 +672,36 @@ li .btn {
 }
 
 /* Posizioni angolari ravvicinate con dissolvenza */
+:root {
+    --rotation-time: 1.5s;
+}
+
 .loader-cert .dot:nth-child(1) {
     transform: rotate(0deg) translate(0, -30px);
-
     animation:
-        rotazione 2s infinite 0s,
-        dissolvenza 2s infinite -0.1s;
+        rotazione var(--rotation-time) infinite 0s,
+        dissolvenza var(--rotation-time) infinite -0.1s;
 }
 
 .loader-cert .dot:nth-child(2) {
-    transform: rotate(10deg) translate(0, -30px);
-
+    transform: rotate(0deg) translate(0, -30px);
     animation:
-        rotazione 2s infinite -0.10s,
-        dissolvenza 2s infinite -0.35s;
+        rotazione var(--rotation-time) infinite -0.10s,
+        dissolvenza var(--rotation-time) infinite -0.35s;
 }
 
 .loader-cert .dot:nth-child(3) {
-    transform: rotate(20deg) translate(0, -30px);
-
+    transform: rotate(0deg) translate(0, -30px);
     animation:
-        rotazione 2s infinite -0.2s,
-        dissolvenza 2s infinite -0.6s;
+        rotazione var(--rotation-time) infinite -0.2s,
+        dissolvenza var(--rotation-time) infinite -0.6s;
 }
 
 .loader-cert .dot:nth-child(4) {
-    transform: rotate(30deg) translate(0, -30px);
-
+    transform: rotate(0deg) translate(0, -30px);
     animation:
-        rotazione 2s infinite -0.3s,
-        dissolvenza 2s infinite -0.85s;
+        rotazione var(--rotation-time) infinite -0.3s,
+        dissolvenza var(--rotation-time) infinite -0.85s;
 }
 
 @keyframes rotazione {
@@ -703,11 +714,7 @@ li .btn {
     }
 }
 
-
-
 @keyframes dissolvenza {
-
-
     80% {
         opacity: 0;
     }
@@ -723,21 +730,36 @@ li .btn {
     white-space: normal;
     overflow-wrap: break-word;
     text-align: center;
-    font-size: 0.8rem;
+    font-size: 0.9rem;
     margin-left: auto;
     margin-right: 1rem;
     display: block;
 }
 
-.btn.pers-custom-reg {
-    max-width: 9rem;
-    white-space: normal;
-    overflow-wrap: break-word;
-    text-align: center;
-    font-size: 0.8rem;
+.btn.delete-regulation {
+
+    display: inline-block;
+    background-color: transparent;
+    border: 1px solid var(--accent-color);
+    cursor: pointer;
+    padding: 0.2rem 0.5rem;
+
+    margin-left: 0rem;
+
+}
+
+.btn.delete-regulation img {
+    width: 1rem;
+    height: 1rem;
+    vertical-align: middle;
+}
+
+.custom-command {
     margin-left: auto;
-    margin-right: 1rem;
-    display: block;
+    /* spinge gli elementi a destra */
+    display: flex;
+    gap: 8px;
+    /* spazio tra i pulsanti */
 }
 
 @media (max-width: 750px) {
@@ -745,8 +767,8 @@ li .btn {
         display: block;
 
         margin-top: 0.3rem;
-        max-width: 100%;
-        height: 2rem;
+
+
         margin-left: 0px;
         margin-right: 0px;
 
