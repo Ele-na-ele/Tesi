@@ -35,7 +35,7 @@ class LLMRegulationsManager():
             print("ERROR updating regulation status: ", e)
             return
         a = 0
-        while True: # for i in range(20): 
+        for i in range(20): 
             a = a + 1
             time.sleep(1)
         print("Regulation finished: ", regulation_row["regulation_id"])
