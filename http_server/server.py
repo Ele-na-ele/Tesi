@@ -11,6 +11,8 @@ import json
 from weasyprint import HTML
 import io
 import subprocess
+import sys
+
 
 debug = True
 
@@ -297,7 +299,7 @@ def send_text():
     print(f"User sent message: {provision}")
 
     # Comando per eseguire lo script in background (su Linux/macOS)
-    cmd = ["/home/sara/Scrivania/MULINI/mulini-app/.venv/bin/python", "/home/sara/Scrivania/MULINI/mulini-app/http_server/mulini_tests/reactive_compliance_agent.py", provision]
+    cmd = [sys.executable, basic_folder+"/http_server/mulini_tests/reactive_compliance_agent.py", provision]
 
     # Avvia il processo in background senza bloccare Flask
     subprocess.Popen(cmd) #, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL

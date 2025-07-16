@@ -21,7 +21,6 @@ class LLMRegulationsManager():
         except:
             pending_regulations = []
             
-        print("Pending regulations fetched: ", len(pending_regulations))
         return pending_regulations
 
     def execute_regulation(self, regulation_row):
@@ -30,7 +29,6 @@ class LLMRegulationsManager():
             self.dbr.connectDB(self.db_file)
             self.dbr.update_regulation_info(regulation_row["regulation_id"], custom_status="running")
             self.dbr.disconnectDB()
-            print("Regulation status updated to 'running'")
         except Exception as e:
             print("ERROR updating regulation status: ", e)
             return
@@ -86,12 +84,10 @@ class LLMRegulationsManager():
                 continue
 
             for regulation_row in pending_regulations:
-                print("Pending_reg:", len(pending_regulations))
                 # Mark the regulation as 'scheduled' in the database to avoid re-fetching it
                 try:
                     self.dbr.connectDB(self.db_file)
                     self.dbr.update_regulation_info(regulation_row["regulation_id"], custom_status="scheduled")
-                    print("Regulation marked as scheduled: ", regulation_row["regulation_id"])
                     self.dbr.disconnectDB()
                 except Exception as e:
                     print("ERROR: ",e)
