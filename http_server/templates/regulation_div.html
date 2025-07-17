@@ -30,9 +30,11 @@
 
     {% if LOADING %}
     <div class="regulation-content center">
+        {% if r.description %}
         <div class="elenco summary">
             <p> {{ r.description }}</p>
         </div>
+        {% endif %}
         <div class="regulation-content-dynamic center">
             <div class="summary regulation-summary"
                 enable_polling="{{ r.n_review > 0 or r.custom_status == 'running' or r.custom_status == 'pending' or r.custom_status == 'scheduled'}}">
@@ -62,12 +64,12 @@
     {% else %}
     <div class="regulation-content">
         <div class="elenco">
-
+            {% if r.description %}
             <div class="summary">
                 <p>{{ r.description }}</p>
             </div>
             <br>
-
+            {% endif %}
             <div class="regulation-content-dynamic {% if not r.enabled %} hide {% endif %}">
                 {% set MAX_DEVICES_DISPLAYED = 4 %}
                 <div class="summary regulation-summary"
@@ -132,7 +134,7 @@
     </div>
 
 
-
+    {% endif %}
     <br>
 
     <div class="regulation-details">
@@ -152,5 +154,5 @@
             </div>
         </div>
     </div>
-    {% endif %}
+    
 </div>

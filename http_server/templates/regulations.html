@@ -74,6 +74,7 @@
         const uploadSection = document.getElementById('uploadSection');
         const loadingScreen = document.getElementById('loadingScreenUpload');
         const pollingIntervals = {};
+        const pollingTime = 3000 ; // in ms
         document.querySelector('#btn-open-upload').addEventListener('click', openUploadSection);
         document.querySelector('#btn-upload-form').addEventListener('click', submitUploadForm);
 
@@ -263,7 +264,7 @@
                     console.log(`Inizio polling per regulation ${regId}`);
                     pollingIntervals[regId] = setInterval(() => {
                         fetchRegulationContent(regId);
-                    }, 3000);
+                    }, pollingTime);
                 }
                 //div.classList.remove("hidden-content");
             } else {

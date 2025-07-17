@@ -14,7 +14,8 @@ import subprocess
 import sys
 
 
-debug = True
+debug = False
+
 
 config_file = "/opt/mulini/config.ini"
 config = configparser.ConfigParser()

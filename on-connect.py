@@ -15,8 +15,14 @@ config = configparser.ConfigParser()
 config.read("/opt/mulini/config.ini")
 
 # get the device folder
-db_file = config["DB"]["DBFile"]
-log_file = config["DHCP"]["LogFile"]
+try:
+    basic_folder = config['GENERAL']['BasicFolder']
+except:
+    sys.exit("Error: BasicFolder not found in config.ini")
+    
+
+db_file = basic_folder + "/" + config['DB']['DBFile']
+log_file = basic_folder + "/logs/" + config['DHCP']['LogFile']
 
 COOLDOWN_TIME = 60
 
@@ -62,7 +68,7 @@ def identify_device(dev_mac):
         "2a:a9:0e:29:a1:a8": "google_pixel3",
         "54:f1:5f:14:13:23": "ezviz_c6n",
         "14:c1:4e:a2:f6:39":"google_home_mini",
-        "fe:78:42:e0:72:4f":"realme_12_pro_plus"
+        "fc:2a:46:98:3b:b5":"realme_12_pro_plus"
         
         # Add more hardcoded devices as needed
     }

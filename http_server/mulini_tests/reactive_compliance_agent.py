@@ -9,7 +9,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_openai import ChatOpenAI
 import os
 import sys
-
+import datetime
 
 @tool
 def capture_traffic_with_tshark(target_ip: str, duration: int) -> str:
@@ -345,13 +345,13 @@ def pretty_print_messages(update, last_message=False, log_file=None):
 
  
 
-'''
+
 llm = ChatMistralAI(
-    api_key="1dsNDFW3QpWJuGrn5dbVnrJDWeB2WZMh",  # Imposta la tua chiave API #API DI VIN: 1dsNDFW3QpWJuGrn5dbVnrJDWeB2WZMh #API DI SARA: vyjyN4V2Luil3GDL8XJuTx25N2cChTEf
+    api_key="USTYFouyWmuRY513xYIoW57EYEyPGWMl",  # Imposta la tua chiave API #API DI VIN: 1dsNDFW3QpWJuGrn5dbVnrJDWeB2WZMh #API DI SARA: vyjyN4V2Luil3GDL8XJuTx25N2cChTEf
     model="mistral-large-latest",  # O "mistral-medium", "mistral-large-latest"
-    temperature=0 #DA PROVARE
+    temperature=0
 )
-'''
+
 
 
 '''
@@ -362,7 +362,7 @@ llm = ChatGoogleGenerativeAI(
 )
 '''
 
-
+"""
 openai_api_key = os.environ.get("OPENAI_API_KEY")
 if not openai_api_key:
     raise ValueError("The OPENAI_API_KEY is not set")
@@ -373,7 +373,7 @@ llm = ChatOpenAI(
     temperature=0,
     openai_api_key=openai_api_key,
 )
-
+"""
 
 llm_with_tools = llm.bind_tools([run_nmap_syn_scan, run_hydra_attack, capture_traffic_with_tshark, filter_pcap_with_tshark])
 
