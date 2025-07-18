@@ -12,9 +12,9 @@ from weasyprint import HTML
 import io
 import subprocess
 import sys
+from LLMAgent import LLMAgent
 
-
-debug = False
+debug = True
 
 
 config_file = "/opt/mulini/config.ini"
@@ -35,6 +35,8 @@ num_workers = int(config['TESTS']['DefaultNumWorkers'])
 test_manager = TestManager(db_file = db_file,num_workers = num_workers)
 llm_reg_manager = LLMRegulationsManager(db_file = db_file)
 req_handler = RequestHandler(db_file = db_file,debug=debug)
+llm_agent = LLMAgent()
+llm_agent.init_agent()
 
 app = Flask(__name__)
 
@@ -305,6 +307,8 @@ def send_text():
     # Avvia il processo in background senza bloccare Flask
     subprocess.Popen(cmd) #, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
 
+    #llm_agent.run(provision=provision, background=True)
+    
     return jsonify({"message": "Message received!"}), 200
 
 

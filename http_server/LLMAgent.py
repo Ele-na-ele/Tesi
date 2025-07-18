@@ -8,7 +8,22 @@ from langchain_core.messages import convert_to_messages
 import os
 import sys
 import datetime
+import threading, time, configparser
 
+config_file = "/opt/mulini/config.ini"
+if not os.path.exists(config_file):
+    print(f"Configuration file {config_file} not found. Please check the path.")
+    sys.exit(1)
+# Read the configuration file
+config = configparser.ConfigParser()
+config.read(config_file)
+# Get the device folder
+try:
+    basic_folder = config['GENERAL']['BasicFolder']
+except KeyError:
+    print("Error: BasicFolder not found in config.ini")
+    sys.exit(1)
+    
 
 basic_provision = '''Provision 5.1-1 Where passwords are used to authenticate users against the device or for machine-to-machine 
 authentication, and in any state other than the factory default, all consumer IoT device passwords shall be unique per 
@@ -273,7 +288,7 @@ def run_hydra_attack(device_ip, service_name, port):
     print("[DEBUG] Starting Hydra attack on:", device_ip, "Service:", service_name, "Port:", port)
  
     # Static path to combo list (user:pass file)
-    comboList = "combo.txt"  
+    comboList = basic_folder + "/http_server/mulini_tests/auxiliary/combo.txt"
  
     try:
         # Build the command
@@ -386,7 +401,16 @@ class LLMAgent():
             name="research_agent",
         )
 
-    def run(self,provision=basic_provision,ip=basic_ip):
+    def run(self,provision=basic_provision,ip=basic_ip,background=False):
+        if background:
+            print("Running agent in background...")
+            thread = threading.Thread(target=self.run_provision, args=(provision, ip), daemon=True)
+            thread.start()
+        else:
+            print("Running agent in foreground...")
+            self.run_provision(provision, ip)
+    
+    def run_provision(self,provision=basic_provision,ip=basic_ip):
         cont = 0
         for chunk in self.research_agent.stream({"messages": [{"role": "user", "content": "The provision is: "+provision+" The ip address is "+ip}]}):    
             chunk_file="chunk_"+str(cont)+".txt"
@@ -407,9 +431,13 @@ def main():
     provision = basic_provision
     ip = basic_ip
     
-    print("Running agent with provision and IP...")
-    agent.run(provision, ip)
-    print("Agent run completed.")
+    
+    agent.run(provision, ip, background=True)
+    
+    for i in range(10):
+        print(f"Main thread is doing something else... {i}")
+        time.sleep(1)
+    
     
 
 if __name__ == "__main__":

@@ -40,7 +40,7 @@ class LLMRegulationsManager():
         
         try:
             self.dbr.connectDB(self.db_file)
-            self.dbr.update_regulation_info(regulation_row["regulation_id"], description="This is a custom regulation using LLM", custom_status="complete")
+            self.dbr.update_regulation_info(regulation_row["regulation_id"], description="This is a custom regulation processed using LLM", custom_status="complete")
             self.dbr.disconnectDB()
             print("Regulation status updated to complete: ", regulation_row["regulation_id"])
         except Exception as e:
