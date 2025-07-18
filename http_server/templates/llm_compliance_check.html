@@ -79,31 +79,27 @@
     }
 
     function displayChunkWithTypingEffect(text, onComplete) {
-    const container = document.getElementById('chunkContainer');
-    const chunkDiv = document.createElement('div');
-    chunkDiv.className = 'chunk';
-    container.appendChild(chunkDiv);
+        const container = document.getElementById('chunkContainer');
+        const chunkDiv = document.createElement('div');
+        chunkDiv.className = 'chunk';
+        container.appendChild(chunkDiv);
 
-    let index = 0;
-    const duration = 5000; // durata totale in ms
-    const delay = duration / text.length;
+        let index = 0;
+        const duration = 1000; // durata totale in ms
+        const delay = duration / text.length;
 
-    function typeChar() {
-        if (index < text.length) {
-            chunkDiv.textContent += text.charAt(index);
-            index++;
-            setTimeout(typeChar, delay);
-        } else {
-            if (onComplete) onComplete(); // Solo ora passa al prossimo chunk
+        function typeChar() {
+            if (index < text.length) {
+                chunkDiv.textContent += text.charAt(index);
+                index++;
+                setTimeout(typeChar, delay);
+            } else {
+                if (onComplete) onComplete(); // Solo ora passa al prossimo chunk
+            }
         }
+        typeChar();
     }
 
-    typeChar();
-}
-    
-    </script>
-
-<script>
     function sendTextToServer() {
         const userText = document.getElementById('userText').value;
         const responseDiv = document.getElementById('responseMessage');
