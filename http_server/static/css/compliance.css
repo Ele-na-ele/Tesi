@@ -673,7 +673,7 @@ li .btn {
 
 /* Posizioni angolari ravvicinate con dissolvenza */
 :root {
-    --rotation-time: 1.5s;
+    --rotation-time: 3s;
 }
 
 .loader-cert .dot:nth-child(1) {
