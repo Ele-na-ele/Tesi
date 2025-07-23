@@ -142,7 +142,7 @@ def fix_mac(dev_mac):
     return dev_mac
 
 
-def main(dev_mac, dev_ip, dev_name):
+def main(dev_mac, dev_ip, dev_name,interface=None):
     print("Called script for device: ",dev_mac)    
     dev_mac = fix_mac(dev_mac)
     
@@ -164,8 +164,9 @@ def main(dev_mac, dev_ip, dev_name):
     log_processed(dev_mac)
     
     # assign device interface
-    interface =get_device_interface(dev_mac)
-    print("Device interface: ",interface)
+    if interface is None:
+        interface =get_device_interface(dev_mac)
+        print("Device interface: ",interface)
     
     #check if the device is already in the db
     import sqlite3
@@ -178,8 +179,9 @@ def main(dev_mac, dev_ip, dev_name):
         print("Device not in the db, adding it...")
         # get the mac vendor
         mac_vendor = get_mac_vendor(dev_mac)
+        dev_type = "loading_device"
         # insert the device into the db
-        cursor.execute("INSERT INTO devices (mac, name, interface, ip, dhcp_name, last_dhcp_date, mac_vendor) VALUES (?, ?, ?, ?, ?, ?, ?)", (dev_mac, dev_name, interface, dev_ip, dev_name, time.strftime('%Y-%m-%d %H:%M:%S', time.localtime()), mac_vendor))
+        cursor.execute("INSERT INTO devices (mac, name, interface, dev_type, ip, dhcp_name, last_dhcp_date, mac_vendor) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", (dev_mac, dev_name, interface, dev_type, dev_ip, dev_name, time.strftime('%Y-%m-%d %H:%M:%S', time.localtime()), mac_vendor))
         conn.commit()
         print(f"Device {dev_mac} added to the database.")
         
@@ -227,7 +229,11 @@ def main(dev_mac, dev_ip, dev_name):
 if __name__ == "__main__":
     # if the mac is not passed-> Error
     if len(sys.argv) < 4:
-        print("Usage: python3 on-connect <device_mac> <device_ip> <device_name>")
+        print("Usage: python3 on-connect.py <device_mac> <device_ip> <device_name> [interface]")
         sys.exit(1)
+    try:
+        interface = sys.argv[4]
+    except IndexError:
+        interface = None
     # if the ip is not passed, use None
-    main(sys.argv[1],sys.argv[2],sys.argv[3])
+    main(sys.argv[1],sys.argv[2],sys.argv[3],interface=interface)
