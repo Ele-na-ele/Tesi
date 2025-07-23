@@ -157,8 +157,7 @@ table.scroll p {
 /* RESPONSIVE PER MOBILE */
 @media (max-width: 720px) {
 
-    .device-type,
-    .device-vendor {
+    .device-type {
         display: none;
     }
 

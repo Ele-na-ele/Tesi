@@ -1,3 +1,7 @@
+.outline {
+    min-width: 800px;
+}
+
 .user-input-section {
     display: flex;
     align-items: center;

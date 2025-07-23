@@ -1,9 +1,10 @@
 Update from node agent:
 ==================================[1m Ai Message [0m==================================
 Name: research_agent
-Tool Calls:
-  run_nmap_syn_scan (MbfHv9Kbc)
- Call ID: MbfHv9Kbc
-  Args:
-    target_ip: 127.0.0.1
+
+The provision provided, "ciao," does not specify a clear security requirement that can be tested. Without a well-defined security provision, it is impossible to determine what needs to be verified or which tools to use for compliance checking.
+
+Therefore, the result of this check is:
+
+`UNKNOWN`
 
