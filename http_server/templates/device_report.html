@@ -18,13 +18,12 @@
 </div>
 
 <div id="previous_completed_tests">
+    {% if complete_tests is not none and complete_tests|length > 0 %}
     <div class="table-container">
         <div class="table scroll">
             <table id="previous_run">
-                <div class="table-header">
-
-                    <caption class="sticky-caption">Test Compliance</caption>
-                    <thead class="sticky-header">
+                    <caption class="sticky-caption"><strong>Test Compliance</strong></caption>
+                <thead class="sticky-header"></thead>
                         <tr>
                             <th width="25%">Test Type</th>
                             <th width="25%">Start Time</th>
@@ -36,23 +35,22 @@
                 </div>
                 {% for test in complete_tests %}
                 <tbody>
-                    <tr id="test-{{ test.instance_id }}" class="main-row" style="text-align: center;">
-                        <td width="30%">{{ test.type_name }}</td>
-                        <td width="30%">{{ test.start_time }}</td>
-                        <td width="30%">{{ test.end_time }}</td>
-                        <td width="10%">
-                            {% if 'res' in test.output_data and 'test_result' in test.output_data.res %}
-                            {% if test.output_data.res.test_result == 'yes' %} 
-                            <img display="inline" class="icon_result" src="static/svg/positive.svg" />
-                            {% elif test.output_data.res.test_result == 'no' %}
-                            <img class="icon_result" src="static/svg/nonComplient.svg" />
-                            {% else %}
-                            <img class="icon_result" src="static/svg/unknown.svg" />
-                            {% endif %}
-                            {% else %}
-                            <img class="icon_result" src="static/svg/negative.svg" />
-                            {% endif %}
-                        </td>
+                    <td width="30%"><strong>{{ test.type_name }}</strong></td>
+                    <td width="30%">{{ test.start_time }}</td>
+                    <td width="30%">{{ test.end_time }}</td>
+                    <td width="10%">
+                        {% if 'res' in test.output_data and 'test_result' in test.output_data.res %}
+                        {% if test.output_data.res.test_result == 'yes' %} 
+                        <img display="inline" class="icon_result" src="static/svg/positive.svg" />
+                        {% elif test.output_data.res.test_result == 'no' %}
+                        <img class="icon_result" src="static/svg/nonComplient.svg" />
+                        {% else %}
+                        <img class="icon_result" src="static/svg/unknown.svg" />
+                        {% endif %}
+                        {% else %}
+                        <img class="icon_result" src="static/svg/negative.svg" />
+                        {% endif %}
+                    </td>
                     <tr id="details-{{ test.instance_id }}" style="text-align: center;">
                         <td colspan="5">
                             <div class="table-complete-selection">
@@ -62,8 +60,7 @@
                             </div>
                         </td>
                     </tr>
-
-
+                    <tr><td colspan="5" style="height: 20px; background: transparent; border: none;"></td></tr>
                     {% endfor %}
                 </tbody>
             </table>
@@ -71,6 +68,11 @@
 
         </div>
     </div>
+    {% else %}
+    <div class="no-compliance">
+        <p>No completed tests found for this device.</p>
+    </div>
+    {% endif %}
 </div>
 
 
