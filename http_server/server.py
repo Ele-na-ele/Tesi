@@ -300,14 +300,14 @@ def send_text():
     provision = data.get('message', '')
     
     print(f"User sent message: {provision}")
-
+    """
     # Comando per eseguire lo script in background (su Linux/macOS)
     cmd = [sys.executable, basic_folder+"/http_server/mulini_tests/reactive_compliance_agent.py", provision]
 
     # Avvia il processo in background senza bloccare Flask
     subprocess.Popen(cmd) #, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
-
-    #llm_agent.run(provision=provision, background=True)
+    """
+    llm_agent.run(provision=provision, background=True)
     
     return jsonify({"message": "Message received!"}), 200
 

@@ -340,19 +340,17 @@ def pretty_print_messages(update, last_message=False, log_file=None):
             return
         graph_id = ns[-1].split(":")[0]
         header = f"Update from subgraph {graph_id}:\n"
-        print(header)
+        #print(header)
         if log_file:
             log_file.write(header)
         is_subgraph = True
 
     for node_name, node_update in update.items():
-        update_label = f"Update from node {node_name}:\n"
-        if is_subgraph:
-            update_label = "\t" + update_label
-        print("LABEL:",update_label)
-        if log_file:
-            log_file.write(update_label)
-
+        """
+        if node_name == "tools":
+            print("SKIPPING TOOLS UPDATE")
+            continue
+        """
         messages = convert_to_messages(node_update["messages"])
         if last_message:
             messages = messages[-1:]
@@ -403,11 +401,9 @@ class LLMAgent():
 
     def run(self,provision=basic_provision,ip=basic_ip,background=False):
         if background:
-            print("Running agent in background...")
             thread = threading.Thread(target=self.run_provision, args=(provision, ip), daemon=True)
             thread.start()
         else:
-            print("Running agent in foreground...")
             self.run_provision(provision, ip)
     
     def run_provision(self,provision=basic_provision,ip=basic_ip):
