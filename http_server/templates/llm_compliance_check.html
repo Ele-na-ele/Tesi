@@ -10,7 +10,7 @@
 
 <div class="background">
     <div class="centered">
-        <div class="home-title">LLM Compliance Check</div>
+        <div class="home-title">AI agent</div>
 
         <div class="modal-content">
             <div class="outline">
@@ -32,24 +32,25 @@
                     
                     <form action="/download_device_report" method="get">
                         <input type="hidden" name="device_id" value="{{ dev_info.dev_id }}">
-                        <button type="submit" class="btn">Download Report</button>
+                        <button type="submit" class="btn download">Download Report</button>
                     </form>
                     -->
                 </div>
+
                 <div class="llm-chat">
                     <div class="llm-response">
                         <div id="chunkContainer" class="markdown-container"></div>
                     </div>
                     <div class="input-attribute">
-                        <label for="userText"><strong>Send a provision and ask our AI:</strong></label>
+                        <label for="userText"><strong>Ask a requirement to our AI:</strong></label>
                         <div class="user-input-section">
                             <textarea class="user-input" id="userText" placeholder="Enter your message here..."
                                 rows="1"></textarea>
 
-                            <button class="btn" onclick="sendTextToServer()">Send</button>
+                            <button class="btn send" onclick="sendTextToServer()">Send</button>
                         </div>
                     </div>
-                    <div class="llm-waiting-response ">
+                    <div class="llm-waiting-response">
                         <div class="message-container">
                             <div class="loader-container">
                                 <div class="loader-cert">
@@ -84,10 +85,14 @@
         breaks: true
     });
 
-    // Auto-resize textarea
     document.getElementById('userText').addEventListener('input', function () {
-        this.style.height = 'auto';
+        // Reset completo delle dimensioni
+        this.style.height = '1rem';
+        this.style.width = 'auto';
+
+        // Calcola le nuove dimensioni
         this.style.height = Math.min(this.scrollHeight, 12 * 20) + 'px';
+        this.style.width = '100%'; // Forza la larghezza completa
     });
 
     let currentChunkId = 0;
@@ -110,13 +115,18 @@
     // AI test processing
 
     function preprocessAIMessage(text) {
-        // Gestione dei codici ANSI ([1m, [0m)
+        // 1. Gestione dei codici ANSI (bold)
         text = text.replace(/\[1m/g, '<strong>').replace(/\[0m/g, '</strong>');
 
-        // Gestione dei separatori ===
-        text = text.replace(/=+\s*Ai Message\s*=+/gi, function (match) {
-            return '<div class="ai-message-divider">' + match.replace(/=/g, '').trim() + '</div>';
+        // 2. Gestione dei separatori === con testo al centro
+        text = text.replace(/=+\s*(.*?)\s*=+/g, function (match, title) {
+            // Se c'è un titolo (es. "Ai Message"), lo mostriamo, altrimenti lasciamo solo la linea
+            const displayText = title.trim() ? title.trim() : '&nbsp;';
+            return `<div class="ai-message-divider">${displayText}</div>`;
         });
+
+        // 3. Gestione dei blocchi di codice
+        text = text.replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
 
         return text;
     }
@@ -127,32 +137,88 @@
         chunkDiv.className = 'chunk markdown-content';
         container.appendChild(chunkDiv);
 
+        // Parametri ottimizzati per performance e fluidità
+        const BATCH_SIZE = 15; // Caratteri per batch
+        const DELAY = 10;      // ms tra batch
+
         let index = 0;
-        const duration = Math.min(1000, text.length * 30);
-        const delay = duration / text.length;
+        const totalLength = text.length;
+        let lastRenderTime = 0;
 
-        function typeChar() {
-            if (index < text.length) {
-                const currentText = text.substring(0, index + 1);
-                // Pre-elabora il testo prima di convertirlo in markdown
-                const processedText = preprocessAIMessage(currentText);
-                chunkDiv.innerHTML = md.render(processedText);
+        function processChunk() {
+            const now = performance.now();
 
-                chunkDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            // Processa più batch se siamo in ritardo
+            const batchesToProcess = (now - lastRenderTime) > DELAY * 3 ? 3 : 1;
 
-                index++;
-                setTimeout(typeChar, delay);
-            } else if (onComplete) {
-                onComplete();
+            for (let i = 0; i < batchesToProcess; i++) {
+                const endIndex = Math.min(index + BATCH_SIZE, totalLength);
+                const currentText = text.substring(0, endIndex);
+
+                // 1. Pre-elaborazione ANSI e separatori
+                const processed = currentText
+                    .replace(/\[1m/g, '<strong>')
+                    .replace(/\[0m/g, '</strong>')
+                    .replace(/=+\s*(.*?)\s*=+/g, '<div class="divider">$1</div>');
+
+                // 2. Render Markdown completo
+                chunkDiv.innerHTML = md.render(processed);
+
+                index = endIndex;
+
+                if (index >= totalLength) {
+                    if (onComplete) onComplete();
+                    return;
+                }
             }
+
+            lastRenderTime = now;
+            requestAnimationFrame(processChunk);
         }
-        typeChar();
+
+        // Usa requestAnimationFrame per fluidità
+        requestAnimationFrame(processChunk);
     }
-    // Auto-resize textare
-    document.getElementById('userText').addEventListener('input', function () {
-        this.style.height = 'auto';
-        this.style.height = Math.min(this.scrollHeight, 12 * 20) + 'px'; // 12em max (20px ≈ 1em)
-    });
+    // Auto-resize textarea
+    function setupTextareaAutoresize() {
+        const textarea = document.getElementById('userText');
+
+        // Funzione di reset completo
+        function hardResetTextarea() {
+            // Salva lo stato dello scroll
+            const scrollTop = window.scrollY || document.documentElement.scrollTop;
+
+            // Reset radicale
+            textarea.value = '';
+            textarea.style.height = 'auto';
+            textarea.style.width = 'auto';
+
+            // Forza il reflow
+            void textarea.offsetHeight;
+
+            // Reimposta dimensioni
+            textarea.style.height = '40px'; // Altezza iniziale
+            textarea.style.width = '100%';
+
+            // Ripristina lo scroll
+            window.scrollTo({ top: scrollTop, behavior: 'auto' });
+        }
+
+        // Auto-resize durante l'input
+        textarea.addEventListener('input', function () {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 240) + 'px'; // Max 12 righe
+        });
+
+        // Reset completo dopo l'invio
+        document.querySelector('.btn.send').addEventListener('click', function () {
+            setTimeout(hardResetTextarea, 0);
+        });
+
+        // Inizializzazione
+        hardResetTextarea();
+    }
+
 
 
     function setupChunkObserver() {
@@ -203,38 +269,12 @@
             });
     }
 
-    function displayChunkWithTypingEffect(text, onComplete) {
-        const container = document.getElementById('chunkContainer');
-        const chunkDiv = document.createElement('div');
-        chunkDiv.className = 'chunk markdown-content';
-        container.appendChild(chunkDiv);
-
-        let index = 0;
-        const duration = Math.min(1000, text.length * 30); // Adatta la durata in base alla lunghezza
-        const delay = duration / text.length;
-
-        function typeChar() {
-            if (index < text.length) {
-                const currentText = text.substring(0, index + 1);
-                // Usa innerHTML invece di textContent per renderizzare il markdown
-                chunkDiv.innerHTML = md.render(currentText);
-
-                // Scroll automatico
-                chunkDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-
-                index++;
-                setTimeout(typeChar, delay);
-            } else if (onComplete) {
-                onComplete();
-            }
-        }
-        typeChar();
-    }
-
 
     function sendTextToServer() {
-        const userText = document.getElementById('userText').value;
+
         const responseDiv = document.getElementById('responseMessage');
+        const textarea = document.getElementById('userText');
+        const userText = textarea.value;
 
         setupChunkObserver();
         if (!userText.trim()) {
@@ -260,6 +300,8 @@
             .then(async response => {
                 const data = await response.json();
                 if (response.ok) {
+                    textarea.value = '';
+                    textarea.style.height = '1rem';
                     responseDiv.style.color = 'green';
                     responseDiv.textContent = data.message || "Message sent successfully.";
                     document.getElementById('userText').value = "";
@@ -275,6 +317,10 @@
                 console.error("Network error:", error);
             });
     }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        setupTextareaAutoresize();
+    });
 </script>
 
 

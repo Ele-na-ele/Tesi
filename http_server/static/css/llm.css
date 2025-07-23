@@ -2,7 +2,9 @@
     display: flex;
     align-items: center;
     gap: 1rem;
-    /* spazio tra gli elementi, puoi modificarlo */
+    flex-direction: row;
+    min-width: 0;
+
 }
 
 .input-attributes {
@@ -12,24 +14,44 @@
     width: 100%;
 }
 
-.user-input {
-    font-family: inherit;
+.llm-chat {
+    display: block;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
 }
 
-.btn {
+.user-input {
+    width: 100%;
+    min-height: 1rem;
+    max-height: 10rem;
+    resize: none;
+    box-sizing: border-box;
+    transition: none !important;
+}
+
+.send {
     margin-left: 0;
-    height: 2.5em;
+    height: 2.5rem;
+}
+
+.download {
+    height: 2.5rem;
+    text-align: center;
+    line-height: 2rem;
+
 }
 
 .user-input {
     min-height: 2.5em;
     max-height: 12em;
     width: 100%;
-
+    font-family: inherit;
     resize: vertical;
     overflow-y: auto;
     padding: 0.5em;
-    font-size: 1em;
+    font-size: 1rem;
     box-sizing: border-box;
     line-height: 1.4;
 }
@@ -55,24 +77,32 @@
     flex-direction: column;
     width: 100%;
     min-height: 100px;
+    padding: 0.5rem;
+}
+
+.input-attributes {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
 }
 
 /* Classe per quando è VISIBILE */
 .llm-waiting-response.active {
     display: flex !important;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    flex-direction: column;
     border-radius: 8px;
-
-    width: 100%;
-
+    width: 98%;
     background: #f2f2f2;
     box-shadow: inset 2px 2px 4px rgba(0, 0, 0, 0.1), inset -2px -2px 4px rgba(255, 255, 255, 0.7);
     border: 1px solid #c0c0c0;
     margin-bottom: 1rem;
-
-    /* Forza la visibilità */
+    margin-right: 0rem;
+    margin-left: 0rem;
+    align-self: center;
+    /* centra nella colonna flex */
 }
 
 .message-container {
@@ -82,6 +112,10 @@
     justify-content: center;
 }
 
+.markdown-container {
+    max-width: 100%;
+    box-sizing: border-box;
+}
 
 
 .loader-container {

@@ -1,0 +1,9 @@
+Update from node agent:
+==================================[1m Ai Message [0m==================================
+Name: research_agent
+Tool Calls:
+  run_nmap_syn_scan (MbfHv9Kbc)
+ Call ID: MbfHv9Kbc
+  Args:
+    target_ip: 127.0.0.1
+

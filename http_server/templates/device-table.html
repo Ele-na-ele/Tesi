@@ -7,9 +7,10 @@
             <th width="15%">Icon</th>
             <th width="15%">Name</th>
             <th class="device-type" width="15%">Device Type</th>
-            <th class="device-vendor" width="10%">Vendor</th>
+            <th class="device-vendor" width="5%">AI agent</th>
             <th width="5%">Details</th>
             <th width="5%" style="border-radius: 0px 5px 0px 0px;">Delete</th>
+
 
         </tr>
 
@@ -23,15 +24,22 @@
                     </div>
                 </td>
                 <td class="table-image">
-                    <img class="icon" src="{{ d.icon }}" />
+                    <a href="/manage_device?device_id={{ d.dev_id }}">
+                        <img class="icon config" src="{{ d.icon }}" />
+                    </a>
                 </td>
                 <td>{{ d.name }}</td>
                 <td class="device-type">{{ d.type_name }}</td>
-                <td class="device-vendor"> {{ d.vendor }}</td>
+                <td class="table-image ">
+                    <a href="/llm_compliance?device_id={{ d.dev_id }}">
+                        <img src="static/svg/robot.svg" class="config" alt="Talk to AI agent">
+                    </a>
+                </td>
                 <td class="table-image">
                     <a href="/manage_device?device_id={{ d.dev_id }}">
                         <img src="static/config.png" class="config" alt="Details">
                     </a>
+                </td>
                 <td class="table-image">
                     <a href="javascript:void(0);" onclick="confirmDelete('{{ d.dev_id }}')">
                         <div class="bin-icon">
@@ -40,7 +48,7 @@
                         </div>
 
                     </a>
-                </td>
+
                 </td>
             </tr>
             {% endfor %}

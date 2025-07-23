@@ -397,12 +397,15 @@ input:checked+.slider:before {
 }
 
 .icon_noRunningTests {
-  width: 4em;
+  width: 3rem;
   /* Dimensione relativa al testo */
-  height: 4em;
+  height: 3rem;
   /* Mantiene proporzioni quadrate */
   flex-shrink: 1;
   /* Previene rimpicciolimento */
+  padding: 1rem;
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
 }
 
 .navbar {
