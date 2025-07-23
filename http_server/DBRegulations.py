@@ -226,16 +226,26 @@ class DBRegulations(DatabaseConnection):
 
     def delete_regulation(self, regulation_id):
         # Delete the regulation from the regulations table and its associated tests and compatibility
-        query = """
+        # Delete associated tests
+        query_tests = """
             DELETE FROM regulations_tests
             WHERE regulation_id = ?;
+        """
+        self.executeSql(query_tests, (regulation_id,))
+
+        # Delete associated compatibility entries
+        query_compat = """
             DELETE FROM regulation_compatibility
             WHERE regulation_id = ?;
+        """
+        self.executeSql(query_compat, (regulation_id,))
+
+        # Delete the regulation itself
+        query_reg = """
             DELETE FROM regulations
             WHERE regulation_id = ?;
-            
         """
-        self.executeSql(query, (regulation_id,regulation_id,regulation_id))
+        self.executeSql(query_reg, (regulation_id,))
     
     def get_pending_regulations(self):
         query = """

@@ -184,6 +184,12 @@
             regulation_div.querySelectorAll('.btn.start').forEach(button => {
                 button.addEventListener('click', startRegulation);
             });
+
+            //add listener for delete buttons
+            regulation_div.querySelectorAll('.btn.delete-regulation').forEach(button => {
+                button.addEventListener('click', deleteRegulation)
+            });
+
         }
 
 
@@ -311,6 +317,43 @@
                     alert('Error starting test: ' + error);
                 });
         }
+
+        function deleteRegulation(){
+            const regId = this.value || this.closest(".regulation-div").getAttribute("regulation_id");
+            let reg_div = this.closest(".regulation-div");
+            if (!reg_div) {
+                reg_div = document.querySelector(`.regulation-div[regulation_id="${regId}"]`);
+            }
+            if (!regId) {
+                console.log("No regulation_id found for delete button.");
+                return;
+            }
+            if (confirm("Are you sure you want to delete this regulation?")) {
+                fetch(`/delete_regulation?regulation_id=${regId}`, {
+                    method: 'GET',
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.result === "success") {
+                            //location.reload();
+                            if (pollingIntervals[regId]) {
+                                clearInterval(pollingIntervals[regId]);
+                                delete pollingIntervals[regId];
+                            }
+                            // Remove the closest regulation-div from the DOM
+                            reg_div.remove();
+
+                        } else {
+                            alert(data.error|| 'Error deleting regulation.');
+                        }
+                    })
+                    .catch(error => {
+                        alert('Error deleting regulation: ' + error);
+                    });
+            }
+        }
+
+
         function handleRegulationToggle() {
             //take the element to toggle the visibility: the closest div with class regulation-content
             regulationDivDynamic = this.closest('.regulation-div').querySelector('.regulation-content-dynamic');
