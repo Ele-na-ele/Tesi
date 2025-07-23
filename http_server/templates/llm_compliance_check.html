@@ -1,21 +1,20 @@
 {% include 'navbar.html' %}
 
 <link type="text/css" href="/static/css/details.css" rel="stylesheet" />
-<link type="text/css" href="/static/css/details_table.css" rel="stylesheet" />ù
+<link type="text/css" href="/static/css/details_table.css" rel="stylesheet" />
 <link type="text/css" href="/static/css/llm.css" rel="stylesheet" />
 <link type="text/css" href="/static/css/compliance.css" rel="stylesheet" />
 
 <!-- markdown interpreter -->
 <script src="https://cdn.jsdelivr.net/npm/markdown-it@14.1.0/dist/markdown-it.min.js"></script>
-<script src="tuo-script.js"></script>
 
 <div class="background">
     <div class="centered">
-        <div class="home-title">Device Overview</div>
+        <div class="home-title">LLM Compliance Check</div>
 
         <div class="modal-content">
             <div class="outline">
-                <div class="device-name">Name: <strong>{{ dev_info.name }}</strong> </div>
+                <div class="device-name">Device: <strong>{{ dev_info.name }}</strong> </div>
 
 
                 <div class="device_info">
@@ -29,19 +28,20 @@
                         </p>
 
                     </div>
-
+                    <!--
+                    
                     <form action="/download_device_report" method="get">
                         <input type="hidden" name="device_id" value="{{ dev_info.dev_id }}">
                         <button type="submit" class="btn">Download Report</button>
                     </form>
-
+                    -->
                 </div>
                 <div class="llm-chat">
                     <div class="llm-response">
                         <div id="chunkContainer" class="markdown-container"></div>
                     </div>
                     <div class="input-attribute">
-                        <label for="userText"><strong>Send a Note to Server:</strong></label>
+                        <label for="userText"><strong>Send a provision and ask our AI:</strong></label>
                         <div class="user-input-section">
                             <textarea class="user-input" id="userText" placeholder="Enter your message here..."
                                 rows="1"></textarea>
@@ -72,7 +72,7 @@
 <script>
 
 
-    // ---------------------- interface scritp begin ----------------------
+    // ---------------------- interface script begin ----------------------
 
 
     // MARKDOWN CONVERTER 
@@ -236,17 +236,19 @@
         const userText = document.getElementById('userText').value;
         const responseDiv = document.getElementById('responseMessage');
 
-        // ---- interface script ----
-        document.querySelector('.input-attribute').style.display = 'none'; // Hide input area
-        document.querySelector('.llm-waiting-response').classList.add('active'); // Attiva! // Show loading animation
         setupChunkObserver();
-        // ---- interface script (end) ----
-
         if (!userText.trim()) {
             responseDiv.style.color = 'red';
             responseDiv.textContent = "Please enter some text.";
             return;
         }
+        // ---- interface script ----
+        document.querySelector('.input-attribute').style.display = 'none'; // Hide input area
+        document.querySelector('.llm-waiting-response').classList.add('active'); // Attiva! // Show loading animation
+        
+        // ---- interface script (end) ----
+
+        
 
         fetch('/send_text', {
             method: 'POST',

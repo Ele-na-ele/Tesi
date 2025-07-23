@@ -43,7 +43,7 @@ def capture_traffic_with_tshark(target_ip: str, duration: int) -> str:
         str: The absolute path of the resulting pcap file.
     """
     try:
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
         output_file = f"capture_{target_ip.replace('.', '_')}_{timestamp}.pcap"
 
         print(f"[DEBUG] Starting tshark capture on wlp2s0 for {duration}s for IP {target_ip}")
@@ -349,7 +349,7 @@ def pretty_print_messages(update, last_message=False, log_file=None):
         update_label = f"Update from node {node_name}:\n"
         if is_subgraph:
             update_label = "\t" + update_label
-        print(update_label)
+        print("LABEL:",update_label)
         if log_file:
             log_file.write(update_label)
 

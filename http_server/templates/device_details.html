@@ -17,6 +17,8 @@
                     <div>
                         <p><strong>Type:</strong> {{ dev_info.type_name }}</p>
                         <p><strong>Vendor:</strong> {{ dev_info.vendor }}</p>
+                        <p><strong>MAC Address:</strong> {{ dev_info.mac }}</p>
+                        <p><strong>IP Address:</strong> {{ dev_info.ip }}</p>
                         <p><strong>Status:</strong> {{ 'Connected' if dev_info.connected else 'Disconnected' }}
                             <img class="icon_status"
                                 src="/static/svg/{{ 'connected' if dev_info.connected else 'disconnected' }}.svg" />
