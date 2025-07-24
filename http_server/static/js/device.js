@@ -62,7 +62,6 @@ function pollDeviceList() {
                     }
                 }
             }
-            console.log("Polling changed:", changed);
             if(changed){
                 
                 //update table
@@ -186,7 +185,7 @@ document.addEventListener("DOMContentLoaded", function () {
     //pollDeviceList();
     setInterval(() => {
         pollDeviceList(); 
-    }, 5000); // 5000ms = 5 second
+    }, 2000); // in milliseconds
     });
 
 /*

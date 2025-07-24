@@ -375,7 +375,8 @@ def download_device_report():
     
     dev_info = message["dev_info"]
     complete_tests = message["complete_tests"]
-    rendered_html = render_template('device_report.html',dev_info = dev_info,complete_tests=complete_tests)
+    regulations_tested = message.get("regulations_tested", [])
+    rendered_html = render_template('device_report.html',dev_info = dev_info,complete_tests=complete_tests,regulations_tested = regulations_tested, template_dir = basic_folder + "/http_server/templates")
     pdf_io = io.BytesIO()
     HTML(string=rendered_html).write_pdf(pdf_io)
     pdf_io.seek(0)

@@ -6,29 +6,69 @@
 <div class="device_info">
     <img class="icon_details" src="{{ dev_info.icon }}" style="width:100px;" />
     <div>
-        <h2><strong></strong> {{ dev_info.name }}</h2>
-        <p><strong>Type:</strong> {{ dev_info.type_name }}</p>
-        <p><strong>Vendor:</strong> {{ dev_info.vendor }}</p>
-        <p><strong>IP address:</strong> {{ dev_info.ip }}</p>
-        <p><strong>Mac Address:</strong> {{ dev_info.mac }}</p>
-
-        </p>
-
+        <h2><strong></strong> Compliance Report</h2>
+        <h3><strong></strong> Device: {{ dev_info.name }}</h3>
+        <div><strong>Type:</strong> {{ dev_info.type_name }} 
+        <div></div><strong>Vendor:</strong> {{ dev_info.vendor }}</div>
+        <div><strong>IP address:</strong> {{ dev_info.ip }}</div>
+        <div><strong>Mac Address:</strong> {{ dev_info.mac }}</div>
     </div>
 </div>
 
+{% if regulations_tested is not none and regulations_tested|length > 0 %}
+<br><br>
+<div id="regulations_tested">
+    <div class="table-container">
+        <div class="table scroll">
+            <table id="regulations_table">
+                <caption class="sticky-caption"><strong>Regulations Tested:</strong></caption>
+                <thead class="sticky-header">
+                    <tr>
+                        <th width="25%"><u>Regulation</u></th>
+                        <th>&nbsp &nbsp &nbsp</th>
+                        <th width="25%"><u>Result</u></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reg in regulations_tested %}
+                    <tr>
+                        <td>{{ reg.name }}</td>
+                        <td>&nbsp &nbsp &nbsp</td>
+                        <td><strong>
+                            {%
+                            if reg.status == 'compliant' %}
+                                <span class="status-icon passed">Compliant ✔️</span>
+                            {% elif reg.status == 'non_compliant' %}
+                                <span class="status-icon failed">Non-Compliant ❌</span>
+                            {% else %}
+                                <span class="status-icon unknown">❓</span>
+                            {% endif %}
+
+
+
+                        </strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<br><br>
+{% endif %}
 <div id="previous_completed_tests">
     {% if complete_tests is not none and complete_tests|length > 0 %}
     <div class="table-container">
         <div class="table scroll">
             <table id="previous_run">
-                    <caption class="sticky-caption"><strong>Test Compliance</strong></caption>
+                    <caption class="sticky-caption"><strong>Executed Tests</strong></caption>
                 <thead class="sticky-header"></thead>
                         <tr>
-                            <th width="25%">Test Type</th>
-                            <th width="25%">Start Time</th>
-                            <th width="25%">End Time</th>
-                            <th width="25%">Result</th>
+                            <th width="20%"><u>Test Type</u></th>
+                            <th>&nbsp &nbsp &nbsp</th>
+                            <th width="20%"><u>Execution Time</u></th>
+                            <th>&nbsp &nbsp &nbsp</th>
+                            <th width="20%"><u>Result</u></th>
                             <!--botton to delete-->
                         </tr>
                     </thead>
@@ -36,32 +76,24 @@
                 {% for test in complete_tests %}
                 <tbody>
                     <td width="30%"><strong>{{ test.type_name }}</strong></td>
-                    <td width="30%">{{ test.start_time }}</td>
-                    <td width="30%">{{ test.end_time }}</td>
+                    <td>&nbsp &nbsp &nbsp</td>
+                    <td width="30%">{{ test.start_time[:19].replace('T', ' ') }}</td>
+                    <td>&nbsp &nbsp &nbsp</td>
                     <td width="10%">
                         {% if 'res' in test.output_data and 'test_result' in test.output_data.res %}
-                        {% if test.output_data.res.test_result == 'yes' %} 
-                        <img display="inline" class="icon_result" src="static/svg/positive.svg" />
-                        {% elif test.output_data.res.test_result == 'no' %}
-                        <img class="icon_result" src="static/svg/nonComplient.svg" />
+                            {% if test.output_data.res.test_result == 'yes' %} 
+                            <strong><span class="status-icon passed">Compliant ✔️</span></strong>
+                            {% elif test.output_data.res.test_result == 'no' %}
+                            <strong><span class="status-icon failed">Non-Compliant ❌</span></strong>
+                            {% else %}
+                            <strong><span class="status-icon unknown">Unknown ❓</span></strong>
+                            {% endif %}
                         {% else %}
-                        <img class="icon_result" src="static/svg/unknown.svg" />
-                        {% endif %}
-                        {% else %}
-                        <img class="icon_result" src="static/svg/negative.svg" />
+                            <strong>Unknown</strong>
                         {% endif %}
                     </td>
-                    <tr id="details-{{ test.instance_id }}" style="text-align: center;">
-                        <td colspan="5">
-                            <div class="table-complete-selection">
-                                {% set completed = test %}
-                                {% set active_test = None %}
-                                {% include 'completed_test_selection.html' %}
-                            </div>
-                        </td>
-                    </tr>
-                    <tr><td colspan="5" style="height: 20px; background: transparent; border: none;"></td></tr>
-                    {% endfor %}
+                    
+                {% endfor %}
                 </tbody>
             </table>
 

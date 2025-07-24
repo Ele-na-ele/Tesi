@@ -74,7 +74,7 @@ class DBRegulations(DatabaseConnection):
         """
         self.executeSql(query, (regulation_id,))
         
-    # FIX
+
     def get_compatible_devices_for_regulation(self, regulation_id):
         query = """
             SELECT d.dev_id, d.name, d.custom_name, d.custom_icon_path, d.dev_type, dt.icon_name
@@ -140,22 +140,28 @@ class DBRegulations(DatabaseConnection):
                         output_data = json.loads(test_row["output_data"])
                         test_res.append("compliant" if output_data.get("res",{}).get("test_result","no")=="yes" else "non_compliant")
            
-                if device_id == 3:
-                    print("status", test_status, "res", test_res)
+            # if atleast one test was not run, return not_run
+            if "not_run" in test_status:
+                return "not_run"
+            
             if "failed" in test_status:
                 return "failed"
             
             # return running if atleast one test is running or if atleast a test is complete but not all
             if "running" in test_status or (0 < test_status.count("complete") < len(test_status)):
-                return "running"    
+                return "running"
             
+            # all are scheduled or pending or not_run (return pending)
             if (test_status.count("scheduled") + test_status.count("pending") + test_status.count("not_run")) == len(tests):
                 return "pending"
             
+            # all tests are complete
             if test_status.count("complete") == len(tests):
+                # all compliant
                 if test_res.count("compliant") == len(test_res):
                     return "compliant"
                 else:
+                    # atleast one was not compliant
                     return "non_compliant"
             
             return "unknown"
@@ -282,6 +288,42 @@ class DBRegulations(DatabaseConnection):
             WHERE custom_status = 'scheduled' or custom_status = 'running';
         """
         self.executeSql(query)
+        
+    
+    def get_compatible_regulations_for_device(self, device_id):
+        # Get the list of compatible regulations for the device
+        query = """
+            SELECT DISTINCT r.*
+            FROM Devices d
+            JOIN Device_types dt ON d.dev_type = dt.dev_type_id
+            JOIN regulation_compatibility rc
+                ON rc.dev_type = d.dev_type 
+                OR rc.dev_category = dt.category 
+                OR rc.dev_category = 'unknown'
+            JOIN Regulations r ON r.regulation_id = rc.regulation_id
+            WHERE d.dev_id = ? AND rc.compatible = 1 AND NOT EXISTS (
+                SELECT 1 FROM regulation_compatibility rc2
+                WHERE rc2.regulation_id = r.regulation_id
+                AND (rc2.dev_type = d.dev_type OR rc2.dev_category = dt.category
+                AND rc2.compatible = 0))
+        """
+        self.dictionaryCursor(True)
+        self.executeSql(query, (device_id,))
+        regulations = [dict(r) for r in self.cur.fetchall()]
+        return regulations
+    
+    def get_regulations_tested_for_device(self, device_id):
+        # Get the list of regulations available for the device
+        regulations = self.get_compatible_regulations_for_device(device_id)
+        tested_regulations = []
+        for reg in regulations:
+            reg_info = self.get_regulation_info(reg["regulation_id"], extended_info=False)
+            if reg_info:
+                reg_status = self.get_regulation_status(reg["regulation_id"], device_id)
+                if reg_status != "not_run":
+                    reg["status"] = reg_status
+                    tested_regulations.append(reg)
+        return tested_regulations
     
     
 if __name__ == "__main__":
@@ -299,11 +341,16 @@ if __name__ == "__main__":
     
     dbr = DBRegulations()
     dbr.connectDB(db_file)
-
+    """
     all_regs = dbr.get_regulations_list()
     print("All regulations: ", all_regs)
     reg = dbr.get_regulation_info("gdpr")
     print("Regulation info: ",reg)
+    """
+    
+    rs = dbr.get_regulations_tested_for_device(24)
+    for r in rs:
+        print(f"Regulation: {r.get('regulation_id')} {r.get('name')} Status: {r.get('status', 'unknown')}")
     
     dbr.disconnectDB()
     

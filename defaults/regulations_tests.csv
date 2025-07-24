@@ -3,5 +3,5 @@ regulation_id,test_type
 1,replay_attack
 2,encrypted_traffic
 2,dictionary_attack
-3,unused_ports
+3,dictionary_attack
 4,unused_ports

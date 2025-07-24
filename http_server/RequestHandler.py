@@ -488,15 +488,26 @@ class RequestHandler():
             # all completed (complete or failed) tests for the device (one per type)
             complete_tests = self.dbt.get_complete_tests_limited(device_id)
             self.dbt.disconnectDB()
-            
         except Exception as e:
             print(f"Error connecting to the database: {e}")
             self.dbt.disconnectDB()
             return False, "Error connecting to the database", 500
         
+        try:
+            self.dbr.connectDB(self.db_file)
+            # get all regulations for the device
+            regulations_tested = self.dbr.get_regulations_tested_for_device(device_id)
+            self.dbr.disconnectDB()
+            
+        except Exception as e:
+            print(f"Error connecting to the database: {e}")
+            self.dbr.disconnectDB()
+            return False, "Error connecting to the database", 500
+        
         message = {
             "dev_info": dev_info,
-            "complete_tests":complete_tests
+            "complete_tests":complete_tests,
+            "regulations_tested": regulations_tested
         }
         return True, message, 200
 

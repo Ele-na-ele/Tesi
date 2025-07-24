@@ -44,7 +44,6 @@ document.addEventListener("DOMContentLoaded", function () {
             .then(data => {
                 loadingScreen.style.display = 'none';
                 if (data.result == "success") {
-                    alert('Upload successful!');
                     location.reload();
                 } else {
                     alert(data.error || 'Upload failed.');

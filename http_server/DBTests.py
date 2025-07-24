@@ -20,17 +20,18 @@ class DBTests(DatabaseConnection):
     # get the list of available tests for a specific device (check by category and device type) (Generic, NOT USED)
     def get_available_tests(self, device_id):
         
-        query = """
-            SELECT DISTINCT tt.*
-            FROM Devices d
-            JOIN Device_types dt ON d.dev_type = dt.dev_type_id
-            JOIN Available_tests at
-                ON at.dev_type = d.dev_type 
-                OR at.dev_category = dt.category 
-                OR at.dev_category = 'unknown'
-            JOIN Test_types tt ON at.test_type = tt.test_type_id
-            WHERE d.dev_id = ?;
-        """
+        #query = """
+        #    SELECT DISTINCT tt.*
+        #    FROM Devices d
+        #    JOIN Device_types dt ON d.dev_type = dt.dev_type_id
+        #    JOIN Available_tests at
+        #        ON at.dev_type = d.dev_type 
+        #        OR at.dev_category = dt.category 
+        #        OR at.dev_category = 'unknown'
+        #    JOIN Test_types tt ON at.test_type = tt.test_type_id
+        #    WHERE d.dev_id = ?;
+        #"""
+        
         # new query to include only allowed tests and exclude those that are not allowed for the device
         query = """
             SELECT DISTINCT tt.*
