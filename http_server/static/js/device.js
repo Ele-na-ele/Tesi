@@ -78,107 +78,106 @@ function pollDeviceList() {
             // TODO: handle error!
         });
 }
+
+function createDeviceRow(device) {
+    const row = document.createElement("tr");
+    row.id = `row-${device.id}`;
+
+    // Connection status icon
+    const statusTd = document.createElement("td");
+    const statusDiv = document.createElement("div");
+    statusDiv.style.display = "flex";
+    statusDiv.style.justifyContent = "center";
+    const statusImg = document.createElement("img");
+    statusImg.className = "config";
+    statusImg.src = device.connected ? "static/svg/connected.svg" : "static/svg/disconnected.svg";
+    statusDiv.appendChild(statusImg);
+    statusTd.appendChild(statusDiv);
+    row.appendChild(statusTd);
+
+    // Device icon
+    const iconTd = document.createElement("td");
+    iconTd.className = "table-image";
+    const iconImg = document.createElement("img");
+    iconImg.className = "icon";
+    iconImg.src = device.icon;
+    iconTd.appendChild(iconImg);
+    row.appendChild(iconTd);
+
+    // Device name
+    const nameTd = document.createElement("td");
+    nameTd.textContent = device.name;
+    row.appendChild(nameTd);
+
+    // Device type
+    const typeTd = document.createElement("td");
+    typeTd.className = "device-type";
+    typeTd.textContent = device.type_name;
+    row.appendChild(typeTd);
+
+    // Device vendor
+    //const vendorTd = document.createElement("td");
+    //vendorTd.className = "device-vendor";
+    //vendorTd.textContent = device.vendor;
+    //row.appendChild(vendorTd);
+    
+    // AI Agent Link
+    const aiAgentTd = document.createElement("td");
+    aiAgentTd.className = "table-image";
+    const aiAgentLink = document.createElement("a");
+    aiAgentLink.href = `/llm_compliance?device_id=${device.dev_id}`;
+    const aiAgentImg = document.createElement("img");
+    aiAgentImg.src = "static/svg/robot.svg";
+    aiAgentImg.className = "config";
+    aiAgentImg.alt = "AI Agent";
+    aiAgentLink.appendChild(aiAgentImg);
+    aiAgentTd.appendChild(aiAgentLink);
+    row.appendChild(aiAgentTd);
+
+    // Manage Device link
+    const manageTd = document.createElement("td");
+    manageTd.className = "table-image";
+    const manageLink = document.createElement("a");
+    manageLink.href = `/manage_device?device_id=${device.dev_id}`;
+    const manageImg = document.createElement("img");
+    manageImg.src = "static/config.png";
+    manageImg.className = "config";
+    manageImg.alt = "Details";
+    manageLink.appendChild(manageImg);
+    manageTd.appendChild(manageLink);
+    row.appendChild(manageTd);
+
+    // Delete link
+    const deleteTd = document.createElement("td");
+    deleteTd.className = "table-image";
+    const deleteLink = document.createElement("a");
+    deleteLink.href = "javascript:void(0);";
+    deleteLink.setAttribute("onclick", `confirmDelete('${device.dev_id}')`);
+    const binDiv = document.createElement("div");
+    binDiv.className = "bin-icon";
+    const binDefault = document.createElement("img");
+    binDefault.src = "static/svg/bin.svg";
+    binDefault.className = "bin-default";
+    binDefault.alt = "Delete";
+    const binHover = document.createElement("img");
+    binHover.src = "static/svg/bin-hover.svg";
+    binHover.className = "bin-hover";
+    binHover.alt = "Delete";
+    binDiv.appendChild(binDefault);
+    binDiv.appendChild(binHover);
+    deleteLink.appendChild(binDiv);
+    deleteTd.appendChild(deleteLink);
+    row.appendChild(deleteTd);
+    return row;
+}
+
 function updateDeviceTable(deviceList) {
     const tableBody = document.getElementById("device-table-body");
     tableBody.innerHTML = ""; // Clear existing rows
 
     deviceList.forEach(device => {
-        const row = document.createElement("tr");
-        row.id = `row-${device.id}`;
-
-        // Connection status icon
-        const statusTd = document.createElement("td");
-        const statusDiv = document.createElement("div");
-        statusDiv.style.display = "flex";
-        statusDiv.style.justifyContent = "center";
-        const statusImg = document.createElement("img");
-        statusImg.className = "config";
-        statusImg.src = device.connected ? "static/svg/connected.svg" : "static/svg/disconnected.svg";
-        statusDiv.appendChild(statusImg);
-        statusTd.appendChild(statusDiv);
-        row.appendChild(statusTd);
-
-        // Device icon
-        const iconTd = document.createElement("td");
-        iconTd.className = "table-image";
-        const iconImg = document.createElement("img");
-        iconImg.className = "icon";
-        iconImg.src = device.icon;
-        iconTd.appendChild(iconImg);
-        row.appendChild(iconTd);
-
-        // Device name
-        const nameTd = document.createElement("td");
-        nameTd.textContent = device.name;
-        row.appendChild(nameTd);
-
-        // Device type
-        const typeTd = document.createElement("td");
-        typeTd.className = "device-type";
-        typeTd.textContent = device.type_name;
-        row.appendChild(typeTd);
-
-        
-        // Device vendor
-        //const vendorTd = document.createElement("td");
-        //vendorTd.className = "device-vendor";
-        //vendorTd.textContent = device.vendor;
-        //row.appendChild(vendorTd);
-        
-        // AI Agent Link
-        const aiAgentTd = document.createElement("td");
-        aiAgentTd.className = "table-image";
-        const aiAgentLink = document.createElement("a");
-        aiAgentLink.href = `/llm_compliance?device_id=${device.dev_id}`;
-        const aiAgentImg = document.createElement("img");
-        aiAgentImg.src = "static/svg/robot.svg";
-        aiAgentImg.className = "config";
-        aiAgentImg.alt = "AI Agent";
-        aiAgentLink.appendChild(aiAgentImg);
-        aiAgentTd.appendChild(aiAgentLink);
-        row.appendChild(aiAgentTd);
-
-        // Manage link
-        const manageTd = document.createElement("td");
-        manageTd.className = "table-image";
-        const manageLink = document.createElement("a");
-        manageLink.href = `/manage_device?device_id=${device.dev_id}`;
-        const manageImg = document.createElement("img");
-        manageImg.src = "static/config.png";
-        manageImg.className = "config";
-        manageImg.alt = "Details";
-        manageLink.appendChild(manageImg);
-        manageTd.appendChild(manageLink);
-        row.appendChild(manageTd);
-
-        // Delete link
-        const deleteTd = document.createElement("td");
-        deleteTd.className = "table-image";
-        const deleteLink = document.createElement("a");
-        deleteLink.href = "javascript:void(0);";
-        deleteLink.setAttribute("onclick", `confirmDelete('${device.dev_id}')`);
-        const binDiv = document.createElement("div");
-        binDiv.className = "bin-icon";
-        const binDefault = document.createElement("img");
-        binDefault.src = "static/svg/bin.svg";
-        binDefault.className = "bin-default";
-        binDefault.alt = "Delete";
-        const binHover = document.createElement("img");
-        binHover.src = "static/svg/bin-hover.svg";
-        binHover.className = "bin-hover";
-        binHover.alt = "Delete";
-        binDiv.appendChild(binDefault);
-        binDiv.appendChild(binHover);
-        deleteLink.appendChild(binDiv);
-        deleteTd.appendChild(deleteLink);
-        row.appendChild(deleteTd);
-
+        row = createDeviceRow(device);
         tableBody.appendChild(row);
-
-
-
-
-
     });
 }
 
