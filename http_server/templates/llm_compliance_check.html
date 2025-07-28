@@ -38,6 +38,7 @@
                 </div>
 
                 <div class="llm-chat">
+                    <div class="input-message" id="displayArea"></div>
                     <div class="llm-response">
                         <div id="chunkContainer" class="markdown-container"></div>
                     </div>
@@ -50,7 +51,7 @@
                             <button class="btn send" onclick="sendTextToServer()">Send</button>
                         </div>
                     </div>
-                    <div class="llm-waiting-response">
+                    <div class="llm-waiting-response llm-response">
                         <div class="message-container">
                             <div class="loader-container">
                                 <div class="loader-cert">
@@ -60,7 +61,7 @@
                                     <div class="dot"></div>
                                 </div>
                             </div>
-                            <div id="responseMessage" style="margin-top: 10px; color: green;"></div>
+                            <div id="responseMessage"></div>
                         </div>
                     </div>
                 </div>
@@ -75,6 +76,12 @@
 
     // ---------------------- interface script begin ----------------------
 
+    // Mostra il testo inserito nella textarea in un elemento con classe "input message"
+    document.getElementById('userText').addEventListener('input', function () {
+        // Prendi il valore della textarea
+
+
+    });
 
     // MARKDOWN CONVERTER 
 
@@ -282,6 +289,11 @@
             responseDiv.textContent = "Please enter some text.";
             return;
         }
+
+
+        // Mostralo nell'elemento con classe "input message"
+        document.getElementById('displayArea').textContent = userText;
+        document.getElementById('displayArea').classList.add('active');
         // ---- interface script ----
         document.querySelector('.input-attribute').style.display = 'none'; // Hide input area
         document.querySelector('.llm-waiting-response').classList.add('active'); // Attiva! // Show loading animation

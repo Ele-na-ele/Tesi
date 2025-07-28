@@ -1,0 +1,6 @@
+=================================[1m Tool Message [0m=================================
+Name: run_nmap_syn_scan
+
+Error executing nmap: sudo: è necessaria una password
+
+
