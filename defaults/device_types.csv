@@ -18,4 +18,5 @@ tapo_c100,Tapo C100,TP-Link,camera,tapo_c100.png
 tapo_l900,Tapo Strip L900,TP-Link,light,tapo_l900.png
 generic_smartphone,Smartphone,Unknown,smartphone,smartphone.png
 realme_12_pro_plus,Realme 12 Pro Plus,Realme,android,realme_12_pro_plus.png
-kasa_lb120,Kasa LB-120,TP-Link,light,kasa_lb120.png
+kasa_lb120,TP-Link Kasa LB-120,TP-Link,light,kasa_lb120.png
+dome_flare,Blurams Dome Flare,Blurams,camera,dome_flare.png

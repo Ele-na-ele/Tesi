@@ -281,8 +281,11 @@ def analyze_pcap(pcap_file):
     if personal_informations:
         test_result = {
             "test_result": "no",
-            "personal_information": [{info["text"], info["entity_type"]} for info in personal_informations]
+            "personal_information": [
+                {"text": info["text"], "entity_type": info["entity_type"]} for info in personal_informations
+            ]
         }
+
 
     return test_result
 

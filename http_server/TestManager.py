@@ -9,7 +9,7 @@ from mulini_tests import tls_intercept_test
 from mulini_tests import dictionary_attacks_test
 from mulini_tests import sample_test
 from mulini_tests import personal_information_test
-
+from mulini_tests import recovery_test
 
 # THIS FUNCTIONM TAKES THE TEST INFO AND EXECUTES EVERYTHING: first you should set the status to running
 #function to execute the tests (step=0 by default means it is a new start, otherwise it means it is a step of an already running test)
@@ -26,6 +26,8 @@ def exec_test(test_row):
         dictionary_attacks_test.exec(test_row)
     elif test_type == "personal_information":
         personal_information_test.exec(test_row)
+    elif test_type == "recovery_test":
+        recovery_test.exec(test_row)
     else:
         sample_test.exec(test_row)
     return

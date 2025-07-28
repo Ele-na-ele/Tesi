@@ -6,5 +6,6 @@ dictionary_attack,Dictionary Attack,4,Check if the device is vulnerable to dicti
 tls_interception,TLS Interception,2,Check if the device is vulnerable to TLS interception
 dos_attack,DOS Attack,3,"Check if the device is vulnerable to DOS (TCP, Wi-Fi)"
 replay_attack,Replay Attack,3,Check if the device is vulnerable to replay attacks
-recovery_test,Reliability Test,3,Check if the device is reliable after disconnections
+reliability_test,Reliability Test,3,Check if the device is reliable after disconnections
 personal_information,Personal Information,2,Check if the device sends personal information in packet payload
+recovery_test,Recovery,2, Check if the davice recovery fast after a DoS attack
