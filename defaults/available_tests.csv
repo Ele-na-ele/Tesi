@@ -19,5 +19,5 @@ tls_interception,,android,0
 dos_attack,,android,0
 replay_attack,,android,0
 recovery_test,,android,0
-personal_information,android,0
-recovery_test,android,0
+personal_information,,android,0
+recovery_test,,android,0

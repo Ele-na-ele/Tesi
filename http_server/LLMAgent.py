@@ -408,13 +408,17 @@ class LLMAgent():
     
     def run_provision(self,provision=basic_provision,ip=basic_ip):
         cont = 0
-        for chunk in self.research_agent.stream({"messages": [{"role": "user", "content": "The provision is: "+provision+" The ip address is "+ip}]}):    
+        try:
+            chunks = self.research_agent.stream({"messages": [{"role": "user", "content": "The provision is: "+provision+" The ip address is "+ip}]})
+        except Exception as e:
+            print(f"Error running agent: {e}")
+            return
+        for chunk in chunks:    
             chunk_file="chunk_"+str(cont)+".txt"
             print(f"Writing chunk {cont} to {chunk_file}")
             with open(chunk_file, "w+", encoding="utf-8") as log_file:
                 pretty_print_messages(chunk,log_file=log_file)
             cont+=1
-
 
 
 def main():
