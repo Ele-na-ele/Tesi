@@ -1,0 +1,200 @@
+{% include 'navbar.html' %}
+
+<link type="text/css" href="/static/css/details.css" rel="stylesheet" />
+<link type="text/css" href="/static/css/details_table.css" rel="stylesheet" />
+
+<div class="background">
+    <div class="centered">
+        <div class="home-title">Device Overview</div>
+
+        <div class="modal-content">
+            <div class="outline">
+                <div class="device-name">Name: <strong>{{ dev_info.name }}</strong> </div>
+
+
+                <div class="device_info">
+                    <img class="icon_details" src="{{ dev_info.icon }}" />
+                    <div>
+                        <p><strong>Type:</strong> {{ dev_info.type_name }}</p>
+                        <p><strong>Vendor:</strong> {{ dev_info.vendor }}</p>
+                        <p><strong>MAC Address:</strong> {{ dev_info.mac }}</p>
+                        <p><strong>IP Address:</strong> {{ dev_info.ip }}</p>
+                        <p><strong>Status:</strong> {{ 'Connected' if dev_info.connected else 'Disconnected' }}
+                            <img class="icon_status"
+                                src="/static/svg/{{ 'connected' if dev_info.connected else 'disconnected' }}.svg" />
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                {% if active_tests %}
+
+                <div class="table scroll">
+                    <table id="running_device">
+                        <caption>Connectivity Tests</caption>
+                        <tr>
+                            <th width="20%">Test Name</th>
+                            <th width="50%">Description</th>
+                            <th width="20%">Start Time</th>
+                            <th width="20%">Status</th>
+                            <th width="20%"></th>
+                        </tr>
+
+                        {% for test in active_tests %}
+                        <tr>
+                            <td width="30%">{{ test.type_name }}</td>
+                            <td width="50%">{{ test.description }}</td>
+                            <td width="20%" style="text-align: center;">{{ test.start_time }}</td>
+                            <td width="20%" style="text-align: center;">step:{{test.step_number}}</td>
+                            <td width="20%">
+                                <form action="/manage_test" method="GET">
+                                    <input type="hidden" name="device_id" value="{{ dev_info.dev_id }}">
+                                    <input type="hidden" name="test_type" value="{{ test.test_type }}">
+                                    <button class="btn">Check</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+
+                {% else %}
+                <div class="noRunTResponse">
+                    <div class="noRunCard">
+                        <img class="icon_noRunningTests" src="static/svg/robot.svg" />
+                        <span>No running tests at the moment.</span>
+                    </div>
+                </div>
+                {% endif %}
+
+
+
+                {% if complete_tests %}
+                <div class="table scroll">
+                    <table id="available_tests">
+                        <caption>Completed tests</caption>
+                        <tr>
+                            <th width="20%">Test Name</th>
+                            <th width="40%">Description</th>
+                            <th width="20%">Last Run</th>
+                            <th width="10%">Result</th>
+                            <th width="5%"></th>
+                            <th width="5%"></th>
+                        </tr>
+
+                        {% for test in complete_tests %}
+
+                        <tr>
+                            <td width="20%">{{ test.type_name }}</td>
+                            <td width="40%">{{ test.description }}</td>
+                            <td width="20%" style="text-align: center;">{{ test.end_time }}</td>
+                            <td width="10%">
+                                {% if 'res' in test.output_data and 'test_result' in test.output_data.res %}
+                                {% if test.output_data.res.test_result == 'yes' %} <img class="icon_result"
+                                    src="static/svg/positive.svg" />
+                                {% elif test.output_data.res.test_result == 'no' %}
+                                <img class="icon_result" src="static/svg/nonComplient.svg" />
+                                {% else %}
+                                <img class="icon_result" src="static/svg/unknown.svg" />
+                                {% endif %}
+                                {% else %}
+                                <img class="icon_result" src="static/svg/negative.svg" />
+                                {% endif %}
+                            </td>
+                            <td width="10%">
+                                <form action="/manage_test" method="GET">
+                                    <input type="hidden" name="device_id" value="{{ dev_info.dev_id }}">
+                                    <input type="hidden" name="test_type" value="{{ test.test_type }}">
+                                    <button class="btn">View</button>
+                                </form>
+                                <br>
+                                <button type="button" class="btn" onclick="submitStartTest(this)"
+                                    data-device-id="{{ dev_info.dev_id }}" data-test-type="{{ test.test_type_id }}">
+                                    Start
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+                {% endif %}
+                {% if available_tests %}
+
+                <div class="table scroll">
+                    <table id="available_tests">
+                        <caption>Available tests</caption>
+                        <tr>
+                            <th width="20%">Test Name</th>
+                            <th width="40%">Description</th>
+                            <th width="20%">Last Run</th>
+                            <th width="10%">Result</th>
+                            <th width="20%"></th>
+                        </tr>
+
+                        {% for test in available_tests %}
+
+                        <tr>
+                            <td width="20%">{{ test.type_name }}</td>
+                            <td width="40%">{{ test.description }}</td>
+                            <td width="20%" style="text-align: center;"> --- </td>
+                            <td width="10%" style="text-align: center;">---</td>
+                            <td width="20%">
+                                <button type="button" class="btn" onclick="submitStartTest(this)"
+                                    data-device-id="{{ dev_info.dev_id }}" data-test-type="{{ test.test_type_id }}">
+                                    Start </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<script type="text/javascript" src="static/js/table.js"></script>
+
+
+<script>
+    function submitStartTest(button) {
+        const deviceId = button.getAttribute('data-device-id');
+        const testType = button.getAttribute('data-test-type');
+
+        fetch('/start_new_test', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                device_id: deviceId,
+                test_type: testType
+            })
+        })
+            .then(async response => {
+                if (response.ok) {
+                    window.location.href = `/manage_test?device_id=${deviceId}&test_type=${testType}`;
+                } else {
+                    // TO HANDLE
+                    const data = await response.json();
+                    const errorMsg = data.error || "An unexpected error occurred.";
+                    alert(errorMsg); // CAN WE SHOW THIS IN A DIV?
+                }
+            })
+            .catch(error => {
+                console.error("Network error:", error);
+                alert("Network error while trying to start the test.");
+            });
+    }
+</script>
+
+
+{% include 'footer.html' %}
+
+</body>
+
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
+<link type="text/css" href="/static/css/navbar.css" rel="stylesheet" />
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=0.8, user-scalable=yes">
+    <link id='css' type="text/css" href="/static/css/style.css" rel="stylesheet" />
+    <link rel="shortcut icon" type="image/jpg" href="/static/logo.png" />
+</head>
+
+<div class="header">
+    <div class="title">
+        <h1>Mulini</h1>
+
+        <h3>One click, More Security And Privacy</h3>
+
+        <img class="logo" src="/static/logo.png">
+    </div>
+
+    <div class="navbar">
+        <ul>
+            <li>
+                <a {% if 'index' in request.path or request.path=='/' %} class="active" {% endif %} href="/">Home</a>
+            </li>
+            <li>
+                <a {% if 'regulations' in request.path %} class="active" {% endif %} href="/regulations">CertifIoT</a>
+            </li>
+            <li>
+                <a {% if 'cve' in request.path %} class="active" {% endif %} href="/cve">CVE</a>
+            </li>
+            <li>
+                <a {% if 'settings' in request.path %} class="active" {% endif %}href="/settings">Settings</a>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<body>

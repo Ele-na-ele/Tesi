@@ -5,7 +5,7 @@
 <div class="background">
     <div class="centered">
         <h2>Settings</h2>
-    
+
         <div class="outline" style="padding: 40px;">
 
             <div class="row">
@@ -28,17 +28,7 @@
                         </tr>
                     </table>
                     <br><br>
-                    <div style="max-width: 300px">
-                            <form name="settings" action='/edit_settings' method='POST' style="padding: 0px 40px;">
-                                <label>Number of worker threads: </label>
 
-                                <br><br>
-                                <input type="number" step=1 name="num_workers" default="{{ data.get("num_workers") }}" value="{{ data.get("num_workers") }}" min="1" max="{{ data.get("max_workers") }}" required>
-                                <br><br>
-                                <input class="btn" style="margin: 0px;" value="Change" onclick="submitForm();">
-                            </form>
-                    </div>
-                    
                 </div>
                 <br><br>
                 <div class="centered">
@@ -86,18 +76,18 @@
             method: 'POST',
             body: formData
         })
-        .then(response => response.json())
-        .then(data => {
-            // handle the response data here
-        })
-        .finally(() => {
-            // Re-enable the Save Changes button after response
-            document.querySelector('input.btn').disabled = false;
-        })
-        .catch(error => {
-            document.getElementById('error-message').style.display = 'block';
-            document.getElementById('error-message').innerText = error.message || 'An unknown error occurred.';
-        });
+            .then(response => response.json())
+            .then(data => {
+                // handle the response data here
+            })
+            .finally(() => {
+                // Re-enable the Save Changes button after response
+                document.querySelector('input.btn').disabled = false;
+            })
+            .catch(error => {
+                document.getElementById('error-message').style.display = 'block';
+                document.getElementById('error-message').innerText = error.message || 'An unknown error occurred.';
+            });
     }
 </script>
 {% include 'footer.html' %}

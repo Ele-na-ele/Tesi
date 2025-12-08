@@ -1,0 +1,1654 @@
+<!doctype html>
+<html lang="en">
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
+<link type="text/css" href="/static/css/navbar.css" rel="stylesheet" />
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=0.8, user-scalable=yes">
+    <link id='css' type="text/css" href="/static/css/style.css" rel="stylesheet" />
+    <link rel="shortcut icon" type="image/jpg" href="/static/logo.png" />
+
+    <!-- Stili per il sistema di monitoraggio -->
+    <style>
+        /* Stili per i controlli emotivi */
+        .emotion-controls {
+            margin: 15px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #4a6fa5;
+        }
+
+        .control-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .control-btn {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background: white;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.85em;
+            text-align: center;
+        }
+
+        .control-btn:hover {
+            background: #4a6fa5;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .interface-changes {
+            margin-top: 15px;
+            padding: 15px;
+            background: #e8f5e8;
+            border-radius: 8px;
+            border-left: 4px solid #4caf50;
+        }
+
+        .change-item {
+            padding: 8px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 4px;
+            border-left: 3px solid #4caf50;
+            font-size: 0.85em;
+        }
+
+        .change-item.removed {
+            border-left-color: #f44336;
+            background: #ffebee;
+        }
+
+        /* Stili per interfaccia semplificata */
+        .simplified-ui {
+            /* Riduce la complessità visiva */
+            font-size: 16px !important;
+        }
+
+        .simplified-ui .complex-feature {
+            display: none !important;
+        }
+
+        .simplified-ui .monitoring-stats {
+            display: none !important;
+        }
+
+        .simplified-ui .emotion-analysis {
+            background: #f0f8ff !important;
+        }
+
+        /* Stili per modalità produttività */
+        .productivity-mode .advanced-feature {
+            display: block !important;
+        }
+
+        .productivity-mode .control-btn {
+            background: #e3f2fd !important;
+            border-color: #2196f3 !important;
+        }
+
+        /* Stili per help contestuale */
+        .has-help {
+            border: 1px dashed #ff9800 !important;
+            position: relative;
+        }
+
+        .has-help::after {
+            content: "💡";
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            font-size: 12px;
+            background: white;
+            border-radius: 50%;
+            padding: 2px;
+        }
+
+        /* Tooltip personalizzato */
+        .custom-tooltip {
+            position: absolute;
+            background: #333;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            z-index: 10000;
+            max-width: 200px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .user-monitoring-banner {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 10px 15px;
+            margin: 10px 0;
+            font-size: 0.9em;
+            color: #495057;
+            text-align: center;
+        }
+
+        .monitoring-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 10px 0;
+        }
+
+        .monitoring-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 3px;
+            background-color: #4a6fa5;
+            color: white;
+            font-size: 0.8em;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .monitoring-btn:hover {
+            background-color: #166088;
+        }
+
+        .monitoring-stats {
+            display: none;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 10px 0;
+            font-size: 0.85em;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            padding: 5px;
+            background-color: #f8f9fa;
+            border-radius: 3px;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            color: #166088;
+        }
+
+        .scroll-indicator {
+            height: 4px;
+            background: #e9ecef;
+            border-radius: 2px;
+            margin: 5px 0;
+            overflow: hidden;
+        }
+
+        .scroll-progress {
+            height: 100%;
+            background: #4a6fa5;
+            width: 0%;
+            transition: width 0.3s;
+        }
+    </style>
+
+    <style>
+        .emotion-analysis {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 10px 0;
+            font-size: 0.9em;
+        }
+
+        .emotion-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .emotion-status {
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 20px;
+            color: white;
+        }
+
+        .emotion-status.confused {
+            background-color: #ff9800;
+        }
+
+        .emotion-status.engaged {
+            background-color: #4caf50;
+        }
+
+        .emotion-status.frustrated {
+            background-color: #f44336;
+        }
+
+        .emotion-status.curious {
+            background-color: #2196f3;
+        }
+
+        .emotion-status.neutral {
+            background-color: #9e9e9e;
+        }
+
+        .emotion-indicators {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .emotion-indicator {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .emotion-indicator-value {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .recommendations {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        .recommendation {
+            padding: 8px;
+            margin: 5px 0;
+            background: #e3f2fd;
+            border-radius: 4px;
+            font-size: 0.85em;
+        }
+
+        .confidence-meter {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+
+        .confidence-level {
+            height: 100%;
+            background: #4caf50;
+            width: 0%;
+            transition: width 0.5s;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div class="title">
+            <h1>TDP</h1>
+            <h3>Test your device power</h3>
+            <img class="logo" src="/static/logo.png">
+        </div>
+
+        <div class="navbar">
+            <ul>
+                <li>
+                    <a {% if 'index' in request.path or request.path=='/' %} class="active" {% endif %}
+                        href="/">Home</a>
+                </li>
+                <li>
+                    <a {% if 'regulations' in request.path %} class="active" {% endif %} href="/regulations">Your
+                        Criteria</a>
+                </li>
+
+                <li>
+                    <a {% if 'settings' in request.path %} class="active" {% endif %}href="/settings">Settings</a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- DOPO la navbar, prima di user-monitoring-banner -->
+        <script>
+            // Funzione semplice per evidenziare "Your Criteria"
+            function highlightCriteriaButton() {
+                // Cerca tutti i link che puntano a regulations o contengono "Your Criteria"
+                const links = document.querySelectorAll('.navbar a');
+                let criteriaLink = null;
+
+                links.forEach(link => {
+                    if (link.href.includes('/regulations') || link.textContent.includes('Your Criteria')) {
+                        criteriaLink = link;
+                    }
+                });
+
+                if (criteriaLink) {
+                    // 1. Aggiungi stile di evidenziazione
+                    criteriaLink.style.cssText += `
+                animation: pulseButton 2s infinite !important;
+                background: linear-gradient(135deg, #4a6fa5 0%, #166088 100%) !important;
+                color: white !important;
+                border-radius: 5px !important;
+                padding: 8px 12px !important;
+                position: relative !important;
+            `;
+
+                    // 2. Crea il tooltip
+                    const tooltip = document.createElement('div');
+                    tooltip.innerHTML = 'Try to personalize your threshold!';
+                    tooltip.style.cssText = `
+                position: absolute;
+                top: -45px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: #166088;
+                color: white;
+                padding: 8px 12px;
+                border-radius: 6px;
+                font-size: 14px;
+                font-weight: bold;
+                white-space: nowrap;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                z-index: 1000;
+                border: 2px solid white;
+                animation: floatTooltip 3s infinite;
+            `;
+
+                    // 3. Aggiungi freccetta al tooltip
+                    const arrow = document.createElement('div');
+                    arrow.style.cssText = `
+                position: absolute;
+                bottom: -8px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 0;
+                height: 0;
+                border-left: 8px solid transparent;
+                border-right: 8px solid transparent;
+                border-top: 8px solid #166088;
+            `;
+                    tooltip.appendChild(arrow);
+
+                    criteriaLink.style.position = 'relative';
+                    criteriaLink.appendChild(tooltip);
+
+                    // 4. Aggiungi stili CSS per le animazioni
+                    const style = document.createElement('style');
+                    style.textContent = `
+                @keyframes pulseButton {
+                    0% { transform: scale(1); }
+                    50% { transform: scale(1.05); }
+                    100% { transform: scale(1); }
+                }
+                @keyframes floatTooltip {
+                    0%, 100% { transform: translateX(-50%) translateY(0); }
+                    50% { transform: translateX(-50%) translateY(-5px); }
+                }
+            `;
+                    document.head.appendChild(style);
+
+                    // 5. Rimuovi l'evidenziazione dopo 15 secondi
+                    setTimeout(() => {
+                        criteriaLink.style.animation = '';
+                        criteriaLink.style.background = '';
+                        criteriaLink.style.color = '';
+                        criteriaLink.style.borderRadius = '';
+                        criteriaLink.style.padding = '';
+                        if (tooltip.parentNode) {
+                            tooltip.remove();
+                        }
+                    }, 15000);
+                }
+            }
+
+            // Attiva l'evidenziazione dopo 3 secondi (puoi modificare questo delay)
+            setTimeout(highlightCriteriaButton, 3000);
+        </script>
+
+        <div class="user-monitoring-banner" style="display: none;">
+            <span>Anonymous user activity monitoring active to enhance user experience</span>
+            <div class="monitoring-controls">
+                <button class="monitoring-btn" onclick="toggleMonitoringStats()">Show Statistics</button>
+                <button class="monitoring-btn" onclick="exportMonitoringData()">Export Data</button>
+                <button class="monitoring-btn" onclick="toggleEmotionAnalysis()">Show Emotion Analysis</button>
+            </div>
+        </div>
+
+        <!-- Statistiche monitoraggio (nascoste di default) -->
+        <div class="monitoring-stats" id="monitoringStats">
+            <h4>User Activity Statistics</h4>
+            <div class="stat-item">
+                <span>Time on current page:</span>
+                <span id="currentPageTime" class="stat-value">0s</span>
+            </div>
+            <div class="stat-item">
+                <span>Total time in session:</span>
+                <span id="totalSessionTime" class="stat-value">0s</span>
+            </div>
+            <div class="stat-item">
+                <span>Total clicks:</span>
+                <span id="totalClicks" class="stat-value">0</span>
+            </div>
+            <div class="stat-item">
+                <span>Mouse movements:</span>
+                <span id="mouseMovements" class="stat-value">0</span>
+            </div>
+            <div class="stat-item">
+                <span>Average mouse speed:</span>
+                <span id="avgSpeed" class="stat-value">0 px/s</span>
+            </div>
+            <div class="stat-item">
+                <span>Mouse total distance:</span>
+                <span id="totalDistance" class="stat-value">0 px</span>
+            </div>
+            <div class="stat-item">
+                <span>Number of random key pressed:</span>
+                <span id="uselessKeypresses" class="stat-value">0</span>
+            </div>
+            <div class="stat-item">
+                <span>Scroll events:</span>
+                <span id="scrollEvents" class="stat-value">0</span>
+            </div>
+            <div class="stat-item">
+                <span>Percentuale scroll:</span>
+                <span id="scrollPercentage" class="stat-value">0%</span>
+            </div>
+            <div class="stat-item">
+                <span>Visitated pages:</span>
+                <span id="pagesVisited" class="stat-value">1</span>
+            </div>
+            <div class="scroll-indicator">
+                <div class="scroll-progress" id="scrollProgress"></div>
+            </div>
+            <div class="stat-item">
+                <span>Last random key:</span>
+                <span id="lastKey" class="stat-value">-</span>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Nuova sezione per l'analisi emotiva INTERATTIVA -->
+    <div class="emotion-analysis" id="emotionAnalysis" style="display: none;">
+        <div class="emotion-header">
+            <h4>🎭 User Emotion Analysis</h4>
+            <div id="emotionStatus" class="emotion-status neutral">Analyzing...</div>
+        </div>
+
+        <div class="confidence-meter">
+            <div id="confidenceLevel" class="confidence-level" style="width: 0%"></div>
+        </div>
+        <div style="text-align: right; font-size: 0.8em; margin-top: 5px;">
+            Analysis Confidence: <span id="confidenceValue">0%</span>
+        </div>
+
+        <div class="emotion-indicators">
+            <div class="emotion-indicator">
+                <div>🎯 Engagement</div>
+                <div id="engagementLevel" class="emotion-indicator-value">0%</div>
+            </div>
+            <div class="emotion-indicator">
+                <div>😤 Frustration</div>
+                <div id="frustrationLevel" class="emotion-indicator-value">0%</div>
+            </div>
+            <div class="emotion-indicator">
+                <div>🤔 Confusion</div>
+                <div id="confusionLevel" class="emotion-indicator-value">0%</div>
+            </div>
+            <div class="emotion-indicator">
+                <div>🔍 Curiosity</div>
+                <div id="curiosityLevel" class="emotion-indicator-value">0%</div>
+            </div>
+        </div>
+
+        <!-- NUOVA SEZIONE: CONTROLLI INTERATTIVI -->
+        <div class="emotion-controls">
+            <h5>🎨 Interface Customization</h5>
+            <div class="control-buttons">
+                <button class="control-btn" onclick="EmotionAnalyzer.askEmotionConfirmation('engaged')">
+                    🚀 Enable Productivity Mode
+                </button>
+                <button class="control-btn" onclick="EmotionAnalyzer.askEmotionConfirmation('frustrated')">
+                    🛟 Enable Guided Mode
+                </button>
+                <button class="control-btn" onclick="EmotionAnalyzer.askEmotionConfirmation('confused')">
+                    🧭 Show Navigation Help
+                </button>
+                <button class="control-btn" onclick="EmotionAnalyzer.askEmotionConfirmation('curious')">
+                    🔎 Enable Exploration Mode
+                </button>
+            </div>
+        </div>
+
+        <div class="recommendations">
+            <h5>💡 Smart Recommendations</h5>
+            <div id="recommendationsList">
+                <div class="recommendation">Analyzing user behavior to provide personalized suggestions...</div>
+            </div>
+        </div>
+
+        <!-- NUOVA SEZIONE: LIVE INTERFACE CHANGES -->
+        <div class="interface-changes" id="interfaceChanges" style="display: none;">
+            <h5>🔄 Active Interface Changes</h5>
+            <div id="activeChangesList">
+                <!-- Qui appariranno le modifiche attive -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Il contenuto principale della tua pagina va qui -->
+    <div class="main-content">
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Script per il monitoraggio -->
+    <script>
+        // Chiavi per il sessionStorage
+        const STORAGE_KEYS = {
+            SESSION_START: 'webappName_sessionStart',
+            PAGE_START: 'webappName_pageStart',
+            TOTAL_CLICKS: 'webappName_totalClicks',
+            MOUSE_MOVEMENTS: 'webappName_mouseMovements',
+            USELESS_KEYPRESSES: 'webappName_uselessKeypresses',
+            SCROLL_EVENTS: 'webappName_scrollEvents',
+            SCROLL_PERCENTAGE: 'webappName_scrollPercentage',
+            LAST_KEY: 'webappName_lastKey',
+            ACTIVITY_DATA: 'webappName_activityData',
+            PAGES_VISITED: 'webappName_pagesVisited',
+            CURRENT_PAGE: 'webappName_currentPage',
+            PREVIOUS_PAGE: 'webappName_previousPage',
+            MOUSE_PATH: 'webappName_mousePath',
+            MOUSE_SPEEDS: 'webappName_mouseSpeeds',
+            TOTAL_DISTANCE: 'webappName_totalDistance'
+        };
+
+        // Tasti considerati "utili" (che generano interazioni)
+        const USEFUL_KEYS = [
+            'Enter', 'Tab', 'Escape', 'Backspace', 'Delete',
+            'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+            'Home', 'End', 'PageUp', 'PageDown',
+            'Control', 'Alt', 'Shift', 'Meta', 'CapsLock',
+            'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12'
+        ];
+
+        // Tasti di modifica (che potrebbero essere usati per scorciatoie)
+        const MODIFIER_KEYS = ['Control', 'Alt', 'Shift', 'Meta'];
+
+        // Variabili per il tracciamento
+        let pageStartTime;
+        let sessionStartTime;
+        let currentPageTime = 0;
+        let totalSessionTime = 0;
+        let totalClicks = 0;
+        let mouseMovements = 0;
+        let uselessKeypresses = 0;
+        let scrollEvents = 0;
+        let scrollPercentage = 0;
+        let lastKey = '-';
+        let activityData = [];
+        let pagesVisited = 1;
+        let currentPage = window.location.pathname;
+        let previousPage = '';
+        let scrollTimeout;
+        let lastScrollY = window.scrollY;
+
+        // Nuove variabili per tracciamento mouse avanzato
+        let mousePath = [];
+        let lastMouseTime = Date.now();
+        let lastMouseX = 0;
+        let lastMouseY = 0;
+        let totalDistance = 0;
+        let mouseSpeeds = [];
+
+        // Elementi DOM
+        const currentPageTimeEl = document.getElementById('currentPageTime');
+        const totalSessionTimeEl = document.getElementById('totalSessionTime');
+        const totalClicksEl = document.getElementById('totalClicks');
+        const mouseMovementsEl = document.getElementById('mouseMovements');
+        const uselessKeypressesEl = document.getElementById('uselessKeypresses');
+        const scrollEventsEl = document.getElementById('scrollEvents');
+        const scrollPercentageEl = document.getElementById('scrollPercentage');
+        const scrollProgressEl = document.getElementById('scrollProgress');
+        const pagesVisitedEl = document.getElementById('pagesVisited');
+        const lastKeyEl = document.getElementById('lastKey');
+        const monitoringStatsEl = document.getElementById('monitoringStats');
+        const avgSpeedEl = document.getElementById('avgSpeed');
+        const totalDistanceEl = document.getElementById('totalDistance');
+
+        // Carica dati dal sessionStorage
+        function loadFromSessionStorage() {
+            sessionStartTime = parseInt(sessionStorage.getItem(STORAGE_KEYS.SESSION_START)) || Date.now();
+            pageStartTime = parseInt(sessionStorage.getItem(STORAGE_KEYS.PAGE_START)) || Date.now();
+            totalClicks = parseInt(sessionStorage.getItem(STORAGE_KEYS.TOTAL_CLICKS)) || 0;
+            mouseMovements = parseInt(sessionStorage.getItem(STORAGE_KEYS.MOUSE_MOVEMENTS)) || 0;
+            uselessKeypresses = parseInt(sessionStorage.getItem(STORAGE_KEYS.USELESS_KEYPRESSES)) || 0;
+            scrollEvents = parseInt(sessionStorage.getItem(STORAGE_KEYS.SCROLL_EVENTS)) || 0;
+            scrollPercentage = parseInt(sessionStorage.getItem(STORAGE_KEYS.SCROLL_PERCENTAGE)) || 0;
+            lastKey = sessionStorage.getItem(STORAGE_KEYS.LAST_KEY) || '-';
+            pagesVisited = parseInt(sessionStorage.getItem(STORAGE_KEYS.PAGES_VISITED)) || 1;
+            currentPage = sessionStorage.getItem(STORAGE_KEYS.CURRENT_PAGE) || window.location.pathname;
+            previousPage = sessionStorage.getItem(STORAGE_KEYS.PREVIOUS_PAGE) || '';
+            totalDistance = parseInt(sessionStorage.getItem(STORAGE_KEYS.TOTAL_DISTANCE)) || 0;
+
+            // Carica activityData
+            try {
+                const storedData = sessionStorage.getItem(STORAGE_KEYS.ACTIVITY_DATA);
+                activityData = storedData ? JSON.parse(storedData) : [];
+            } catch (e) {
+                activityData = [];
+                console.error('Errore nel caricamento dei dati attività:', e);
+            }
+
+            // Carica mousePath
+            try {
+                const storedMousePath = sessionStorage.getItem(STORAGE_KEYS.MOUSE_PATH);
+                mousePath = storedMousePath ? JSON.parse(storedMousePath) : [];
+            } catch (e) {
+                mousePath = [];
+                console.error('Errore nel caricamento del percorso mouse:', e);
+            }
+
+            // Carica mouseSpeeds
+            try {
+                const storedMouseSpeeds = sessionStorage.getItem(STORAGE_KEYS.MOUSE_SPEEDS);
+                mouseSpeeds = storedMouseSpeeds ? JSON.parse(storedMouseSpeeds) : [];
+            } catch (e) {
+                mouseSpeeds = [];
+                console.error('Errore nel caricamento delle velocità mouse:', e);
+            }
+
+            // Controlla se è una nuova pagina
+            checkPageChange();
+
+            // Aggiorna l'interfaccia
+            updateUI();
+            updateScrollProgress();
+        }
+
+        // Controlla se la pagina è cambiata
+        function checkPageChange() {
+            const newPage = window.location.pathname;
+
+            if (previousPage !== newPage) {
+                // È una nuova pagina
+                if (previousPage !== '') {
+                    // Registra l'uscita dalla pagina precedente
+                    const pageExitData = {
+                        type: 'Page Exit',
+                        details: `Exit from: ${previousPage} - Scroll: ${scrollPercentage}% - Mouse distance: ${totalDistance}px`,
+                        timestamp: new Date().toLocaleTimeString(),
+                        page: previousPage
+                    };
+                    activityData.push(pageExitData);
+                }
+
+                // Aggiorna contatore pagine visitate se è una nuova sessione o pagina diversa
+                if (previousPage !== '' && previousPage !== newPage) {
+                    pagesVisited++;
+                }
+
+                // Aggiorna le variabili di pagina
+                previousPage = newPage;
+                currentPage = newPage;
+                pageStartTime = Date.now();
+                currentPageTime = 0;
+                scrollPercentage = 0;
+
+                // Registra l'ingresso nella nuova pagina
+                const pageEnterData = {
+                    type: 'Page Enter',
+                    details: `Enter: ${currentPage}`,
+                    timestamp: new Date().toLocaleTimeString(),
+                    page: currentPage
+                };
+                activityData.push(pageEnterData);
+
+                // Salva
+                saveToSessionStorage();
+            }
+        }
+
+        // Salva dati nel sessionStorage
+        function saveToSessionStorage() {
+            sessionStorage.setItem(STORAGE_KEYS.SESSION_START, sessionStartTime.toString());
+            sessionStorage.setItem(STORAGE_KEYS.PAGE_START, pageStartTime.toString());
+            sessionStorage.setItem(STORAGE_KEYS.TOTAL_CLICKS, totalClicks.toString());
+            sessionStorage.setItem(STORAGE_KEYS.MOUSE_MOVEMENTS, mouseMovements.toString());
+            sessionStorage.setItem(STORAGE_KEYS.USELESS_KEYPRESSES, uselessKeypresses.toString());
+            sessionStorage.setItem(STORAGE_KEYS.SCROLL_EVENTS, scrollEvents.toString());
+            sessionStorage.setItem(STORAGE_KEYS.SCROLL_PERCENTAGE, scrollPercentage.toString());
+            sessionStorage.setItem(STORAGE_KEYS.LAST_KEY, lastKey);
+            sessionStorage.setItem(STORAGE_KEYS.PAGES_VISITED, pagesVisited.toString());
+            sessionStorage.setItem(STORAGE_KEYS.CURRENT_PAGE, currentPage);
+            sessionStorage.setItem(STORAGE_KEYS.PREVIOUS_PAGE, previousPage);
+            sessionStorage.setItem(STORAGE_KEYS.TOTAL_DISTANCE, totalDistance.toString());
+            sessionStorage.setItem(STORAGE_KEYS.ACTIVITY_DATA, JSON.stringify(activityData));
+            sessionStorage.setItem(STORAGE_KEYS.MOUSE_PATH, JSON.stringify(mousePath));
+            sessionStorage.setItem(STORAGE_KEYS.MOUSE_SPEEDS, JSON.stringify(mouseSpeeds));
+        }
+
+        // Calcola statistiche mouse
+        function getMouseStatistics() {
+            if (mouseSpeeds.length === 0) return null;
+
+            const avgSpeed = mouseSpeeds.reduce((a, b) => a + b, 0) / mouseSpeeds.length;
+            const maxSpeed = Math.max(...mouseSpeeds);
+            const minSpeed = Math.min(...mouseSpeeds);
+
+            return {
+                averageSpeed: Math.round(avgSpeed),
+                maxSpeed: Math.round(maxSpeed),
+                minSpeed: Math.round(minSpeed),
+                totalDistance: Math.round(totalDistance),
+                totalMovements: mouseMovements,
+                pathPoints: mousePath.length
+            };
+        }
+
+        // Aggiorna l'interfaccia utente
+        function updateUI() {
+            if (currentPageTimeEl) currentPageTimeEl.textContent = `${currentPageTime}s`;
+            if (totalSessionTimeEl) totalSessionTimeEl.textContent = `${totalSessionTime}s`;
+            if (totalClicksEl) totalClicksEl.textContent = totalClicks;
+            if (mouseMovementsEl) mouseMovementsEl.textContent = mouseMovements;
+            if (uselessKeypressesEl) uselessKeypressesEl.textContent = uselessKeypresses;
+            if (scrollEventsEl) scrollEventsEl.textContent = scrollEvents;
+            if (scrollPercentageEl) scrollPercentageEl.textContent = `${scrollPercentage}%`;
+            if (pagesVisitedEl) pagesVisitedEl.textContent = pagesVisited;
+            if (lastKeyEl) lastKeyEl.textContent = lastKey;
+
+            // Aggiorna statistiche mouse
+            const mouseStats = getMouseStatistics();
+            if (mouseStats && avgSpeedEl) {
+                avgSpeedEl.textContent = `${mouseStats.averageSpeed} px/s`;
+            }
+            if (totalDistanceEl) {
+                totalDistanceEl.textContent = `${Math.round(totalDistance)} px`;
+            }
+        }
+
+        // Aggiorna la barra di progresso dello scroll
+        function updateScrollProgress() {
+            if (scrollProgressEl) {
+                scrollProgressEl.style.width = `${scrollPercentage}%`;
+            }
+        }
+
+        // Aggiornamento del tempo
+        function updateTime() {
+            const now = Date.now();
+            currentPageTime = Math.floor((now - pageStartTime) / 1000);
+            totalSessionTime = Math.floor((now - sessionStartTime) / 1000);
+
+            updateUI();
+        }
+
+        // Tracciamento click
+        function trackClick(event) {
+            // Ignora i click sui pulsanti del monitoraggio stesso
+            if (event.target.classList.contains('monitoring-btn')) {
+                return;
+            }
+
+            totalClicks++;
+
+            // Aggiungi ai dati
+            const clickData = {
+                type: 'Click',
+                details: `X: ${event.clientX}, Y: ${event.clientY} - Page: ${currentPage}`,
+                timestamp: new Date().toLocaleTimeString(),
+                page: currentPage
+            };
+            activityData.push(clickData);
+
+            // Salva
+            saveToSessionStorage();
+            updateUI();
+        }
+
+        // Tracciamento movimento mouse (completo con velocità e traiettoria)
+        function trackMouseMove(event) {
+            const currentTime = Date.now();
+            const currentX = event.clientX;
+            const currentY = event.clientY;
+
+            mouseMovements++;
+
+            // Calcola distanza e velocità
+            if (lastMouseX !== 0 && lastMouseY !== 0) {
+                const distance = Math.sqrt(
+                    Math.pow(currentX - lastMouseX, 2) +
+                    Math.pow(currentY - lastMouseY, 2)
+                );
+                totalDistance += distance;
+
+                // Calcola velocità (pixel per secondo)
+                const timeDiff = (currentTime - lastMouseTime) / 1000;
+                if (timeDiff > 0) {
+                    const speed = distance / timeDiff;
+                    mouseSpeeds.push(speed);
+
+                    // Mantieni solo le ultime 100 velocità
+                    if (mouseSpeeds.length > 100) {
+                        mouseSpeeds.shift();
+                    }
+                }
+            }
+
+            // Salva punto traiettoria (riduci frequenza per performance)
+            if (mouseMovements % 5 === 0) {
+                mousePath.push({
+                    x: currentX,
+                    y: currentY,
+                    time: currentTime,
+                    speed: mouseSpeeds[mouseSpeeds.length - 1] || 0
+                });
+
+                // Mantieni traiettoria gestibile
+                if (mousePath.length > 200) {
+                    mousePath = mousePath.slice(-100);
+                }
+            }
+
+            // Aggiorna ultima posizione e tempo
+            lastMouseX = currentX;
+            lastMouseY = currentY;
+            lastMouseTime = currentTime;
+
+            // Aggiungi ai dati (solo ogni 20 movimenti)
+            if (mouseMovements % 20 === 0) {
+                const currentSpeed = mouseSpeeds.length > 0 ? Math.round(mouseSpeeds[mouseSpeeds.length - 1]) : 0;
+                const moveData = {
+                    type: 'Mouse Move',
+                    details: `X: ${currentX}, Y: ${currentY} - Speed: ${currentSpeed}px/s - Distance: ${Math.round(totalDistance)}px`,
+                    timestamp: new Date().toLocaleTimeString(),
+                    page: currentPage,
+                    speed: currentSpeed,
+                    totalDistance: Math.round(totalDistance)
+                };
+                activityData.push(moveData);
+                saveToSessionStorage();
+            }
+
+            updateUI();
+        }
+
+        // Tracciamento scroll
+        function trackScroll() {
+            scrollEvents++;
+
+            // Calcola la percentuale di scroll
+            const windowHeight = window.innerHeight;
+            const documentHeight = document.documentElement.scrollHeight;
+            const scrollTop = window.scrollY;
+            const newScrollPercentage = Math.round((scrollTop / (documentHeight - windowHeight)) * 100);
+
+            // Aggiorna solo se c'è un cambiamento significativo (almeno 1%)
+            if (Math.abs(newScrollPercentage - scrollPercentage) >= 1) {
+                scrollPercentage = newScrollPercentage;
+
+                // Aggiungi ai dati (solo per scroll significativi)
+                if (scrollEvents % 5 === 0) {
+                    const scrollData = {
+                        type: 'Scroll',
+                        details: `Percentage: ${scrollPercentage}% - Page: ${currentPage}`,
+                        timestamp: new Date().toLocaleTimeString(),
+                        page: currentPage
+                    };
+                    activityData.push(scrollData);
+                }
+
+                // Salva
+                saveToSessionStorage();
+                updateUI();
+                updateScrollProgress();
+            }
+
+            // Reset del timeout per considerare lo scroll come "completato"
+            clearTimeout(scrollTimeout);
+            scrollTimeout = setTimeout(() => {
+                const scrollCompleteData = {
+                    type: 'Scroll Complete',
+                    details: `Scroll stopped at ${scrollPercentage}% - Page: ${currentPage}`,
+                    timestamp: new Date().toLocaleTimeString(),
+                    page: currentPage
+                };
+                activityData.push(scrollCompleteData);
+                saveToSessionStorage();
+            }, 1000);
+        }
+
+        // Tracciamento tasti premuti
+        function trackKeypress(event) {
+            // Ignora i tasti di modifica premuti da soli
+            if (MODIFIER_KEYS.includes(event.key)) {
+                return;
+            }
+
+            // Considera "casuali" i tasti che:
+            // 1. Non sono tasti utili
+            // 2. Non sono combinazioni con Ctrl, Alt, Shift
+            // 3. Non sono inseriti in campi di input
+            const isUsefulKey = USEFUL_KEYS.includes(event.key);
+            const isModifierCombination = event.ctrlKey || event.altKey || event.metaKey;
+            const isInputField = ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName);
+
+            if (!isUsefulKey && !isModifierCombination && !isInputField) {
+                uselessKeypresses++;
+                lastKey = event.key;
+
+                // Aggiungi ai dati
+                const keyData = {
+                    type: 'Keypress Casual',
+                    details: `Key: "${event.key}" (Code: ${event.code}) - Page: ${currentPage}`,
+                    timestamp: new Date().toLocaleTimeString(),
+                    page: currentPage
+                };
+                activityData.push(keyData);
+
+                // Salva
+                saveToSessionStorage();
+                updateUI();
+            } else if (isInputField && !isUsefulKey) {
+                // Traccia anche i tasti nei campi input (ma separatamente)
+                const inputKeyData = {
+                    type: 'Keypress Input',
+                    details: `Typing in ${event.target.type || 'field'} - Page: ${currentPage}`,
+                    timestamp: new Date().toLocaleTimeString(),
+                    page: currentPage,
+                    fieldType: event.target.type, // "text", "textarea", ecc.
+                    fieldName: event.target.name || 'unnamed'
+                };
+                activityData.push(inputKeyData);
+                saveToSessionStorage();
+            }
+        }
+
+        // Mostra/nasconde le statistiche
+        function toggleMonitoringStats() {
+            if (monitoringStatsEl.style.display === 'none' || !monitoringStatsEl.style.display) {
+                monitoringStatsEl.style.display = 'block';
+            } else {
+                monitoringStatsEl.style.display = 'none';
+            }
+        }
+
+        // Esporta dati
+        function exportMonitoringData() {
+            const mouseStats = getMouseStatistics();
+
+            const dataToExport = {
+                sessionStart: new Date(sessionStartTime).toLocaleString(),
+                totalSessionTime: totalSessionTime,
+                totalClicks: totalClicks,
+                mouseMovements: mouseMovements,
+                mouseStatistics: mouseStats,
+                uselessKeypresses: uselessKeypresses,
+                scrollEvents: scrollEvents,
+                scrollPercentage: scrollPercentage,
+                pagesVisited: pagesVisited,
+                currentPage: currentPage,
+                activityLog: activityData,
+                // Dati avanzati per analisi
+                mousePath: mousePath,
+                mouseSpeeds: mouseSpeeds,
+                totalDistance: totalDistance
+            };
+
+            const dataStr = JSON.stringify(dataToExport, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `webappName-activity-${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            alert('Data exported successfully!');
+        }
+
+        // Inizializzazione
+        function initMonitoring() {
+            // Carica dati esistenti
+            loadFromSessionStorage();
+
+            // Aggiorna il tempo ogni secondo
+            setInterval(updateTime, 1000);
+
+            // Salva periodicamente (ogni 30 secondi)
+            setInterval(saveToSessionStorage, 30000);
+
+            // Aggiungi event listeners
+            document.addEventListener('click', trackClick);
+            document.addEventListener('mousemove', trackMouseMove);
+            document.addEventListener('keydown', trackKeypress);
+            window.addEventListener('scroll', trackScroll);
+
+            // Traccia l'inizio della sessione se è nuova
+            if (!sessionStorage.getItem(STORAGE_KEYS.SESSION_START)) {
+                const sessionStartData = {
+                    type: 'Session Start',
+                    details: 'Start monitoring user activity',
+                    timestamp: new Date().toLocaleTimeString(),
+                    page: currentPage
+                };
+                activityData.push(sessionStartData);
+                saveToSessionStorage();
+            }
+        }
+
+        // Avvia il monitoraggio quando la pagina è caricata
+        window.addEventListener('load', initMonitoring);
+
+        // Salva i dati quando la pagina viene chiusa/ricaricata
+        window.addEventListener('beforeunload', function () {
+            // Registra l'uscita dalla pagina corrente prima di chiudere
+            const pageExitData = {
+                type: 'Page Exit',
+                details: `Exit from: ${currentPage} - Time: ${currentPageTime}s - Scroll: ${scrollPercentage}% - Mouse distance: ${totalDistance}px`,
+                timestamp: new Date().toLocaleTimeString(),
+                page: currentPage
+            };
+            activityData.push(pageExitData);
+
+            saveToSessionStorage();
+        });
+    </script>
+
+    <script>
+        // ========== CODICE PER ANALISI EMOTIVA ==========
+
+        // Sistema di analisi emotiva
+        const EmotionAnalyzer = {
+            // === CONFIGURAZIONE CENTRALIZZATA E FACILMENTE MODIFICABILE ===
+            METRICS_CONFIG: {
+                ENGAGEMENT: {
+                    CLICKS_PER_MINUTE: { FACTOR: 5, MAX_VALUE: 100, WEIGHT: 0.15 },
+                    SCROLL_PERCENTAGE: { FACTOR: 1, MAX_VALUE: 100, WEIGHT: 0.20 },
+                    TIME_ON_PAGE: { FACTOR: 0.1, MAX_VALUE: 100, WEIGHT: 0.15 },
+                    MOUSE_MOVEMENT: { FACTOR: 0.02, MAX_VALUE: 100, WEIGHT: 0.10 },
+                    PAGE_VISITS: { FACTOR: 20, MAX_VALUE: 100, WEIGHT: 0.10 },
+                    SESSION_DURATION: { FACTOR: 0.033, MAX_VALUE: 100, WEIGHT: 0.15 },
+                    SCROLL_EVENTS: { FACTOR: 0.2, MAX_VALUE: 100, WEIGHT: 0.15 }
+                },
+                FRUSTRATION: {
+                    RAPID_CLICKS: { FACTOR: 100, MAX_VALUE: 100, WEIGHT: 0.25 },
+                    RANDOM_KEYPRESSES: { FACTOR: 10, MAX_VALUE: 100, WEIGHT: 0.20 },
+                    HIGH_MOUSE_SPEED: { FACTOR: 0.1, MAX_VALUE: 100, WEIGHT: 0.15 },
+                    SHORT_PAGE_TIME: { FACTOR: 100, MAX_VALUE: 100, WEIGHT: 0.20 },
+                    LOW_SCROLL_PERCENTAGE: { FACTOR: -1, MAX_VALUE: 100, WEIGHT: 0.20 }
+                },
+                CONFUSION: {
+                    NAVIGATION_PATTERN: { FACTOR: 100, MAX_VALUE: 100, WEIGHT: 0.30 },
+                    ERRATIC_MOUSE: { FACTOR: 100, MAX_VALUE: 100, WEIGHT: 0.25 },
+                    RANDOM_KEYPRESSES: { FACTOR: 10, MAX_VALUE: 100, WEIGHT: 0.20 },
+                    BACK_AND_FORTH: { FACTOR: 100, MAX_VALUE: 100, WEIGHT: 0.25 }
+                },
+                CURIOSITY: {
+                    EXPLORATION_TIME: { FACTOR: 0.017, MAX_VALUE: 100, WEIGHT: 0.25 },
+                    SCROLL_DEPTH: { FACTOR: 1, MAX_VALUE: 100, WEIGHT: 0.25 },
+                    MULTIPLE_PAGES: { FACTOR: 100, MAX_VALUE: 100, WEIGHT: 0.25 },
+                    MOUSE_MOVEMENT: { FACTOR: 0.01, MAX_VALUE: 100, WEIGHT: 0.25 }
+                }
+            },
+
+            // === FUNZIONE HELPER RIUTILIZZABILE ===
+            calculateMetric: function (rawValue, config) {
+                let normalized;
+
+                // Gestione casi speciali (come scroll percentage inverso)
+                if (config.FACTOR === -1) {
+                    normalized = 100 - rawValue;
+                } else {
+                    normalized = Math.min(rawValue * config.FACTOR, config.MAX_VALUE);
+                }
+
+                return normalized * config.WEIGHT;
+            },
+
+            // Analizza lo stato emotivo basandosi sui dati di monitoraggio
+            analyzeEmotion: function () {
+                const monitoringData = this.getMonitoringData();
+                const indicators = this.calculateIndicators(monitoringData);
+
+                const engagement = this.calculateEngagement(indicators);
+                const frustration = this.calculateFrustration(indicators);
+                const confusion = this.calculateConfusion(indicators);
+                const curiosity = this.calculateCuriosity(indicators);
+
+                const dominantEmotion = this.determineDominantEmotion(
+                    engagement, frustration, confusion, curiosity
+                );
+
+                const confidence = this.calculateConfidence(indicators);
+
+                return {
+                    dominantEmotion,
+                    engagement,
+                    frustration,
+                    confusion,
+                    curiosity,
+                    confidence,
+                    indicators
+                };
+            },
+
+            // Ottiene i dati dal sessionStorage
+            getMonitoringData: function () {
+                const STORAGE_KEYS = {
+                    SESSION_START: 'webappName_sessionStart',
+                    PAGE_START: 'webappName_pageStart',
+                    TOTAL_CLICKS: 'webappName_totalClicks',
+                    MOUSE_MOVEMENTS: 'webappName_mouseMovements',
+                    USELESS_KEYPRESSES: 'webappName_uselessKeypresses',
+                    SCROLL_EVENTS: 'webappName_scrollEvents',
+                    SCROLL_PERCENTAGE: 'webappName_scrollPercentage',
+                    ACTIVITY_DATA: 'webappName_activityData',
+                    PAGES_VISITED: 'webappName_pagesVisited',
+                    MOUSE_PATH: 'webappName_mousePath',
+                    MOUSE_SPEEDS: 'webappName_mouseSpeeds',
+                    TOTAL_DISTANCE: 'webappName_totalDistance'
+                };
+
+                const now = Date.now();
+                const sessionStartTime = parseInt(sessionStorage.getItem(STORAGE_KEYS.SESSION_START)) || now;
+                const pageStartTime = parseInt(sessionStorage.getItem(STORAGE_KEYS.PAGE_START)) || now;
+
+                let activityData = [];
+                try {
+                    const storedData = sessionStorage.getItem(STORAGE_KEYS.ACTIVITY_DATA);
+                    activityData = storedData ? JSON.parse(storedData) : [];
+                } catch (e) {
+                    console.error('Error loading activity data:', e);
+                }
+
+                let mousePath = [];
+                try {
+                    const storedMousePath = sessionStorage.getItem(STORAGE_KEYS.MOUSE_PATH);
+                    mousePath = storedMousePath ? JSON.parse(storedMousePath) : [];
+                } catch (e) {
+                    console.error('Error loading mouse path:', e);
+                }
+
+                let mouseSpeeds = [];
+                try {
+                    const storedMouseSpeeds = sessionStorage.getItem(STORAGE_KEYS.MOUSE_SPEEDS);
+                    mouseSpeeds = storedMouseSpeeds ? JSON.parse(storedMouseSpeeds) : [];
+                } catch (e) {
+                    console.error('Error loading mouse speeds:', e);
+                }
+
+                return {
+                    totalSessionTime: Math.floor((now - sessionStartTime) / 1000),
+                    currentPageTime: Math.floor((now - pageStartTime) / 1000),
+                    totalClicks: parseInt(sessionStorage.getItem(STORAGE_KEYS.TOTAL_CLICKS)) || 0,
+                    mouseMovements: parseInt(sessionStorage.getItem(STORAGE_KEYS.MOUSE_MOVEMENTS)) || 0,
+                    uselessKeypresses: parseInt(sessionStorage.getItem(STORAGE_KEYS.USELESS_KEYPRESSES)) || 0,
+                    scrollEvents: parseInt(sessionStorage.getItem(STORAGE_KEYS.SCROLL_EVENTS)) || 0,
+                    scrollPercentage: parseInt(sessionStorage.getItem(STORAGE_KEYS.SCROLL_PERCENTAGE)) || 0,
+                    pagesVisited: parseInt(sessionStorage.getItem(STORAGE_KEYS.PAGES_VISITED)) || 1,
+                    activityLog: activityData,
+                    mousePath: mousePath,
+                    mouseSpeeds: mouseSpeeds,
+                    totalDistance: parseInt(sessionStorage.getItem(STORAGE_KEYS.TOTAL_DISTANCE)) || 0
+                };
+            },
+
+            // Calcola indicatori dai dati di monitoraggio
+            calculateIndicators: function (data) {
+                const sessionMinutes = data.totalSessionTime / 60;
+                const pageMinutes = data.currentPageTime / 60;
+
+                return {
+                    // Per engagement
+                    clicksPerMinute: sessionMinutes > 0 ? data.totalClicks / sessionMinutes : 0,
+                    scrollPercentage: data.scrollPercentage,
+                    timeOnPage: data.currentPageTime,
+                    mouseMovement: data.mouseMovements,
+                    pageVisits: data.pagesVisited,
+                    sessionDuration: data.totalSessionTime,
+                    scrollEvents: data.scrollEvents,
+
+                    // Per frustration
+                    rapidClicks: this.detectRapidClicks(data.activityLog),
+                    randomKeypresses: data.uselessKeypresses,
+                    highMouseSpeed: data.mouseSpeeds.length > 0 ? Math.max(...data.mouseSpeeds) : 0,
+                    shortPageTime: pageMinutes < 1 ? 1 : 0,
+                    lowScrollPercentage: data.scrollPercentage < 20 ? 1 : 0,
+
+                    // Per confusion
+                    navigationPattern: this.analyzeNavigation(data.activityLog),
+                    erraticMouse: this.detectErraticMouse(data.mousePath),
+                    backAndForth: this.detectBackAndForth(data.activityLog),
+
+                    // Per curiosity
+                    explorationTime: data.totalSessionTime,
+                    scrollDepth: data.scrollPercentage,
+                    multiplePages: data.pagesVisited > 1 ? 1 : 0
+                };
+            },
+
+            // Calcola il livello di engagement
+            calculateEngagement: function (indicators) {
+                const config = this.METRICS_CONFIG.ENGAGEMENT;
+                const calculations = [
+                    { value: indicators.clicksPerMinute, config: config.CLICKS_PER_MINUTE },
+                    { value: indicators.scrollPercentage, config: config.SCROLL_PERCENTAGE },
+                    { value: indicators.timeOnPage, config: config.TIME_ON_PAGE },
+                    { value: indicators.mouseMovement, config: config.MOUSE_MOVEMENT },
+                    { value: indicators.pageVisits, config: config.PAGE_VISITS },
+                    { value: indicators.sessionDuration, config: config.SESSION_DURATION },
+                    { value: indicators.scrollEvents, config: config.SCROLL_EVENTS }
+                ];
+
+                const score = calculations.reduce((total, { value, config }) => {
+                    return total + this.calculateMetric(value, config);
+                }, 0);
+
+                return Math.min(Math.round(score), 100);
+            },
+
+            // Calcola il livello di frustrazione
+            calculateFrustration: function (indicators) {
+                const config = this.METRICS_CONFIG.FRUSTRATION;
+                const calculations = [
+                    { value: indicators.rapidClicks, config: config.RAPID_CLICKS },
+                    { value: indicators.randomKeypresses, config: config.RANDOM_KEYPRESSES },
+                    { value: indicators.highMouseSpeed, config: config.HIGH_MOUSE_SPEED },
+                    { value: indicators.shortPageTime, config: config.SHORT_PAGE_TIME },
+                    { value: indicators.scrollPercentage, config: config.LOW_SCROLL_PERCENTAGE }
+                ];
+
+                const score = calculations.reduce((total, { value, config }) => {
+                    return total + this.calculateMetric(value, config);
+                }, 0);
+
+                return Math.min(Math.round(score), 100);
+            },
+
+            // Calcola il livello di confusione
+            calculateConfusion: function (indicators) {
+                const config = this.METRICS_CONFIG.CONFUSION;
+                const calculations = [
+                    { value: indicators.navigationPattern, config: config.NAVIGATION_PATTERN },
+                    { value: indicators.erraticMouse, config: config.ERRATIC_MOUSE },
+                    { value: indicators.randomKeypresses, config: config.RANDOM_KEYPRESSES },
+                    { value: indicators.backAndForth, config: config.BACK_AND_FORTH }
+                ];
+
+                const score = calculations.reduce((total, { value, config }) => {
+                    return total + this.calculateMetric(value, config);
+                }, 0);
+
+                return Math.min(Math.round(score), 100);
+            },
+
+            // Calcola il livello di curiosità
+            calculateCuriosity: function (indicators) {
+                const config = this.METRICS_CONFIG.CURIOSITY;
+                const calculations = [
+                    { value: indicators.explorationTime, config: config.EXPLORATION_TIME },
+                    { value: indicators.scrollDepth, config: config.SCROLL_DEPTH },
+                    { value: indicators.multiplePages, config: config.MULTIPLE_PAGES },
+                    { value: indicators.mouseMovement, config: config.MOUSE_MOVEMENT }
+                ];
+
+                const score = calculations.reduce((total, { value, config }) => {
+                    return total + this.calculateMetric(value, config);
+                }, 0);
+
+                return Math.min(Math.round(score), 100);
+            },
+
+            detectRapidClicks: function (activityLog) {
+                const clicks = activityLog.filter(log => log.type === 'Click');
+                if (clicks.length < 3) return 0;
+
+                let rapidCount = 0;
+                for (let i = 1; i < clicks.length; i++) {
+                    const timeDiff = new Date(clicks[i].timestamp) - new Date(clicks[i - 1].timestamp);
+                    if (timeDiff < 500) {
+                        rapidCount++;
+                    }
+                }
+
+                return Math.min(rapidCount / clicks.length, 1);
+            },
+
+            analyzeNavigation: function (activityLog) {
+                const pageEntries = activityLog.filter(log => log.type === 'Page Enter');
+                if (pageEntries.length < 2) return 0;
+
+                const uniquePages = [...new Set(pageEntries.map(entry => entry.page))];
+                if (uniquePages.length < 3) return 0;
+
+                let revisitCount = 0;
+                const visitedPages = [];
+
+                pageEntries.forEach(entry => {
+                    if (visitedPages.includes(entry.page)) {
+                        revisitCount++;
+                    } else {
+                        visitedPages.push(entry.page);
+                    }
+                });
+
+                return revisitCount / pageEntries.length;
+            },
+
+            detectErraticMouse: function (mousePath) {
+                if (mousePath.length < 10) return 0;
+
+                let directionChanges = 0;
+                for (let i = 2; i < mousePath.length; i++) {
+                    const dx1 = mousePath[i - 1].x - mousePath[i - 2].x;
+                    const dy1 = mousePath[i - 1].y - mousePath[i - 2].y;
+                    const dx2 = mousePath[i].x - mousePath[i - 1].x;
+                    const dy2 = mousePath[i].y - mousePath[i - 1].y;
+
+                    const dotProduct = dx1 * dx2 + dy1 * dy2;
+
+                    if (dotProduct < 0) {
+                        directionChanges++;
+                    }
+                }
+
+                return directionChanges / mousePath.length;
+            },
+
+            detectBackAndForth: function (activityLog) {
+                const pageEntries = activityLog.filter(log => log.type === 'Page Enter');
+                if (pageEntries.length < 3) return 0;
+
+                let backAndForthCount = 0;
+                for (let i = 2; i < pageEntries.length; i++) {
+                    if (pageEntries[i].page === pageEntries[i - 2].page) {
+                        backAndForthCount++;
+                    }
+                }
+
+                return backAndForthCount / pageEntries.length;
+            },
+
+            determineDominantEmotion: function (engagement, frustration, confusion, curiosity) {
+                const emotions = [
+                    { name: 'engaged', value: engagement },
+                    { name: 'frustrated', value: frustration },
+                    { name: 'confused', value: confusion },
+                    { name: 'curious', value: curiosity }
+                ];
+
+                const dominant = emotions.reduce((prev, current) =>
+                    (prev.value > current.value) ? prev : current
+                );
+
+                if (dominant.value < 30) {
+                    return 'neutral';
+                }
+
+                return dominant.name;
+            },
+
+            calculateConfidence: function (indicators) {
+                const CONFIDENCE_CONFIG = {
+                    MOUSE_MOVEMENT: { DIVISOR: 100, MAX_POINTS: 25 },
+                    CLICKS: { MULTIPLIER: 5, MAX_POINTS: 25 },
+                    SESSION_DURATION: { DIVISOR: 120, MAX_POINTS: 25 },
+                    PAGE_VISITS: { MULTIPLIER: 10, MAX_POINTS: 25 },
+                    MAX_TOTAL_CONFIDENCE: 100
+                };
+
+                let confidence = 0;
+
+                confidence += Math.min(
+                    indicators.mouseMovement / CONFIDENCE_CONFIG.MOUSE_MOVEMENT.DIVISOR,
+                    CONFIDENCE_CONFIG.MOUSE_MOVEMENT.MAX_POINTS
+                );
+
+                confidence += Math.min(
+                    indicators.clicksPerMinute * CONFIDENCE_CONFIG.CLICKS.MULTIPLIER,
+                    CONFIDENCE_CONFIG.CLICKS.MAX_POINTS
+                );
+
+                confidence += Math.min(
+                    indicators.sessionDuration / CONFIDENCE_CONFIG.SESSION_DURATION.DIVISOR,
+                    CONFIDENCE_CONFIG.SESSION_DURATION.MAX_POINTS
+                );
+
+                confidence += Math.min(
+                    indicators.pageVisits * CONFIDENCE_CONFIG.PAGE_VISITS.MULTIPLIER,
+                    CONFIDENCE_CONFIG.PAGE_VISITS.MAX_POINTS
+                );
+
+                return Math.min(Math.round(confidence), CONFIDENCE_CONFIG.MAX_TOTAL_CONFIDENCE);
+            },
+
+            // Chiede conferma all'utente sull'emozione rilevata
+            askEmotionConfirmation: function (detectedEmotion) {
+                const emotionMessages = {
+                    'engaged': "Sembri molto concentrato! Posso ottimizzare l'interfaccia per la produttività?",
+                    'frustrated': "Noto che potresti essere in difficoltà. Posso semplificare l'interfaccia?",
+                    'confused': "Vedo che stai esplorando. Vuoi che ti mostri un tour guidato?",
+                    'curious': "Sembri interessato a scoprire di più! Posso mostrarti funzionalità avanzate?",
+                    'neutral': "Posso personalizzare l'esperienza in base alle tue esigenze?"
+                };
+
+                const userConfirmed = confirm(emotionMessages[detectedEmotion] || emotionMessages['neutral']);
+                if (userConfirmed) {
+                    this.applyUIChanges(detectedEmotion);
+                }
+            },
+
+            // Applica modifiche concrete all'interfaccia
+            applyUIChanges: function (emotion) {
+                switch (emotion) {
+                    case 'engaged':
+                        this.enableProductivityMode();
+                        break;
+                    case 'frustrated':
+                        this.enableSimplifiedUI();
+                        break;
+                    case 'confused':
+                        this.showNavigationHelp();
+                        break;
+                    case 'curious':
+                        this.enableExplorationMode();
+                        break;
+                }
+            },
+
+            enableProductivityMode: function () {
+                document.body.classList.add('productivity-mode');
+                this.logInterfaceChange('Enabled Productivity Mode - Advanced features activated');
+                alert('🚀 Productivity Mode activated! Advanced features are now available.');
+            },
+
+            enableSimplifiedUI: function () {
+                document.body.classList.add('simplified-ui');
+                this.logInterfaceChange('Enabled Simplified UI - Complex features hidden');
+                alert('🛟 Simplified Mode activated! Interface has been simplified for easier use.');
+            },
+
+            showNavigationHelp: function () {
+                this.addBreadcrumbNavigation();
+                this.highlightCurrentSection();
+                this.logInterfaceChange('Navigation Help activated - Added breadcrumb and highlights');
+                alert('🧭 Navigation Help activated! Added breadcrumb navigation and section highlights.');
+            },
+
+            enableExplorationMode: function () {
+                document.body.classList.add('exploration-mode');
+                this.logInterfaceChange('Exploration Mode activated - Discovery features enabled');
+                alert('🔎 Exploration Mode activated! Discover new features and content.');
+            },
+
+            addBreadcrumbNavigation: function () {
+                if (!document.querySelector('.breadcrumb')) {
+                    const breadcrumb = document.createElement('div');
+                    breadcrumb.className = 'breadcrumb';
+                    breadcrumb.innerHTML = `
+                        <a href="/">Home</a> > 
+                        <span>${document.title || 'Current Page'}</span>
+                    `;
+                    breadcrumb.style.padding = '10px';
+                    breadcrumb.style.background = '#f8f9fa';
+                    breadcrumb.style.margin = '10px 0';
+                    breadcrumb.style.borderRadius = '4px';
+
+                    const header = document.querySelector('.header');
+                    header.appendChild(breadcrumb);
+                }
+            },
+
+            highlightCurrentSection: function () {
+                const currentPath = window.location.pathname;
+                document.querySelectorAll('.navbar a').forEach(link => {
+                    if (link.getAttribute('href') === currentPath) {
+                        link.style.background = '#4a6fa5';
+                        link.style.color = 'white';
+                    }
+                });
+            },
+
+            // Registra le modifiche all'interfaccia
+            logInterfaceChange: function (changeDescription) {
+                const changesList = document.getElementById('activeChangesList');
+                const changeItem = document.createElement('div');
+                changeItem.className = 'change-item';
+                changeItem.textContent = `✅ ${changeDescription}`;
+                changesList.appendChild(changeItem);
+
+                document.getElementById('interfaceChanges').style.display = 'block';
+
+                const allChanges = changesList.querySelectorAll('.change-item');
+                if (allChanges.length > 5) {
+                    allChanges[0].remove();
+                }
+            },
+
+            // Genera raccomandazioni testuali
+            generateRecommendations: function (emotionAnalysis) {
+                const { dominantEmotion, engagement, frustration, confusion, curiosity } = emotionAnalysis;
+                const recommendations = [];
+
+                switch (dominantEmotion) {
+                    case 'engaged':
+                        if (engagement > 70) {
+                            recommendations.push("User is highly engaged. Consider offering advanced features or content.");
+                            recommendations.push("User might appreciate personalized content or recommendations.");
+                        } else {
+                            recommendations.push("User shows good engagement. Continue with current experience.");
+                        }
+                        break;
+                    case 'frustrated':
+                        if (dominantEmotion === 'frustrated' || frustration > 10) {
+                            window.applyFrustrationMode(emotionAnalysis);
+                        } else {
+                            window.removeFrustrationHighlights();
+                        }
+
+                        break;
+
+                    case 'confused':
+                        if (confusion > 50) {
+                            recommendations.push("User seems confused. Improve navigation and provide clearer instructions.");
+                            recommendations.push("Consider implementing a guided tour or onboarding process.");
+                        } else {
+                            recommendations.push("Some confusion detected. Ensure important features are easily discoverable.");
+                        }
+                        break;
+                    case 'curious':
+                        if (curiosity > 60) {
+                            recommendations.push("User is exploring actively. Provide more content or discovery features.");
+                            recommendations.push("Consider highlighting less-known features or content.");
+                        } else {
+                            recommendations.push("User shows interest in exploration. Make additional content easily accessible.");
+                        }
+                        break;
+                    default:
+                        recommendations.push("User state is neutral. Monitor for changes in behavior.");
+                        break;
+                }
+
+                if (frustration > 40) {
+                    recommendations.push("Reduce interface complexity to alleviate frustration.");
+                }
+
+                if (confusion > 30) {
+                    recommendations.push("Add contextual help or simplify navigation structure.");
+                }
+
+                if (engagement < 30) {
+                    recommendations.push("Consider making content more interactive to increase engagement.");
+                }
+
+                if (curiosity > 50 && engagement < 40) {
+                    recommendations.push("User is curious but not engaged. Make exploration more rewarding.");
+                }
+
+                return recommendations;
+            }
+
+        };
+
+        // Funzione per aggiornare l'interfaccia di analisi emotiva
+        function updateEmotionAnalysis() {
+            const emotionAnalysis = EmotionAnalyzer.analyzeEmotion();
+
+            document.getElementById('engagementLevel').textContent = `${emotionAnalysis.engagement}%`;
+            document.getElementById('frustrationLevel').textContent = `${emotionAnalysis.frustration}%`;
+            document.getElementById('confusionLevel').textContent = `${emotionAnalysis.confusion}%`;
+            document.getElementById('curiosityLevel').textContent = `${emotionAnalysis.curiosity}%`;
+
+            const emotionStatus = document.getElementById('emotionStatus');
+            emotionStatus.textContent = emotionAnalysis.dominantEmotion.charAt(0).toUpperCase() +
+                emotionAnalysis.dominantEmotion.slice(1);
+            emotionStatus.className = `emotion-status ${emotionAnalysis.dominantEmotion}`;
+
+            document.getElementById('confidenceLevel').style.width = `${emotionAnalysis.confidence}%`;
+            document.getElementById('confidenceValue').textContent = `${emotionAnalysis.confidence}%`;
+
+            const recommendations = EmotionAnalyzer.generateRecommendations(emotionAnalysis);
+            const recommendationsList = document.getElementById('recommendationsList');
+            recommendationsList.innerHTML = '';
+
+            recommendations.forEach(rec => {
+                const recElement = document.createElement('div');
+                recElement.className = 'recommendation';
+                recElement.textContent = rec;
+                recommendationsList.appendChild(recElement);
+            });
+        }
+
+        // Funzione per mostrare/nascondere l'analisi emotiva
+        function toggleEmotionAnalysis() {
+            const emotionAnalysisEl = document.getElementById('emotionAnalysis');
+            if (emotionAnalysisEl.style.display === 'none' || !emotionAnalysisEl.style.display) {
+                emotionAnalysisEl.style.display = 'block';
+                updateEmotionAnalysis();
+            } else {
+                emotionAnalysisEl.style.display = 'none';
+            }
+        }
+
+        // Aggiorna l'analisi emotiva periodicamente (ogni 5 secondi)
+        setInterval(updateEmotionAnalysis, 5000);
+    </script>
+</body>
+
+</html>

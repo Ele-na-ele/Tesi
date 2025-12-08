@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="en">
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
+<link type="text/css" href="/static/css/navbar.css" rel="stylesheet" />
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=0.8, user-scalable=yes">
+    <link id='css' type="text/css" href="/static/css/style.css" rel="stylesheet" />
+    <link rel="shortcut icon" type="image/jpg" href="/static/logo.png" />
+
+    <!-- Stili per il sistema di monitoraggio -->
+    <style>
+        .user-monitoring-banner {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 10px 15px;
+            margin: 10px 0;
+            font-size: 0.9em;
+            color: #495057;
+            text-align: center;
+        }
+
+        .monitoring-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 10px 0;
+        }
+
+        .monitoring-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 3px;
+            background-color: #4a6fa5;
+            color: white;
+            font-size: 0.8em;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .monitoring-btn:hover {
+            background-color: #166088;
+        }
+
+        .monitoring-stats {
+            display: none;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 10px 0;
+            font-size: 0.85em;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            padding: 5px;
+            background-color: #f8f9fa;
+            border-radius: 3px;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            color: #166088;
+        }
+
+        .scroll-indicator {
+            height: 4px;
+            background: #e9ecef;
+            border-radius: 2px;
+            margin: 5px 0;
+            overflow: hidden;
+        }
+
+        .scroll-progress {
+            height: 100%;
+            background: #4a6fa5;
+            width: 0%;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div class="title">
+            <h1>Mulini</h1>
+            <h3>One click, More Security And Privacy</h3>
+            <img class="logo" src="/static/logo.png">
+        </div>
+
+        <div class="navbar">
+            <ul>
+                <li>
+                    <a {% if 'index' in request.path or request.path=='/' %} class="active" {% endif %}
+                        href="/">Home</a>
+                </li>
+                <li>
+                    <a {% if 'regulations' in request.path %} class="active" {% endif %}
+                        href="/regulations">CertifIoT</a>
+                </li>
+                <li>
+                    <a {% if 'cve' in request.path %} class="active" {% endif %} href="/cve">CVE</a>
+                </li>
+                <li>
+                    <a {% if 'settings' in request.path %} class="active" {% endif %}href="/settings">Settings</a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="user-monitoring-banner">
+            <span>Anonymous user activity monitoring active to enhance user experience</span>
+            <div class="monitoring-controls">
+                <button class="monitoring-btn" onclick="toggleMonitoringStats()">Show Statistics</button>
+                <button class="monitoring-btn" onclick="exportMonitoringData()">Export Data</button>
+            </div>
+        </div>
+
+        <!-- Statistiche monitoraggio (nascoste di default) -->
+        <div class="monitoring-stats" id="monitoringStats">
+            <h4>User Activity Statistics</h4>
+            <div class="stat-item">
+                <span>Time on current page:</span>
+                <span id="currentPageTime" class="stat-value">0s</span>
+            </div>
+            <div class="stat-item">
+                <span>Total time in session:</span>
+                <span id="totalSessionTime" class="stat-value">0s</span>
+            </div>
+            <div class="stat-item">
+                <span>Total clicks:</span>
+                <span id="totalClicks" class="stat-value">0</span>
+            </div>
+            <div class="stat-item">
+                <span>Mouse movements:</span>
+                <span id="mouseMovements" class="stat-value">0</span>
+            </div>
+            <div class="stat-item">
+                <span>Average mouse speed:</span>
+                <span id="avgSpeed" class="stat-value">0 px/s</span>
+            </div>
+            <div class="stat-item">
+                <span>Mouse total distance:</span>
+                <span id="totalDistance" class="stat-value">0 px</span>
+            </div>
+            <div class="stat-item">
+                <span>Number of random key pressed:</span>
+                <span id="uselessKeypresses" class="stat-value">0</span>
+            </div>
+            <div class="stat-item">
+                <span>Scroll events:</span>
+                <span id="scrollEvents" class="stat-value">0</span>
+            </div>
+            <div class="stat-item">
+                <span>Percentuale scroll:</span>
+                <span id="scrollPercentage" class="stat-value">0%</span>
+            </div>
+            <div class="stat-item">
+                <span>Visitated pages:</span>
+                <span id="pagesVisited" class="stat-value">1</span>
+            </div>
+            <div class="scroll-indicator">
+                <div class="scroll-progress" id="scrollProgress"></div>
+            </div>
+            <div class="stat-item">
+                <span>Last random key:</span>
+                <span id="lastKey" class="stat-value">-</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Il contenuto principale della tua pagina va qui -->
+    <div class="main-content">
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Script per il monitoraggio -->
+    <script>
+        // Chiavi per il sessionStorage
+        const STORAGE_KEYS = {
+            SESSION_START: 'mulini_sessionStart',
+            PAGE_START: 'mulini_pageStart',
+            TOTAL_CLICKS: 'mulini_totalClicks',
+            MOUSE_MOVEMENTS: 'mulini_mouseMovements',
+            USELESS_KEYPRESSES: 'mulini_uselessKeypresses',
+            SCROLL_EVENTS: 'mulini_scrollEvents',
+            SCROLL_PERCENTAGE: 'mulini_scrollPercentage',
+            LAST_KEY: 'mulini_lastKey',
+            ACTIVITY_DATA: 'mulini_activityData',
+            PAGES_VISITED: 'mulini_pagesVisited',
+            CURRENT_PAGE: 'mulini_currentPage',
+            PREVIOUS_PAGE: 'mulini_previousPage',
+            MOUSE_PATH: 'mulini_mousePath',
+            MOUSE_SPEEDS: 'mulini_mouseSpeeds',
+            TOTAL_DISTANCE: 'mulini_totalDistance'
+        };
+
+        // Tasti considerati "utili" (che generano interazioni)
+        const USEFUL_KEYS = [
+            'Enter', 'Tab', 'Escape', 'Backspace', 'Delete',
+            'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+            'Home', 'End', 'PageUp', 'PageDown',
+            'Control', 'Alt', 'Shift', 'Meta', 'CapsLock',
+            'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12'
+        ];
+
+        // Tasti di modifica (che potrebbero essere usati per scorciatoie)
+        const MODIFIER_KEYS = ['Control', 'Alt', 'Shift', 'Meta'];
+
+        // Variabili per il tracciamento
+        let pageStartTime;
+        let sessionStartTime;
+        let currentPageTime = 0;
+        let totalSessionTime = 0;
+        let totalClicks = 0;
+        let mouseMovements = 0;
+        let uselessKeypresses = 0;
+        let scrollEvents = 0;
+        let scrollPercentage = 0;
+        let lastKey = '-';
+        let activityData = [];
+        let pagesVisited = 1;
+        let currentPage = window.location.pathname;
+        let previousPage = '';
+        let scrollTimeout;
+        let lastScrollY = window.scrollY;
+
+        // Nuove variabili per tracciamento mouse avanzato
+        let mousePath = [];
+        let lastMouseTime = Date.now();
+        let lastMouseX = 0;
+        let lastMouseY = 0;
+        let totalDistance = 0;
+        let mouseSpeeds = [];
+
+        // Elementi DOM
+        const currentPageTimeEl = document.getElementById('currentPageTime');
+        const totalSessionTimeEl = document.getElementById('totalSessionTime');
+        const totalClicksEl = document.getElementById('totalClicks');
+        const mouseMovementsEl = document.getElementById('mouseMovements');
+        const uselessKeypressesEl = document.getElementById('uselessKeypresses');
+        const scrollEventsEl = document.getElementById('scrollEvents');
+        const scrollPercentageEl = document.getElementById('scrollPercentage');
+        const scrollProgressEl = document.getElementById('scrollProgress');
+        const pagesVisitedEl = document.getElementById('pagesVisited');
+        const lastKeyEl = document.getElementById('lastKey');
+        const monitoringStatsEl = document.getElementById('monitoringStats');
+        const avgSpeedEl = document.getElementById('avgSpeed');
+        const totalDistanceEl = document.getElementById('totalDistance');
+
+        // Carica dati dal sessionStorage
+        function loadFromSessionStorage() {
+            sessionStartTime = parseInt(sessionStorage.getItem(STORAGE_KEYS.SESSION_START)) || Date.now();
+            pageStartTime = parseInt(sessionStorage.getItem(STORAGE_KEYS.PAGE_START)) || Date.now();
+            totalClicks = parseInt(sessionStorage.getItem(STORAGE_KEYS.TOTAL_CLICKS)) || 0;
+            mouseMovements = parseInt(sessionStorage.getItem(STORAGE_KEYS.MOUSE_MOVEMENTS)) || 0;
+            uselessKeypresses = parseInt(sessionStorage.getItem(STORAGE_KEYS.USELESS_KEYPRESSES)) || 0;
+            scrollEvents = parseInt(sessionStorage.getItem(STORAGE_KEYS.SCROLL_EVENTS)) || 0;
+            scrollPercentage = parseInt(sessionStorage.getItem(STORAGE_KEYS.SCROLL_PERCENTAGE)) || 0;
+            lastKey = sessionStorage.getItem(STORAGE_KEYS.LAST_KEY) || '-';
+            pagesVisited = parseInt(sessionStorage.getItem(STORAGE_KEYS.PAGES_VISITED)) || 1;
+            currentPage = sessionStorage.getItem(STORAGE_KEYS.CURRENT_PAGE) || window.location.pathname;
+            previousPage = sessionStorage.getItem(STORAGE_KEYS.PREVIOUS_PAGE) || '';
+            totalDistance = parseInt(sessionStorage.getItem(STORAGE_KEYS.TOTAL_DISTANCE)) || 0;
+
+            // Carica activityData
+            try {
+                const storedData = sessionStorage.getItem(STORAGE_KEYS.ACTIVITY_DATA);
+                activityData = storedData ? JSON.parse(storedData) : [];
+            } catch (e) {
+                activityData = [];
+                console.error('Errore nel caricamento dei dati attività:', e);
+            }
+
+            // Carica mousePath
+            try {
+                const storedMousePath = sessionStorage.getItem(STORAGE_KEYS.MOUSE_PATH);
+                mousePath = storedMousePath ? JSON.parse(storedMousePath) : [];
+            } catch (e) {
+                mousePath = [];
+                console.error('Errore nel caricamento del percorso mouse:', e);
+            }
+
+            // Carica mouseSpeeds
+            try {
+                const storedMouseSpeeds = sessionStorage.getItem(STORAGE_KEYS.MOUSE_SPEEDS);
+                mouseSpeeds = storedMouseSpeeds ? JSON.parse(storedMouseSpeeds) : [];
+            } catch (e) {
+                mouseSpeeds = [];
+                console.error('Errore nel caricamento delle velocità mouse:', e);
+            }
+
+            // Controlla se è una nuova pagina
+            checkPageChange();
+
+            // Aggiorna l'interfaccia
+            updateUI();
+            updateScrollProgress();
+        }
+
+        // Controlla se la pagina è cambiata
+        function checkPageChange() {
+            const newPage = window.location.pathname;
+
+            if (previousPage !== newPage) {
+                // È una nuova pagina
+                if (previousPage !== '') {
+                    // Registra l'uscita dalla pagina precedente
+                    const pageExitData = {
+                        type: 'Page Exit',
+                        details: `Exit from: ${previousPage} - Scroll: ${scrollPercentage}% - Mouse distance: ${totalDistance}px`,
+                        timestamp: new Date().toLocaleTimeString(),
+                        page: previousPage
+                    };
+                    activityData.push(pageExitData);
+                }
+
+                // Aggiorna contatore pagine visitate se è una nuova sessione o pagina diversa
+                if (previousPage !== '' && previousPage !== newPage) {
+                    pagesVisited++;
+                }
+
+                // Aggiorna le variabili di pagina
+                previousPage = newPage;
+                currentPage = newPage;
+                pageStartTime = Date.now();
+                currentPageTime = 0;
+                scrollPercentage = 0;
+
+                // Registra l'ingresso nella nuova pagina
+                const pageEnterData = {
+                    type: 'Page Enter',
+                    details: `Enter: ${currentPage}`,
+                    timestamp: new Date().toLocaleTimeString(),
+                    page: currentPage
+                };
+                activityData.push(pageEnterData);
+
+                // Salva
+                saveToSessionStorage();
+            }
+        }
+
+        // Salva dati nel sessionStorage
+        function saveToSessionStorage() {
+            sessionStorage.setItem(STORAGE_KEYS.SESSION_START, sessionStartTime.toString());
+            sessionStorage.setItem(STORAGE_KEYS.PAGE_START, pageStartTime.toString());
+            sessionStorage.setItem(STORAGE_KEYS.TOTAL_CLICKS, totalClicks.toString());
+            sessionStorage.setItem(STORAGE_KEYS.MOUSE_MOVEMENTS, mouseMovements.toString());
+            sessionStorage.setItem(STORAGE_KEYS.USELESS_KEYPRESSES, uselessKeypresses.toString());
+            sessionStorage.setItem(STORAGE_KEYS.SCROLL_EVENTS, scrollEvents.toString());
+            sessionStorage.setItem(STORAGE_KEYS.SCROLL_PERCENTAGE, scrollPercentage.toString());
+            sessionStorage.setItem(STORAGE_KEYS.LAST_KEY, lastKey);
+            sessionStorage.setItem(STORAGE_KEYS.PAGES_VISITED, pagesVisited.toString());
+            sessionStorage.setItem(STORAGE_KEYS.CURRENT_PAGE, currentPage);
+            sessionStorage.setItem(STORAGE_KEYS.PREVIOUS_PAGE, previousPage);
+            sessionStorage.setItem(STORAGE_KEYS.TOTAL_DISTANCE, totalDistance.toString());
+            sessionStorage.setItem(STORAGE_KEYS.ACTIVITY_DATA, JSON.stringify(activityData));
+            sessionStorage.setItem(STORAGE_KEYS.MOUSE_PATH, JSON.stringify(mousePath));
+            sessionStorage.setItem(STORAGE_KEYS.MOUSE_SPEEDS, JSON.stringify(mouseSpeeds));
+        }
+
+        // Calcola statistiche mouse
+        function getMouseStatistics() {
+            if (mouseSpeeds.length === 0) return null;
+
+            const avgSpeed = mouseSpeeds.reduce((a, b) => a + b, 0) / mouseSpeeds.length;
+            const maxSpeed = Math.max(...mouseSpeeds);
+            const minSpeed = Math.min(...mouseSpeeds);
+
+            return {
+                averageSpeed: Math.round(avgSpeed),
+                maxSpeed: Math.round(maxSpeed),
+                minSpeed: Math.round(minSpeed),
+                totalDistance: Math.round(totalDistance),
+                totalMovements: mouseMovements,
+                pathPoints: mousePath.length
+            };
+        }
+
+        // Aggiorna l'interfaccia utente
+        function updateUI() {
+            if (currentPageTimeEl) currentPageTimeEl.textContent = `${currentPageTime}s`;
+            if (totalSessionTimeEl) totalSessionTimeEl.textContent = `${totalSessionTime}s`;
+            if (totalClicksEl) totalClicksEl.textContent = totalClicks;
+            if (mouseMovementsEl) mouseMovementsEl.textContent = mouseMovements;
+            if (uselessKeypressesEl) uselessKeypressesEl.textContent = uselessKeypresses;
+            if (scrollEventsEl) scrollEventsEl.textContent = scrollEvents;
+            if (scrollPercentageEl) scrollPercentageEl.textContent = `${scrollPercentage}%`;
+            if (pagesVisitedEl) pagesVisitedEl.textContent = pagesVisited;
+            if (lastKeyEl) lastKeyEl.textContent = lastKey;
+
+            // Aggiorna statistiche mouse
+            const mouseStats = getMouseStatistics();
+            if (mouseStats && avgSpeedEl) {
+                avgSpeedEl.textContent = `${mouseStats.averageSpeed} px/s`;
+            }
+            if (totalDistanceEl) {
+                totalDistanceEl.textContent = `${Math.round(totalDistance)} px`;
+            }
+        }
+
+        // Aggiorna la barra di progresso dello scroll
+        function updateScrollProgress() {
+            if (scrollProgressEl) {
+                scrollProgressEl.style.width = `${scrollPercentage}%`;
+            }
+        }
+
+        // Aggiornamento del tempo
+        function updateTime() {
+            const now = Date.now();
+            currentPageTime = Math.floor((now - pageStartTime) / 1000);
+            totalSessionTime = Math.floor((now - sessionStartTime) / 1000);
+
+            updateUI();
+        }
+
+        // Tracciamento click
+        function trackClick(event) {
+            // Ignora i click sui pulsanti del monitoraggio stesso
+            if (event.target.classList.contains('monitoring-btn')) {
+                return;
+            }
+
+            totalClicks++;
+
+            // Aggiungi ai dati
+            const clickData = {
+                type: 'Click',
+                details: `X: ${event.clientX}, Y: ${event.clientY} - Page: ${currentPage}`,
+                timestamp: new Date().toLocaleTimeString(),
+                page: currentPage
+            };
+            activityData.push(clickData);
+
+            // Salva
+            saveToSessionStorage();
+            updateUI();
+        }
+
+        // Tracciamento movimento mouse (completo con velocità e traiettoria)
+        function trackMouseMove(event) {
+            const currentTime = Date.now();
+            const currentX = event.clientX;
+            const currentY = event.clientY;
+
+            mouseMovements++;
+
+            // Calcola distanza e velocità
+            if (lastMouseX !== 0 && lastMouseY !== 0) {
+                const distance = Math.sqrt(
+                    Math.pow(currentX - lastMouseX, 2) +
+                    Math.pow(currentY - lastMouseY, 2)
+                );
+                totalDistance += distance;
+
+                // Calcola velocità (pixel per secondo)
+                const timeDiff = (currentTime - lastMouseTime) / 1000;
+                if (timeDiff > 0) {
+                    const speed = distance / timeDiff;
+                    mouseSpeeds.push(speed);
+
+                    // Mantieni solo le ultime 100 velocità
+                    if (mouseSpeeds.length > 100) {
+                        mouseSpeeds.shift();
+                    }
+                }
+            }
+
+            // Salva punto traiettoria (riduci frequenza per performance)
+            if (mouseMovements % 5 === 0) {
+                mousePath.push({
+                    x: currentX,
+                    y: currentY,
+                    time: currentTime,
+                    speed: mouseSpeeds[mouseSpeeds.length - 1] || 0
+                });
+
+                // Mantieni traiettoria gestibile
+                if (mousePath.length > 200) {
+                    mousePath = mousePath.slice(-100);
+                }
+            }
+
+            // Aggiorna ultima posizione e tempo
+            lastMouseX = currentX;
+            lastMouseY = currentY;
+            lastMouseTime = currentTime;
+
+            // Aggiungi ai dati (solo ogni 20 movimenti)
+            if (mouseMovements % 20 === 0) {
+                const currentSpeed = mouseSpeeds.length > 0 ? Math.round(mouseSpeeds[mouseSpeeds.length - 1]) : 0;
+                const moveData = {
+                    type: 'Mouse Move',
+                    details: `X: ${currentX}, Y: ${currentY} - Speed: ${currentSpeed}px/s - Distance: ${Math.round(totalDistance)}px`,
+                    timestamp: new Date().toLocaleTimeString(),
+                    page: currentPage,
+                    speed: currentSpeed,
+                    totalDistance: Math.round(totalDistance)
+                };
+                activityData.push(moveData);
+                saveToSessionStorage();
+            }
+
+            updateUI();
+        }
+
+        // Tracciamento scroll
+        function trackScroll() {
+            scrollEvents++;
+
+            // Calcola la percentuale di scroll
+            const windowHeight = window.innerHeight;
+            const documentHeight = document.documentElement.scrollHeight;
+            const scrollTop = window.scrollY;
+            const newScrollPercentage = Math.round((scrollTop / (documentHeight - windowHeight)) * 100);
+
+            // Aggiorna solo se c'è un cambiamento significativo (almeno 1%)
+            if (Math.abs(newScrollPercentage - scrollPercentage) >= 1) {
+                scrollPercentage = newScrollPercentage;
+
+                // Aggiungi ai dati (solo per scroll significativi)
+                if (scrollEvents % 5 === 0) {
+                    const scrollData = {
+                        type: 'Scroll',
+                        details: `Percentage: ${scrollPercentage}% - Page: ${currentPage}`,
+                        timestamp: new Date().toLocaleTimeString(),
+                        page: currentPage
+                    };
+                    activityData.push(scrollData);
+                }
+
+                // Salva
+                saveToSessionStorage();
+                updateUI();
+                updateScrollProgress();
+            }
+
+            // Reset del timeout per considerare lo scroll come "completato"
+            clearTimeout(scrollTimeout);
+            scrollTimeout = setTimeout(() => {
+                const scrollCompleteData = {
+                    type: 'Scroll Complete',
+                    details: `Scroll stopped at ${scrollPercentage}% - Page: ${currentPage}`,
+                    timestamp: new Date().toLocaleTimeString(),
+                    page: currentPage
+                };
+                activityData.push(scrollCompleteData);
+                saveToSessionStorage();
+            }, 1000);
+        }
+
+        // Tracciamento tasti premuti
+        function trackKeypress(event) {
+            // Ignora i tasti di modifica premuti da soli
+            if (MODIFIER_KEYS.includes(event.key)) {
+                return;
+            }
+
+            // Considera "casuali" i tasti che:
+            // 1. Non sono tasti utili
+            // 2. Non sono combinazioni con Ctrl, Alt, Shift
+            // 3. Non sono inseriti in campi di input
+            const isUsefulKey = USEFUL_KEYS.includes(event.key);
+            const isModifierCombination = event.ctrlKey || event.altKey || event.metaKey;
+            const isInputField = ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName);
+
+            if (!isUsefulKey && !isModifierCombination && !isInputField) {
+                uselessKeypresses++;
+                lastKey = event.key;
+
+                // Aggiungi ai dati
+                const keyData = {
+                    type: 'Keypress Casual',
+                    details: `Key: "${event.key}" (Code: ${event.code}) - Page: ${currentPage}`,
+                    timestamp: new Date().toLocaleTimeString(),
+                    page: currentPage
+                };
+                activityData.push(keyData);
+
+                // Salva
+                saveToSessionStorage();
+                updateUI();
+            } else if (isInputField && !isUsefulKey) {
+                // Traccia anche i tasti nei campi input (ma separatamente)
+                const inputKeyData = {
+                    type: 'Keypress Input',
+                    details: `Typing in ${event.target.type || 'field'} - Page: ${currentPage}`,
+                    timestamp: new Date().toLocaleTimeString(),
+                    page: currentPage,
+                    fieldType: event.target.type, // "text", "textarea", ecc.
+                    fieldName: event.target.name || 'unnamed'
+                };
+                activityData.push(inputKeyData);
+                saveToSessionStorage();
+            }
+        }
+
+        // Mostra/nasconde le statistiche
+        function toggleMonitoringStats() {
+            if (monitoringStatsEl.style.display === 'none' || !monitoringStatsEl.style.display) {
+                monitoringStatsEl.style.display = 'block';
+            } else {
+                monitoringStatsEl.style.display = 'none';
+            }
+        }
+
+        // Esporta dati
+        function exportMonitoringData() {
+            const mouseStats = getMouseStatistics();
+
+            const dataToExport = {
+                sessionStart: new Date(sessionStartTime).toLocaleString(),
+                totalSessionTime: totalSessionTime,
+                totalClicks: totalClicks,
+                mouseMovements: mouseMovements,
+                mouseStatistics: mouseStats,
+                uselessKeypresses: uselessKeypresses,
+                scrollEvents: scrollEvents,
+                scrollPercentage: scrollPercentage,
+                pagesVisited: pagesVisited,
+                currentPage: currentPage,
+                activityLog: activityData,
+                // Dati avanzati per analisi
+                mousePath: mousePath,
+                mouseSpeeds: mouseSpeeds,
+                totalDistance: totalDistance
+            };
+
+            const dataStr = JSON.stringify(dataToExport, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `mulini-activity-${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            alert('Data exported successfully!');
+        }
+
+        // Inizializzazione
+        function initMonitoring() {
+            // Carica dati esistenti
+            loadFromSessionStorage();
+
+            // Aggiorna il tempo ogni secondo
+            setInterval(updateTime, 1000);
+
+            // Salva periodicamente (ogni 30 secondi)
+            setInterval(saveToSessionStorage, 30000);
+
+            // Aggiungi event listeners
+            document.addEventListener('click', trackClick);
+            document.addEventListener('mousemove', trackMouseMove);
+            document.addEventListener('keydown', trackKeypress);
+            window.addEventListener('scroll', trackScroll);
+
+            // Traccia l'inizio della sessione se è nuova
+            if (!sessionStorage.getItem(STORAGE_KEYS.SESSION_START)) {
+                const sessionStartData = {
+                    type: 'Session Start',
+                    details: 'Start monitoring user activity',
+                    timestamp: new Date().toLocaleTimeString(),
+                    page: currentPage
+                };
+                activityData.push(sessionStartData);
+                saveToSessionStorage();
+            }
+        }
+
+        // Avvia il monitoraggio quando la pagina è caricata
+        window.addEventListener('load', initMonitoring);
+
+        // Salva i dati quando la pagina viene chiusa/ricaricata
+        window.addEventListener('beforeunload', function () {
+            // Registra l'uscita dalla pagina corrente prima di chiudere
+            const pageExitData = {
+                type: 'Page Exit',
+                details: `Exit from: ${currentPage} - Time: ${currentPageTime}s - Scroll: ${scrollPercentage}% - Mouse distance: ${totalDistance}px`,
+                timestamp: new Date().toLocaleTimeString(),
+                page: currentPage
+            };
+            activityData.push(pageExitData);
+
+            saveToSessionStorage();
+        });
+    </script>
+</body>
+
+</html>

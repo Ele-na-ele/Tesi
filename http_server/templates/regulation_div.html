@@ -32,7 +32,8 @@
     <div class="regulation-content center">
         {% if r.description %}
         <div class="elenco summary">
-            <p> {{ r.description }}</p>
+            <p> High performance required. If this option is selected, only high-performance devices will pass the
+                tests. </p>
         </div>
         {% endif %}
         <div class="regulation-content-dynamic center">
@@ -62,7 +63,8 @@
         <div class="elenco">
             {% if r.description %}
             <div class="summary">
-                <p>{{ r.description }}</p>
+                <p>High performance required. If this option is selected, only high-performance devices will pass the
+                    tests.</p>
             </div>
             <br>
             {% endif %}
@@ -137,7 +139,7 @@
         <div class="toggle-container">
             <div class="toggle-header">
                 <div class="arrow down"></div>
-                <span>More details on the regulation</span>
+                <span>More details on the tests</span>
             </div>
             <div class="hide hidden-content">
                 {{ r.full_description }}
@@ -150,5 +152,5 @@
             </div>
         </div>
     </div>
-    
+
 </div>

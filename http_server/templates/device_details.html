@@ -2,6 +2,8 @@
 
 <link type="text/css" href="/static/css/details.css" rel="stylesheet" />
 <link type="text/css" href="/static/css/details_table.css" rel="stylesheet" />
+<!-- Aggiungi Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <div class="background">
     <div class="centered">
@@ -10,7 +12,6 @@
         <div class="modal-content">
             <div class="outline">
                 <div class="device-name">Name: <strong>{{ dev_info.name }}</strong> </div>
-
 
                 <div class="device_info">
                     <img class="icon_details" src="{{ dev_info.icon }}" />
@@ -23,22 +24,27 @@
                             <img class="icon_status"
                                 src="/static/svg/{{ 'connected' if dev_info.connected else 'disconnected' }}.svg" />
                         </p>
-
                     </div>
-
-                    <form action="/download_device_report" method="get">
-                        <input type="hidden" name="device_id" value="{{ dev_info.dev_id }}">
-                        <button type="submit" class="btn">Download Report</button>
-                    </form>
-
                 </div>
 
+                <!-- Performance Chart Section -->
+                <div class="performance-section">
+                    <h3>Performance Trend</h3>
+                    <div class="chart-container">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                    <div class="chart-legend">
+                        <span class="legend-item"><span class="legend-color" style="background-color: #4A90E2"></span>
+                            Processing Speed (transactions/ms)</span>
+                        <span class="legend-item"><span class="legend-color" style="background-color: #50E3C2"></span>
+                            Success Rate (%)</span>
+                    </div>
+                </div>
 
                 {% if active_tests %}
-
                 <div class="table scroll">
                     <table id="running_device">
-                        <caption>Running tests</caption>
+                        <caption>Connectivity Tests</caption>
                         <tr>
                             <th width="20%">Test Name</th>
                             <th width="50%">Description</th>
@@ -74,8 +80,6 @@
                 </div>
                 {% endif %}
 
-
-
                 {% if complete_tests %}
                 <div class="table scroll">
                     <table id="available_tests">
@@ -85,20 +89,19 @@
                             <th width="40%">Description</th>
                             <th width="20%">Last Run</th>
                             <th width="10%">Result</th>
-                            <th width="5%"></th>
-                            <th width="5%"></th>
+                            <th width="10%"></th>
+                            <th width="10%"></th>
                         </tr>
 
                         {% for test in complete_tests %}
-
                         <tr>
                             <td width="20%">{{ test.type_name }}</td>
                             <td width="40%">{{ test.description }}</td>
                             <td width="20%" style="text-align: center;">{{ test.end_time }}</td>
                             <td width="10%">
                                 {% if 'res' in test.output_data and 'test_result' in test.output_data.res %}
-                                {% if test.output_data.res.test_result == 'yes' %} <img class="icon_result"
-                                    src="static/svg/positive.svg" />
+                                {% if test.output_data.res.test_result == 'yes' %}
+                                <img class="icon_result" src="static/svg/positive.svg" />
                                 {% elif test.output_data.res.test_result == 'no' %}
                                 <img class="icon_result" src="static/svg/nonComplient.svg" />
                                 {% else %}
@@ -114,7 +117,8 @@
                                     <input type="hidden" name="test_type" value="{{ test.test_type }}">
                                     <button class="btn">View</button>
                                 </form>
-                                <br>
+                            </td>
+                            <td width="10%">
                                 <button type="button" class="btn" onclick="submitStartTest(this)"
                                     data-device-id="{{ dev_info.dev_id }}" data-test-type="{{ test.test_type_id }}">
                                     Start
@@ -125,8 +129,8 @@
                     </table>
                 </div>
                 {% endif %}
-                {% if available_tests %}
 
+                {% if available_tests %}
                 <div class="table scroll">
                     <table id="available_tests">
                         <caption>Available tests</caption>
@@ -139,7 +143,6 @@
                         </tr>
 
                         {% for test in available_tests %}
-
                         <tr>
                             <td width="20%">{{ test.type_name }}</td>
                             <td width="40%">{{ test.description }}</td>
@@ -148,22 +151,20 @@
                             <td width="20%">
                                 <button type="button" class="btn" onclick="submitStartTest(this)"
                                     data-device-id="{{ dev_info.dev_id }}" data-test-type="{{ test.test_type_id }}">
-                                    Start </button>
+                                    Start
+                                </button>
                             </td>
                         </tr>
                         {% endfor %}
                     </table>
                 </div>
-
                 {% endif %}
             </div>
         </div>
     </div>
 </div>
-</div>
 
 <script type="text/javascript" src="static/js/table.js"></script>
-
 
 <script>
     function submitStartTest(button) {
@@ -184,10 +185,9 @@
                 if (response.ok) {
                     window.location.href = `/manage_test?device_id=${deviceId}&test_type=${testType}`;
                 } else {
-                    // TO HANDLE
                     const data = await response.json();
                     const errorMsg = data.error || "An unexpected error occurred.";
-                    alert(errorMsg); // CAN WE SHOW THIS IN A DIV?
+                    alert(errorMsg);
                 }
             })
             .catch(error => {
@@ -195,8 +195,198 @@
                 alert("Network error while trying to start the test.");
             });
     }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        // Crea dati fittizi per il grafico
+        const labels = ['10:30', '10:31', '10:32', '10:33', '10:34', '10:35', '10:36'];
+
+        // Dati per la velocità di elaborazione (transazioni/ms)
+        // Valori più alti = migliore performance
+        const processingSpeedData = [1500, 1450, 1600, 1350, 1420, 1580, 1650];
+
+        // Dati per il tasso di successo (%)
+        const successRateData = [98, 96, 99, 92, 95, 99, 100];
+
+        // Ottieni il contesto del canvas
+        const ctx = document.getElementById('performanceChart').getContext('2d');
+
+        // Crea il grafico
+        const performanceChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Processing Speed (transactions/ms)',
+                        data: processingSpeedData,
+                        borderColor: '#4A90E2',
+                        backgroundColor: 'rgba(74, 144, 226, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: true,
+                        yAxisID: 'y'
+                    },
+                    {
+                        label: 'Success Rate (%)',
+                        data: successRateData,
+                        borderColor: '#50E3C2',
+                        backgroundColor: 'rgba(80, 227, 194, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: true,
+                        yAxisID: 'y1'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function (context) {
+                                let label = context.dataset.label || '';
+                                if (context.datasetIndex === 0) {
+                                    return `${label}: ${context.parsed.y} transactions/ms`;
+                                } else {
+                                    return `${label}: ${context.parsed.y}%`;
+                                }
+                            }
+                        }
+                    },
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            display: true,
+                            color: 'rgba(0,0,0,0.05)'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Time'
+                        }
+                    },
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        title: {
+                            display: true,
+                            text: 'Processing Speed (transactions/ms)'
+                        },
+                        suggestedMin: 1300,
+                        suggestedMax: 1700,
+                        grid: {
+                            color: 'rgba(0,0,0,0.05)'
+                        }
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        title: {
+                            display: true,
+                            text: 'Success Rate (%)'
+                        },
+                        min: 90,
+                        max: 100,
+                        grid: {
+                            drawOnChartArea: false,
+                        }
+                    }
+                }
+            }
+        });
+
+        // Simula aggiornamento dati in tempo reale
+        let updateCounter = 0;
+        setInterval(() => {
+            if (performanceChart && updateCounter < 10) { // Limita a 10 aggiornamenti
+                // Genera nuovi dati realistici
+                const lastSpeed = processingSpeedData[processingSpeedData.length - 1];
+                const lastSuccess = successRateData[successRateData.length - 1];
+
+                // Nuovi valori con variazioni realistiche
+                const newSpeed = Math.max(1300, Math.min(1700,
+                    lastSpeed + (Math.random() * 100 - 50)));
+                const newSuccess = Math.max(92, Math.min(100,
+                    lastSuccess + (Math.random() * 2 - 1)));
+
+                // Aggiorna arrays
+                processingSpeedData.push(newSpeed);
+                processingSpeedData.shift();
+                successRateData.push(newSuccess);
+                successRateData.shift();
+
+                // Aggiorna label tempo
+                const now = new Date();
+                const timeStr = now.getHours() + ':' + now.getMinutes().toString().padStart(2, '0');
+                labels.push(timeStr);
+                labels.shift();
+
+                // Aggiorna grafico
+                performanceChart.update();
+                updateCounter++;
+            }
+        }, 5000); // Aggiorna ogni 5 secondi
+    });
 </script>
 
+<style>
+    .performance-section {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        margin: 25px 0;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        border: 1px solid #eaeaea;
+    }
+
+    .performance-section h3 {
+        margin: 0 0 20px 0;
+        color: #2c3e50;
+        font-size: 1.2em;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    .chart-container {
+        position: relative;
+        height: 300px;
+        width: 100%;
+        margin-bottom: 15px;
+    }
+
+    .chart-legend {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9em;
+        color: #555;
+        background: #f8f9fa;
+        padding: 6px 12px;
+        border-radius: 6px;
+        border: 1px solid #eaeaea;
+    }
+
+    .legend-color {
+        width: 15px;
+        height: 15px;
+        border-radius: 3px;
+        display: inline-block;
+    }
+</style>
 
 {% include 'footer.html' %}
 

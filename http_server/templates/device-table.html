@@ -6,12 +6,8 @@
             <th width="5%" style="border-radius: 5px 0px 0px 0px;">Status</th>
             <th width="15%">Icon</th>
             <th width="15%">Name</th>
-            <th class="device-type" width="15%">Device Type</th>
-            <th class="device-vendor" width="5%">AI agent</th>
             <th width="5%">Details</th>
             <th width="5%" style="border-radius: 0px 5px 0px 0px;">Delete</th>
-
-
         </tr>
 
         <tbody id="device-table-body">
@@ -27,18 +23,28 @@
                     <a href="/manage_device?device_id={{ d.dev_id }}">
                         <img class="icon config" src="{{ d.icon }}" />
                     </a>
+                    {% if loop.first %}
+                    <div class="help-tooltip">
+                        <div class="tooltip-content">
+
+                            <span class="tooltip-text">Click the icon to view device details.</span>
+                        </div>
+                    </div>
+                    {% endif %}
                 </td>
                 <td>{{ d.name }}</td>
-                <td class="device-type">{{ d.type_name }}</td>
-                <td class="table-image ">
-                    <a href="/llm_compliance?device_id={{ d.dev_id }}">
-                        <img src="static/svg/robot.svg" class="config" alt="Talk to AI agent">
-                    </a>
-                </td>
+
                 <td class="table-image">
                     <a href="/manage_device?device_id={{ d.dev_id }}">
                         <img src="static/config.png" class="config" alt="Details">
                     </a>
+                    {% if loop.first %}
+                    <div class="help-tooltip">
+                        <div class="tooltip-content">
+                            <span class="tooltip-text">View test configuration and details.</span>
+                        </div>
+                    </div>
+                    {% endif %}
                 </td>
                 <td class="table-image">
                     <a href="javascript:void(0);" onclick="confirmDelete('{{ d.dev_id }}')">
@@ -46,20 +52,185 @@
                             <img src="static/svg/bin.svg" class="bin-default" alt="Delete" />
                             <img src="static/svg/bin-hover.svg" class="bin-hover" alt="Delete" />
                         </div>
-
                     </a>
-
+                    {% if loop.first %}
+                    <div class="help-tooltip">
+                        <div class="tooltip-content">
+                            <span class="tooltip-text">Remove device from the system.</span>
+                        </div>
+                    </div>
+                    {% endif %}
                 </td>
             </tr>
+
+            <!-- Riga di commento esplicativo solo per il primo dispositivo -->
+            {% if loop.first %}
+            <tr class="help-row">
+                <td colspan="5">
+                    <div class="help-container">
+                        <div class="help-header">
+                            <strong>Quick Guide:</strong>
+                        </div>
+                        <div class="help-grid">
+                            <div class="help-item">
+                                <span class="help-badge">Icon</span>
+                                <span class="help-description">Click to access the device and visualize it's specs and
+                                    performance metrics.</span>
+                            </div>
+                            <div class="help-item">
+                                <span class="help-badge">Details</span>
+                                <span class="help-description">View tests history and start new tests. Try to
+                                    personalize your testing experience.</span>
+                            </div>
+                            <div class="help-item">
+                                <span class="help-badge">Delete</span>
+                                <span class="help-description">Remove device from monitoring. If you remove it, you will
+                                    lose all associated data.</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </td>
+            </tr>
+            {% endif %}
+
             {% endfor %}
         </tbody>
     </table>
 </div>
 <div class="fadeout"></div>
 
-
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+    /* Stili per i tooltip inline */
+    .help-tooltip {
+        position: absolute;
+        margin-top: 5px;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+    }
+
+    .tooltip-content {
+        background: rgba(128, 128, 128, 0.1);
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.75em;
+        color: #666;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        max-width: 200px;
+        text-align: center;
+        border: 1px dashed #ddd;
+    }
+
+    .tooltip-icon {
+        font-size: 0.9em;
+    }
+
+    .tooltip-text {
+        flex: 1;
+    }
+
+    /* Stili per la riga di aiuto */
+    .help-row {
+        background-color: #f8f9fa;
+        border-top: 2px dashed #dee2e6;
+        border-bottom: 2px solid #dee2e6;
+    }
+
+    .help-container {
+        padding: 12px 15px;
+        color: #495057;
+    }
+
+    .help-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+        color: #0d6efd;
+    }
+
+    .help-icon {
+        font-size: 1.2em;
+    }
+
+    .help-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 15px;
+        margin-bottom: 10px;
+    }
+
+    .help-item {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .help-badge {
+        background: #6c757d;
+        color: white;
+        padding: 3px 8px;
+        border-radius: 12px;
+        font-size: 0.8em;
+        font-weight: bold;
+        width: fit-content;
+    }
+
+    .help-description {
+        font-size: 0.85em;
+        line-height: 1.4;
+    }
+
+    .help-note {
+        font-size: 0.8em;
+        color: #6c757d;
+        padding-top: 8px;
+        border-top: 1px solid #dee2e6;
+        text-align: center;
+    }
+
+    .status-indicator {
+        font-weight: bold;
+        margin: 0 5px;
+    }
+
+    .status-indicator.connected {
+        color: #198754;
+    }
+
+    .status-indicator.disconnected {
+        color: #dc3545;
+    }
+
+    /* Assicurati che le celle della tabella abbiano posizione relativa per i tooltip */
+    .table-image {
+        position: relative;
+        text-align: center;
+    }
+
+    /* Responsive design */
+    @media (max-width: 768px) {
+        .help-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .help-tooltip {
+            position: static;
+            margin-top: 3px;
+        }
+
+        .tooltip-content {
+            max-width: 100%;
+            font-size: 0.7em;
+        }
+    }
+</style>
 
 <script>
     function confirmDelete(devId) {
@@ -102,4 +273,44 @@
             }
         });
     }
+
+    // Opzionale: Nascondi i tooltip inline dopo alcuni secondi
+    document.addEventListener('DOMContentLoaded', function () {
+        setTimeout(function () {
+            const tooltips = document.querySelectorAll('.help-tooltip');
+            tooltips.forEach(function (tooltip) {
+                tooltip.style.opacity = '0.5';
+            });
+        }, 8000); // Sbiadisce dopo 8 secondi
+
+        // Opzionale: Permetti di nascondere completamente la riga di aiuto
+        const helpRow = document.querySelector('.help-row');
+        if (helpRow) {
+            const closeBtn = document.createElement('button');
+            closeBtn.innerHTML = '×';
+            closeBtn.className = 'help-close-btn';
+            closeBtn.style.cssText = `
+                position: absolute;
+                right: 10px;
+                top: 10px;
+                background: none;
+                border: none;
+                font-size: 1.2em;
+                color: #6c757d;
+                cursor: pointer;
+                padding: 0;
+                width: 20px;
+                height: 20px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            `;
+            closeBtn.addEventListener('click', function () {
+                helpRow.style.display = 'none';
+            });
+
+            helpRow.querySelector('.help-container').style.position = 'relative';
+            helpRow.querySelector('.help-container').appendChild(closeBtn);
+        }
+    });
 </script>

@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Page with Consent</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Styles for your existing page */
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .background {
+            background-color: #f0f2f5;
+            min-height: calc(100vh - 80px);
+            padding: 20px;
+        }
+
+        .centered {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+
+
+        /* CONSENT ALERT - Overlay - SPECIFIC CLASSES */
+        .consent-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 0;
+            animation: consent-fadeIn 0.3s ease forwards;
+        }
+
+        .consent-modal-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 500px;
+            overflow: hidden;
+            transform: translateY(-20px);
+            animation: consent-slideUp 0.4s ease 0.3s forwards;
+        }
+
+        .consent-modal-header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .consent-modal-header i {
+            font-size: 28px;
+        }
+
+        .consent-modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .consent-modal-body {
+            padding: 25px;
+        }
+
+        .consent-modal-message {
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .consent-modal-message p {
+            margin-bottom: 15px;
+        }
+
+        .consent-modal-details {
+            background-color: #f0f7ff;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            border-left: 4px solid #2a5298;
+        }
+
+        .consent-modal-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .consent-modal-btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .consent-modal-accept {
+            background: linear-gradient(to right, #4CAF50, #45a049);
+            color: white;
+        }
+
+        .consent-modal-accept:hover {
+            background: linear-gradient(to right, #45a049, #3d8b40);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .consent-modal-decline {
+            background-color: #f5f5f5;
+            color: #555;
+            border: 2px solid #ddd;
+        }
+
+        .consent-modal-decline:hover {
+            background-color: #eaeaea;
+            transform: translateY(-2px);
+        }
+
+        .consent-modal-footer {
+            text-align: center;
+            padding: 0 25px 25px;
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .consent-modal-footer a {
+            color: #2a5298;
+            text-decoration: none;
+        }
+
+        .consent-modal-footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Styles for your existing code */
+        .frustration-panel {
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            border: 3px solid #3559dc;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 25px rgba(80, 80, 80, 0.3);
+            animation: pulse-alert 2s infinite;
+        }
+
+        .frustration-panel.hidden {
+            display: none;
+        }
+
+        /* SPECIFIC ANIMATIONS for consent modal only */
+        @keyframes consent-fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes consent-slideUp {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes consent-fadeOut {
+            from {
+                opacity: 1;
+            }
+
+            to {
+                opacity: 0;
+            }
+        }
+
+        /* Keep existing animations for other components */
+        @keyframes pulse-alert {
+            0% {
+                box-shadow: 0 8px 25px rgba(61, 61, 61, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 8px 30px rgba(61, 61, 61, 0.3);
+            }
+
+            100% {
+                box-shadow: 0 8px 25px rgba(61, 61, 61, 0.3)
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes frustration-glow {
+            from {
+                outline-color: #0040ff;
+                border-color: #0037ff;
+                box-shadow: 0 0 5px rgba(61, 61, 61, 0.3);
+            }
+
+            to {
+                outline-color: #4454ff;
+                border-color: #446dff;
+                outline-offset: 3px;
+                box-shadow: 0 0 10px rgba(61, 61, 61, 0.3);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .consent-modal-container {
+                width: 95%;
+                max-width: 400px;
+            }
+
+            .consent-modal-actions {
+                flex-direction: column;
+            }
+
+            /* Keep your existing home-title responsive styles */
+            .home-title {
+                font-size: 1.8rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .consent-modal-header {
+                padding: 15px;
+            }
+
+            .consent-modal-body {
+                padding: 20px;
+            }
+
+            .consent-modal-title {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- CONSENT ALERT - This overlays the page -->
+    <div id="consentOverlay" class="consent-modal-overlay">
+        <div class="consent-modal-container">
+            <div class="consent-modal-header">
+                <i class="fas fa-map-marker-alt"></i>
+                <h2 class="consent-modal-title">Data Collection Consent</h2>
+            </div>
+
+            <div class="consent-modal-body">
+                <div class="consent-modal-message">
+                    <p>To improve your experience, we collect and analyze your movements within the application.</p>
+
+                    <div class="consent-modal-details">
+                        <p><i class="fas fa-info-circle"></i> <strong>What we collect:</strong> Mouse movements, clicks,
+                            time spent on pages, and navigation patterns.</p>
+                        <p><i class="fas fa-shield-alt"></i> <strong>Security:</strong> Data is anonymous and processed
+                            according to GDPR.</p>
+                    </div>
+
+                    <p>Do you accept that your movements are collected and analyzed to optimize the system?</p>
+                </div>
+
+                <div class="consent-modal-actions">
+                    <button class="consent-modal-btn consent-modal-decline" id="declineConsent">
+                        <i class="fas fa-times"></i> Decline
+                    </button>
+                    <button class="consent-modal-btn consent-modal-accept" id="acceptConsent">
+                        <i class="fas fa-check"></i> Accept
+                    </button>
+                </div>
+            </div>
+
+            <div class="consent-modal-footer">
+                <p>You can modify your preferences at any time in the settings. <a href="#" id="privacyLink">Read the
+                        complete privacy policy</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Your existing content below -->
+    {% include 'navbar.html' %}
+    <div class="background">
+        <div class="centered">
+            <div class="home-title">Device List</div>
+
+            <!-- High frustration panel -->
+            <div id="high-frustration-panel" class="frustration-panel hidden">
+                <div class="panel-header">
+                    <h3>Do you need help?</h3>
+                    <p>Here are some actions that might resolve your issues:</p>
+                </div>
+                <div class="panel-options">
+                    <button class="solution-btn" data-action="test-all-devices">
+                        Test all devices
+                    </button>
+                    <button class="solution-btn" data-action="show-unsafe-devices">
+                        Visualize all non-secure devices
+                    </button>
+                    <button class="solution-btn" data-action="open-settings">
+                        Modify system settings
+                    </button>
+                    <button class="solution-btn" data-action="contact-support">
+                        Contact support
+                    </button>
+                </div>
+                <button id="close-panel" class="close-btn">Close</button>
+            </div>
+
+            <div id="device_table">
+                {% include 'device-table.html' %}
+            </div>
+
+            <br><br>
+        </div>
+    </div>
+</body>
+{% include 'footer.html' %}
+
+<script type="text/javascript" src="static/js/device.js"></script>
+<script type="text/javascript" src="static/js/table.js"></script>
+
+<script>
+    // CONSENT ALERT MANAGEMENT
+    document.addEventListener('DOMContentLoaded', function () {
+        // Use sessionStorage instead of localStorage
+        // sessionStorage is cleared when the browser is closed
+        const hasConsent = sessionStorage.getItem('movementConsent');
+
+        if (!hasConsent) {
+            document.getElementById('consentOverlay').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        document.getElementById('acceptConsent').addEventListener('click', function () {
+            // Save only for this session
+            sessionStorage.setItem('movementConsent', 'accepted');
+            sessionStorage.setItem('consentDate', new Date().toISOString());
+
+            closeConsentAlert();
+            startDataCollection();
+            showToast('Consent registered for this session.', 'success');
+        });
+
+        document.getElementById('declineConsent').addEventListener('click', function () {
+            sessionStorage.setItem('movementConsent', 'declined');
+            closeConsentAlert();
+            showToast('Consent declined for this session.', 'info');
+        });
+
+        // Privacy link handling
+        document.getElementById('privacyLink').addEventListener('click', function (e) {
+            e.preventDefault();
+            alert("Privacy Policy - Your data is processed anonymously and securely according to GDPR.");
+        });
+
+        // Initialize frustration panel
+        initFrustrationPanel();
+    });
+
+    // UTILITY FUNCTIONS
+    function closeConsentAlert() {
+        const overlay = document.getElementById('consentOverlay');
+        overlay.style.animation = 'consent-fadeOut 0.3s ease forwards';
+
+        setTimeout(() => {
+            overlay.style.display = 'none';
+            // Re-enable body scrolling
+            document.body.style.overflow = 'auto';
+        }, 300);
+    }
+
+    function startDataCollection() {
+        console.log("Movement data collection started");
+        // Here would be the real code to start collecting data
+    }
+
+    function showToast(message, type) {
+        // Create a temporary toast element
+        const toast = document.createElement('div');
+        toast.textContent = message;
+        toast.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: ${type === 'success' ? '#4CAF50' : '#2196F3'};
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 10000;
+            animation: slideInRight 0.3s ease, consent-fadeOut 0.3s ease 2.7s forwards;
+        `;
+
+        document.body.appendChild(toast);
+
+        setTimeout(() => {
+            if (toast.parentNode) {
+                document.body.removeChild(toast);
+            }
+        }, 3000);
+    }
+
+    // Your existing frustration code
+    window.applyFrustrationMode = function (emotionAnalysis) {
+        const { frustration } = emotionAnalysis;
+
+        if (frustration > 50) {
+            showHighFrustrationPanel(emotionAnalysis);
+        } else if (frustration > 20) {
+            highlightInteractiveElements();
+        }
+    };
+
+    window.removeFrustrationHighlights = function () {
+        document.querySelectorAll('.frustration-highlight-cell').forEach(element => {
+            element.classList.remove('frustration-highlight-cell');
+        });
+
+        document.getElementById('high-frustration-panel')?.classList.add('hidden');
+    };
+
+    function showHighFrustrationPanel(emotionAnalysis) {
+        const panel = document.getElementById('high-frustration-panel');
+        if (!panel) return;
+
+        panel.classList.remove('hidden');
+
+        const supportBtn = panel.querySelector('[data-action="contact-support"]');
+        if (supportBtn) {
+            supportBtn.style.display = emotionAnalysis.frustration > 50 ? 'block' : 'none';
+        }
+
+        panel.style.animation = 'slideIn 0.5s ease-out';
+    }
+
+    function initFrustrationPanel() {
+        const closeBtn = document.getElementById('close-panel');
+        const solutionBtns = document.querySelectorAll('.solution-btn');
+
+        if (closeBtn) {
+            closeBtn.addEventListener('click', function () {
+                document.getElementById('high-frustration-panel').classList.add('hidden');
+            });
+        }
+
+        solutionBtns.forEach(btn => {
+            btn.addEventListener('click', function () {
+                const action = this.getAttribute('data-action');
+                handleSolutionAction(action);
+            });
+        });
+    }
+
+    function handleSolutionAction(action) {
+        switch (action) {
+            case 'test-all-devices':
+                testAllDevices();
+                break;
+            case 'show-unsafe-devices':
+                showUnsafeDevices();
+                break;
+            case 'open-settings':
+                openSystemSettings();
+                break;
+            case 'contact-support':
+                contactSupport();
+                break;
+        }
+
+        document.getElementById('high-frustration-panel').classList.add('hidden');
+    }
+
+    function testAllDevices() {
+        alert("Test all devices...");
+        console.log("Testing all devices");
+    }
+
+    function showUnsafeDevices() {
+        alert("Visualize all non-secure devices...");
+        console.log("Showing unsafe devices");
+    }
+
+    function openSystemSettings() {
+        alert("Opening system settings...");
+        console.log("Opening system settings");
+    }
+
+    function contactSupport() {
+        alert("Redirecting to support...");
+        console.log("Contacting support");
+    }
+
+    function highlightInteractiveElements() {
+        document.querySelectorAll('button:not(td button), input:not(td input), select:not(td select), .btn:not(td .btn)').forEach(element => {
+            element.classList.add('frustration-highlight');
+        });
+
+        document.querySelectorAll('td.table-image').forEach(td => {
+            td.classList.add('frustration-highlight-cell');
+        });
+
+        document.querySelectorAll('td').forEach(td => {
+            const hasClickable = td.querySelector('a, button, [onclick]');
+            if (hasClickable && !td.classList.contains('table-image')) {
+                td.classList.add('frustration-highlight-cell');
+            }
+        });
+    }
+</script>
+
+</html>
